@@ -2451,14 +2451,34 @@ function jugDe(mapa, cat){
 var syncedJson = {};      // lo que creemos que ya está guardado, para escribir solo lo que cambió
 var pendingRebuild = false, migrating = false;
 function cleanJson(o){ return JSON.parse(JSON.stringify(o)); }
-function publicPlayer(p){
+// Faltas a entreno: el profe las marca en la asistencia del día ("No asistió"), que vive en la categoría (privada).
+// Sin esto la familia veía 100 % de asistencia y la racha nunca se rompía. Se publican en la carta como fechas.
+function faltasEn(td, p){
+  var pre = p.categoria + '::', out = [], hay = false;
+  Object.keys(td || {}).forEach(function(k){
+    if(k.indexOf(pre)!==0) return;
+    hay = true;
+    var d = td[k];
+    if(d && d.held!==false && d.attendance && d.attendance[p.id]===false) out.push(k.slice(pre.length));
+  });
+  if(!hay && Array.isArray(p.faltas)) out = p.faltas.slice(); // la familia no ve la asistencia: usa lo publicado
+  var con = {};
+  (p.historial||[]).forEach(function(h){ if(h.type!=='partido') con[h.date] = 1; });
+  return out.filter(function(d){ return !con[d]; }).sort();
+}
+function faltasDe(p){ return faltasEn(state && state.trainingDays, p); }
+// El historial con las faltas incluidas, para contar asistencia y rachas
+function historialConFaltas(p){
+  return (p.historial||[]).concat(faltasDe(p).map(function(d){ return {type:'entrenamiento', date:d, asistio:false}; }));
+}
+function publicPlayer(p, faltas){
   var hl = recentHighlight(p.historial||[]); // el único comentario que se publica es el destacado positivo que ya se mostraba
   return {id:p.id, name:p.name, categoria:p.categoria, pos:p.pos, posExtra:p.posExtra||[], goles:p.goles||0, asistencias:p.asistencias||0,
     historial:(p.historial||[]).map(function(h){
       return {type:h.type, date:h.date, delta:h.delta, rating:h.rating, asistio:h.asistio, pos:h.pos||p.pos, quickValues:h.quickValues||{},
         attrsHit:h.attrsHit||[], goles:h.goles||0, asistencias:h.asistencias||0,
         feedback: h===hl ? (h.feedback||'') : '', comment: h===hl ? (h.comment||'') : ''};
-    }), dadas:p.dadas||{}, temporadas:p.temporadas||[]};
+    }), dadas:p.dadas||{}, temporadas:p.temporadas||[], faltas:faltas||[]};
 }
 function buildDocs(s){
   var docs = {};
@@ -2485,7 +2505,7 @@ function buildDocs(s){
   s.players.forEach(function(p){
     if(!p.id || docs['jugadores/'+p.id]) return;
     docs['jugadores/'+p.id] = cleanJson(p);
-    docs['cartas/'+p.id] = cleanJson(publicPlayer(p));
+    docs['cartas/'+p.id] = cleanJson(publicPlayer(p, faltasEn(s.trainingDays, p)));
   });
   return docs;
 }
@@ -3154,9 +3174,21 @@ function renderEntrenamiento(){
     var finalizeRow = document.createElement('div');
     finalizeRow.className = 'save-row';
     finalizeRow.style.marginTop = '16px';
-    finalizeRow.innerHTML = '<button class="btn-save-player" id="finalizeBtn">Finalizar registro del día</button>';
+    var armado = Date.now() - finArmado < 4000; // el aviso sobrevive si la pantalla se redibuja entre los dos toques
+    var faltanMarcar = categoryPlayers().filter(function(p){ return typeof day.attendance[p.id] !== 'boolean'; }).length;
+    finalizeRow.innerHTML = '<button class="btn-save-player" id="finalizeBtn">' +
+      (armado && faltanMarcar ? 'Faltan ' + faltanMarcar + ' por marcar. Toca otra vez para finalizar' : 'Finalizar registro del día') + '</button>';
     el.appendChild(finalizeRow);
-    el.querySelector('#finalizeBtn').onclick = function(){ day.finalized = true; persist(); render(); };
+    el.querySelector('#finalizeBtn').onclick = function(){
+      var fb = this, faltan = categoryPlayers().filter(function(p){ return typeof day.attendance[p.id] !== 'boolean'; }).length;
+      if(faltan && Date.now() - finArmado >= 4000){ // dos toques, para no cerrar el día con jugadores sin marcar
+        finArmado = Date.now();
+        fb.textContent = 'Faltan ' + faltan + ' por marcar. Toca otra vez para finalizar';
+        setTimeout(function(){ if(fb.isConnected && Date.now() - finArmado >= 4000) fb.textContent = 'Finalizar registro del d\u00eda'; }, 4100);
+        return;
+      }
+      finArmado = 0; day.finalized = true; persist(); render();
+    };
   } else if(day.held===false){
     var note = document.createElement('div');
     note.className = 'empty-note';
@@ -3167,6 +3199,7 @@ function renderEntrenamiento(){
   return el;
 }
 
+var finArmado = 0;
 function computeDayReport(dateStr, day){
   var players = categoryPlayers();
   var entries = players.map(function(p){
@@ -3183,7 +3216,7 @@ function computeDayReport(dateStr, day){
     var bd = baseDelta(Math.round(avgRating));
     quality = bd > 0 ? 'Buen entrenamiento' : (bd < 0 ? 'Entrenamiento flojo' : 'Entrenamiento parejo');
   }
-  var focusLabels = attrsFor(activeCategoria()).filter(function(a){ return day.focus[a.key]; }).map(function(a){ return a.label; });
+  var focusLabels = attrsFor(activeCategoria()).filter(function(a){ return (day.focus||{})[a.key]; }).map(function(a){ return a.label; });
   return { presentes:presentes, ausentes:ausentes, sinMarcar:sinMarcar, avgRating:avgRating, quality:quality, focusLabels:focusLabels };
 }
 
@@ -4145,14 +4178,14 @@ function f2Club(){ return currentClub() || {}; }
 
 /* ---------- números del jugador ---------- */
 function f2Racha(p){
-  var e = (p.historial||[]).filter(function(h){ return h.type!=='partido'; }).slice().sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+  var e = historialConFaltas(p).filter(function(h){ return h.type!=='partido'; }).sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
   var cur = 0, best = 0;
   e.forEach(function(h){ if(h.asistio===false) cur = 0; else { cur++; if(cur>best) best = cur; } });
   return {cur:cur, best:best};
 }
 function f2PorMes(p){
   var m = {};
-  (p.historial||[]).forEach(function(h){
+  historialConFaltas(p).forEach(function(h){
     var k = String(h.date||'').slice(0,7); if(!k) return;
     var o = m[k] || (m[k] = {ents:0, faltas:0, goles:0, asist:0});
     if(h.type!=='partido'){ o.ents++; if(h.asistio===false) o.faltas++; }
@@ -4962,7 +4995,8 @@ function famToggle(p, av){
     var m = String(e && e.message);
     err.textContent = m === 'negado' ? 'Bloqueaste las notificaciones. Perm\u00edtelas en la configuraci\u00f3n del navegador e intenta otra vez.'
       : m === 'nosoporta' ? 'Este navegador no recibe avisos. En iPhone, primero agrega la p\u00e1gina a la pantalla de inicio.'
-      : 'No se pudo activar. Revisa el c\u00f3digo e intenta otra vez.';
+      : (e && e.code === 'permission-denied') ? 'Ese c\u00f3digo no corresponde a este jugador. Rev\u00edsalo e intenta otra vez.'
+      : 'No se pudo activar. Revisa tu conexi\u00f3n e intenta otra vez.';
   });
 }
 function renderMiJugador(){
@@ -4970,7 +5004,7 @@ function renderMiJugador(){
   var p = miJugador();
   if(!p){ el.innerHTML = '<div class="view-head"><div><h1>Mi jugador</h1><p>No encontramos a tu jugador en este club.</p></div></div>'; return el; }
 
-  var hist = (p.historial||[]).slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  var hist = historialConFaltas(p).sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
   var ents = hist.filter(function(h){ return h.type!=='partido'; });
   var pts  = hist.filter(function(h){ return h.type==='partido'; });
   var conNota = hist.filter(function(h){ return typeof h.rating==='number'; });
@@ -5141,7 +5175,8 @@ function openPublicModal(p){
 function openPlayerModal(p){
   var overlay = document.getElementById('modalOverlay');
   var body = document.getElementById('modalBody');
-  var asistidos = p.historial.filter(function(h){return h.asistio;}).length;
+  var entsP = historialConFaltas(p).filter(function(h){ return h.type!=='partido'; });
+  var asistidos = entsP.filter(function(h){ return h.asistio!==false; }).length;
   body.innerHTML =
     '<button class="modal-close" id="closeModal">✕</button>' +
     '<div class="modal-head"><div class="modal-photo">' + avatarInner(p) + '</div><div><h2>' + escHtml(p.name) + '</h2>' +
@@ -5151,7 +5186,7 @@ function openPlayerModal(p){
       '<div><b>' + p.valoracion + '</b>Valoración</div>' +
       '<div><b>' + p.goles + '</b>Goles</div>' +
       '<div><b>' + p.asistencias + '</b>Asistencias</div>' +
-      '<div><b>' + asistidos + '/' + p.historial.length + '</b>Asistencia a entreno</div>' +
+      '<div><b>' + asistidos + '/' + entsP.length + '</b>Asistencia a entreno</div>' +
     '</div>' +
     '<div class="f2-act" style="margin:0 0 14px"><button class="f2-btn" id="f2ShareP">Compartir carta' + F2_SHARE_SVG + '</button>' +
       (clubRole()==='admin' ? ' <button class="f2-btn" id="fiOpen">Ficha personal</button>' : '') + '</div>' +
