@@ -53,6 +53,31 @@ service cloud.firestore {
         allow read: if puedeVer(club);
         allow write: if isAdminOf(club);
       }
+      // ---------- Plan del entrenamiento ----------
+      // El plan de cada día y categoría: solo el administrador y el profesor de ESA categoría.
+      match /planes/{p} {
+        // (un día sin plan todavía no existe: el profe del club puede preguntar por él y recibe "vacío")
+        allow read: if isAdminOf(club) || (resource == null && esDelClub(club) && clubActivo(club)) || isProfeDe(club, resource.data.get('categoria', ''));
+        allow delete: if isAdminOf(club) || isProfeDe(club, resource.data.get('categoria', ''));
+        allow create: if (isAdminOf(club) || isProfeDe(club, request.resource.data.get('categoria', '')))
+          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'temas', 'partes', 'ver', 'publicado', 'autor', 'actualizado']);
+        allow update: if (isAdminOf(club) || (isProfeDe(club, resource.data.get('categoria', '')) && request.resource.data.get('categoria', '') == resource.data.get('categoria', '')))
+          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'temas', 'partes', 'ver', 'publicado', 'autor', 'actualizado']);
+      }
+      // Lo que el profe decidió mostrar de ese plan. Lo ven el club y sus familias.
+      match /planesPub/{p} {
+        allow read: if puedeVer(club);
+        allow delete: if isAdminOf(club) || isProfeDe(club, resource.data.get('categoria', ''));
+        allow create, update: if (isAdminOf(club) || isProfeDe(club, request.resource.data.get('categoria', '')))
+          && (resource == null || isAdminOf(club) || resource.data.get('categoria', '') == request.resource.data.get('categoria', ''))
+          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'temas', 'ejercicios', 'ver', 'actualizado']);
+      }
+      // Ejercicios y formaciones que guardan los profes: compartidos por todo el cuerpo técnico del club.
+      match /ejercicios/{e} {
+        allow read, delete: if isAdminOf(club) || (esDelClub(club) && clubActivo(club));
+        allow create, update: if (isAdminOf(club) || (esDelClub(club) && clubActivo(club)))
+          && request.resource.data.keys().hasOnly(['nombre', 'autor', 'formacion', 'categoria', 'S', 'creado', 'actualizado']);
+      }
       // ---------- Pagos del club ----------
       // Cómo cobra el club (cuenta, QR, valores). Lo ven el administrador y las familias; los profesores no.
       match /datos/pagos {

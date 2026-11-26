@@ -2014,6 +2014,100 @@
 .lp .lp-pop{animation:lppop .6s var(--ease)}
 @keyframes lppop{50%{scale:1.06}}
 
+/* ================= PIZARRA Y PLAN DEL ENTRENAMIENTO ================= */
+#pzRoot{position:fixed;inset:0;z-index:250;background:var(--navy-950);overflow-y:auto;-webkit-overflow-scrolling:touch;color:var(--ink);font-family:var(--font-body)}
+#pzRoot .pz{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
+.pz button{font-family:var(--font-body);cursor:pointer;color:inherit}
+.pz .kick{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted)}
+.pz .bar{display:flex;align-items:center;gap:8px}
+.pz .bar .grow{flex:1}
+.pz .top .name{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pz .top input{width:100%;border:none;background:transparent;color:var(--ink);font:600 26px/1.1 var(--font-display);text-transform:uppercase;padding:0}
+.pz .btn{height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border-strong);background:transparent;color:var(--ink);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.pz .btn.hot{background:var(--orange-500);border-color:var(--orange-500);color:#fff}
+.pz .btn.lime{background:var(--lime);border-color:var(--lime);color:#0b1300}
+.pz .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pz .row::-webkit-scrollbar{display:none}
+.pz .chip,.pzs .chip{flex:0 0 auto;height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--border-strong);background:transparent;color:var(--ink);font:600 13px var(--font-body);white-space:nowrap;cursor:pointer}
+.pz .chip.on,.pzs .chip.on{background:var(--lime);border-color:var(--lime);color:#0b1300;font-weight:800}
+.pz .chip.save{background:rgba(193,248,7,.12);border-color:rgba(193,248,7,.5);color:var(--lime);font-weight:700}
+.pz .lbl{font-size:12px;color:var(--ink-muted);font-weight:600;flex:0 0 auto;align-self:center}
+.pz .mio{flex:0 0 auto;display:inline-flex;align-items:center;height:36px;border-radius:99px;border:1px solid var(--border-strong);overflow:hidden}
+.pz .mio button{height:100%;border:none;background:transparent;font-weight:600;font-size:13px;padding:0 6px 0 13px;white-space:nowrap}
+.pz .mio .x{padding:0 12px 0 6px;color:var(--ink-muted);font-size:18px;line-height:1}
+.pz .mio.on{background:var(--lime);border-color:var(--lime)}
+.pz .mio.on button{color:#0b1300;font-weight:800}
+.pz .help{margin:-6px 0 0;font-size:12.5px;color:var(--ink-muted);line-height:1.45}
+.pz .pitchwrap{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--border-strong);background:#123524}
+.pz .pitchwrap svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pz .pitchwrap svg [data-id],.pz .pitchwrap svg [data-flecha],.pz .pitchwrap svg.dibujando{touch-action:none}
+.pz .hint{position:absolute;left:10px;right:10px;bottom:10px;padding:8px 12px;border-radius:12px;background:rgba(8,12,36,.85);font-size:12.5px;pointer-events:none;text-align:center}
+.pz .selbar{position:absolute;z-index:5;display:flex;gap:4px;align-items:center;padding:5px;border-radius:14px;background:rgba(8,12,36,.94);border:1px solid rgba(193,248,7,.45);box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:calc(100% - 12px);flex-wrap:wrap}
+.pz .mini{height:38px;padding:0 11px;border-radius:10px;border:1px solid var(--border-strong);background:var(--card-bg);font-weight:700;font-size:13px}
+.pz .mini.del{color:#ff9a8a;border-color:rgba(255,120,100,.4)}
+.pz .steps{display:flex;align-items:center;gap:6px}
+.pz .step{min-width:40px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border-strong);background:transparent;font:600 18px var(--font-display)}
+.pz .step.on{background:var(--card-bg-raised);border-color:var(--lime);color:var(--lime)}
+.pz .step.add{font:600 15px var(--font-body);color:var(--ink-muted);border-style:dashed}
+.pz .play,.pzs .play{width:48px;height:48px;border-radius:50%;border:none;background:var(--lime);color:#0b1300;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer}
+.pz .undo{width:44px;height:44px;border-radius:12px;border:1px solid var(--border-strong);background:transparent;color:var(--ink-muted);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pz .steptext,.pz .field textarea,.pz .field input{width:100%;border-radius:12px;border:1px solid var(--border-strong);background:var(--card-bg);color:var(--ink);padding:11px 12px;font:500 14px/1.45 var(--font-body)}
+.pz .tools,.pz .card{background:var(--card-bg);border:1px solid var(--border);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.pz .card{padding:14px;gap:12px}
+.pz .card h2{margin:0;font:600 18px var(--font-display);text-transform:uppercase}
+.pz .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.25);border-radius:10px;padding:3px}
+.pz .tab{height:34px;border:none;border-radius:8px;background:transparent;color:var(--ink-muted);font-weight:700;font-size:13px}
+.pz .tab.on{background:var(--card-bg-raised);color:var(--ink)}
+.pz .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pz .tool{height:58px;border-radius:10px;border:1px solid transparent;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;padding:0}
+.pz .tool svg{width:26px;height:22px}
+.pz .tool.on{background:rgba(193,248,7,.12);border-color:rgba(193,248,7,.5);color:var(--lime)}
+.pz .field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-muted);font-weight:600}
+.pz .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pz .auto{display:flex;flex-wrap:wrap;gap:6px}
+.pz .pill2{padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--border);font-size:12.5px;font-weight:600}
+/* modo explicar: pantalla completa para mostrarle el ejercicio a los jugadores */
+.pzs{position:fixed;inset:0;z-index:260;background:#050817;color:var(--ink);display:flex;flex-direction:column;gap:12px;font-family:var(--font-body);
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(14px, env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(14px, env(safe-area-inset-left,0px))}
+.pzs .head{display:flex;align-items:center;gap:10px}
+.pzs .head h3{margin:0;flex:1;min-width:0;font:600 22px var(--font-display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pzs .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.pzs .stage svg{max-width:100%;max-height:100%;width:auto;height:100%;border-radius:16px}
+.pzs .cap{min-height:64px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card-bg)}
+.pzs .cap b{font:600 28px var(--font-display);color:var(--lime);flex:0 0 auto}
+.pzs .cap p{margin:0;font-size:17px;line-height:1.4;font-weight:600}
+.pzs .ctl{display:flex;gap:10px;justify-content:center;align-items:center}
+.pzs .ctl .play{width:60px;height:60px}
+.pzs .round{width:52px;height:52px;border-radius:50%;border:1px solid var(--border-strong);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* plan del día dentro de Entrenamiento */
+.pl{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.pl .pl-temas{display:flex;flex-wrap:wrap;gap:6px}
+.pl-parte{display:flex;flex-direction:column;gap:8px}
+.pl-parte .ph{display:flex;align-items:center;gap:8px}
+.pl-parte .ph i{width:8px;height:22px;border-radius:3px;display:inline-block}
+.pl-parte .ph b{flex:1;font-size:14.5px}
+.pl-parte .ph small{font-size:12.5px;color:var(--ink-muted);font-weight:600}
+.pl-ej{display:flex;gap:12px;align-items:center;padding:8px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+.pl-ej svg{width:80px;height:58px;border-radius:10px;flex:0 0 auto;background:#123524}
+.pl-ej .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;border:none;background:none;color:var(--ink);padding:0;font-family:var(--font-body);cursor:pointer}
+.pl-ej .t b{font-size:14px}
+.pl-ej .t span{font-size:12px;color:var(--ink-muted)}
+.pl-ej .q{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-strong);background:transparent;color:var(--ink-muted);font-size:17px;flex:0 0 auto;cursor:pointer}
+.pl-add{height:44px;border-radius:14px;border:1.5px dashed var(--border-strong);background:transparent;color:var(--lime);font:700 13.5px var(--font-body);cursor:pointer}
+.pl-forma{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(193,248,7,.07);border:1px solid rgba(193,248,7,.3);font-size:13px}
+.pl-forma span{flex:1}
+.pl-forma button{height:36px;padding:0 14px;border-radius:99px;border:none;background:var(--lime);color:#0b1300;font:800 13px var(--font-body);cursor:pointer}
+.pl-opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;border:1px solid var(--border-strong);background:transparent;color:var(--ink);text-align:left;font:500 14px var(--font-body);cursor:pointer;width:100%}
+.pl-opt.on{border-color:var(--lime);background:rgba(193,248,7,.08)}
+.pl-opt small{display:block;color:var(--ink-muted);font-size:12.5px;margin-top:2px}
+.pl-opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--border-strong);flex:0 0 auto;margin-top:2px}
+.pl-opt.on i{border:5px solid var(--lime)}
+.pl-estado{font-size:12.5px;color:var(--ink-muted);text-align:center}
+.pl-sheet .pl-ej{cursor:pointer}
+.pl-sheet h4{margin:8px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted)}
+.fam-ent{display:flex;flex-direction:column;gap:10px}
+.fam-ent .dia{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);font-weight:700}
+
 /* ================= PAGOS DEL CLUB =================
    Acabado premium: tarjetas de doble borde (bandeja + placa), cifras grandes en Oswald,
    iconos de línea fina y movimiento con resorte. */
@@ -2868,7 +2962,8 @@ var clubUnsubs = [];
 function detachClub(){
   clubUnsubs.forEach(function(u){ try{ u(); }catch(e){} });
   clubUnsubs = [];
-  detachPrivate(); detachPhotos(); pgSoltar();
+  detachPrivate(); detachPhotos(); pgSoltar(); plSoltar();
+  if(FENT.unsub){ try{ FENT.unsub(); }catch(e){} } FENT.unsub = null; FENT.clave = null; FENT.lista = null;
   remote.general = null; remote.generalMissing = false; remote.pub = {}; remote.cartas = {}; remote.msgs = [];
   syncedJson = {}; photoMap = {}; state = null; jugBorrados = {};
 }
@@ -3225,6 +3320,7 @@ function renderEntrenamiento(){
       (day.held===false ? '<textarea class="fb-textarea" id="reasonInput" style="margin-top:10px;" placeholder="¿Por qué no hubo entrenamiento? (opcional — aplazado, lluvia, festivo…)">' + (day.reason||'') + '</textarea>' : '') +
     '</div>';
 
+  if(entrenosActivos()) el.insertBefore(renderPlanDia(), el.children[1]);
   var schedWrap = el.querySelector('#scheduleChips');
   WEEKDAYS.forEach(function(label, idx){
     var chip = document.createElement('button');
@@ -5226,6 +5322,7 @@ function renderMiJugador(){
     attachClub(); // sin código ya no hay permiso: se cierra el club en este celular
     render();
   };
+  if(entrenosActivos()) el.insertBefore(renderFamEntrenos(p), el.children[1]);
   return el;
 }
 function renderCartas(){
@@ -6041,6 +6138,7 @@ function openClubModal(club){
         return '<label><input type="checkbox" data-dep="' + d + '"' + (on?' checked':'') + ' /> ' + DEPORTES[d] + '</label>'; }).join('') +
         '<small>Con más de uno, el club se divide en secciones: cada deporte con sus propias categorías y jugadores.</small></div>' +
       '<div class="cm-deps"><span>Funciones extra</span><label><input type="checkbox" id="cmPagos"' + (club && club.pagos ? ' checked' : '') + ' /> Pagos del club</label>' +
+        '<label><input type="checkbox" id="cmEntrenos"' + (club && club.entrenos ? ' checked' : '') + ' /> Plan de entrenamiento y pizarra</label>' +
         '<small>Activa la pestaña Pagos: el administrador cobra mensualidades y las familias suben su comprobante. Apagado, nadie la ve.</small></div>' +
       '<label>Cupos de jugadores<input type="number" min="0" id="cmCupos" value="' + (club ? (club.cupos||0) : 60) + '" /></label>' +
       '<label>Estado<select id="cmEstado">' + ['activo','prueba','suspendido'].map(function(e){ return '<option value="' + e + '"' + ((club ? club.estado||'activo' : 'prueba')===e?' selected':'') + '>' + {activo:'Activo', prueba:'En prueba', suspendido:'Suspendido (nadie lo ve ni lo edita)'}[e] + '</option>'; }).join('') + '</select></label>' +
@@ -6082,6 +6180,7 @@ function openClubModal(club){
       estado: body.querySelector('#cmEstado').value,
       deportes: [].slice.call(body.querySelectorAll('[data-dep]')).filter(function(x){ return x.checked; }).map(function(x){ return x.getAttribute('data-dep'); }),
       pagos: body.querySelector('#cmPagos').checked,
+      entrenos: body.querySelector('#cmEntrenos').checked,
       actualizado: Date.now()
     };
     if(!data.deportes.length) return fail('Elige al menos un deporte.');
@@ -7211,6 +7310,684 @@ function savePhoto(playerId, dataUrl){
 function deletePhoto(playerId){
   delete photoMap[playerId];
   if(window.db) db.collection(clubPath('fotos')).doc(playerId).delete().catch(function(){});
+}
+
+/* ============ PIZARRA DEL PROFE ============ */
+// Editor de ejercicios a pantalla completa: cancha, fichas, flechas, jugada por pasos con animación y modo Explicar.
+// No guarda nada por su cuenta: avisa cada cambio con opts.cambio(S) y quien la abre decide dónde guardarlo.
+// Medidas en metros reales de cada cancha; u = ancho/100 escala trazos y fichas.
+var PZ = (function(){
+var NS = 'http://www.w3.org/2000/svg';
+var CANCHAS = {completa:{nombre:'Cancha completa', w:68, h:105}, media:{nombre:'Media cancha', w:68, h:52.5}, cuadrado:{nombre:'Espacio reducido', w:30, h:30}, area:{nombre:'Área', w:44, h:30}, voleibol:{nombre:'Voleibol', w:9, h:18}};
+var FICHAS = {
+  equipo:{n:'Mi equipo'}, rival:{n:'Rival'}, portero:{n:'Portero'}, comodin:{n:'Comodín'}, profe:{n:'Profe'},
+  balon:{n:'Balón'}, cono:{n:'Cono'}, platillo:{n:'Platillo'}, pica:{n:'Pica'}, valla:{n:'Valla'}, escalera:{n:'Escalera'}, miniarco:{n:'Mini arco'}, arco:{n:'Arco'}, zona:{n:'Zona'}, maniqui:{n:'Maniquí'},
+  pase:{n:'Pase', flecha:true}, conduccion:{n:'Conducción', flecha:true}, carrera:{n:'Carrera', flecha:true}, tiro:{n:'Tiro', flecha:true}, mover:{n:'Mover'}};
+var ORDEN = {gente:['equipo','rival','portero','comodin','profe'], material:['balon','cono','platillo','pica','valla','escalera','miniarco','arco','zona','maniqui'], flechas:['mover','pase','conduccion','carrera','tiro']};
+var PLANTILLAS = [
+ {id:'rondo', n:'Rondo 4 contra 1', cancha:'cuadrado',
+   items:[['z','zona',15,15,0,0,40,40],['c1','cono',9,9],['c2','cono',21,9],['c3','cono',21,21],['c4','cono',9,21],['p1','equipo',15,9,1],['p2','equipo',21,15,2],['p3','equipo',15,21,3],['p4','equipo',9,15,4],['r','rival',15,15,0],['b','balon',15.9,9.8]],
+   pasos:[{ar:[['pase',15,9,21,15]], t:'El 1 la pasa al 2 a uno o dos toques. El del medio presiona.'},{mv:{b:[20.2,15.9], r:[17.4,13.8]}, ar:[['pase',21,15,15,21]], t:'El 2 juega rápido al 3, lejos del defensor.'},
+     {mv:{b:[15.9,20.2], r:[15.2,17.6]}, ar:[['pase',15,21,9,15]], t:'Si el del medio toca el balón, cambia con quien la perdió.'},{mv:{b:[9.8,15.9], r:[12,15.4]}, t:'Sigue la rueda: 10 pases seguidos valen un punto.'}],
+   como:'Cuadrado de 12 x 12 m. Los 4 de afuera se pasan el balón y el del medio intenta tocarlo.', claves:'Perfil abierto antes de recibir\nPase al pie contrario del defensor\nMoverse para dar línea de pase', facil:'Dos toques y cuadrado más grande', dificil:'Un toque o dos defensores al medio', min:10},
+ {id:'2v1', n:'2 contra 1 y definición', cancha:'media',
+   items:[['arco','arco',34,0.6],['g','portero',34,3,1],['pl1','platillo',14,30],['pl2','platillo',54,30],['a1','equipo',24,36,9],['a2','equipo',46,38,7],['d','rival',34,26,4],['b','balon',25.4,34.6]],
+   pasos:[{ar:[['conduccion',24,36,29,27],['carrera',46,38,45,22]], t:'El 9 conduce hacia el defensor para fijarlo; el 7 arranca por fuera.'},{mv:{a1:[29,27], b:[30.3,25.8], a2:[45,22], d:[31.5,23.5]}, ar:[['pase',29.5,26,44,21.5]], t:'Cuando el defensor sale a cerrar, pase al 7.'},
+     {mv:{b:[44,20.4], d:[37,20.5]}, ar:[['tiro',45,22,38.5,0.8]], t:'El 7 define cruzado y abajo.'},{mv:{b:[38.4,1.2], g:[36.6,3]}, t:'Gol. Vuelven por fuera y entra la siguiente pareja.'}],
+   como:'Media cancha. Dos atacantes contra un defensor y el portero.', claves:'Fijar al defensor antes de pasar\nEl pase llega delante del compañero\nDefinir rápido', facil:'Defensor pasivo (solo camina)', dificil:'El defensor recupera y contraataca a mini arcos', min:15},
+ {id:'fin', n:'Finalización con pase filtrado', cancha:'area',
+   items:[['arco','arco',22,0.6],['g','portero',22,3,1],['pl1','platillo',19,20],['pl2','platillo',25,20],['c','comodin',6,15],['b','balon',7.6,15.6],['a','equipo',22,27,10]],
+   pasos:[{ar:[['carrera',22,27,22,14]], t:'El 10 arranca entre los platillos.'},{mv:{a:[22,17.5]}, ar:[['pase',7.6,15.6,21,13]], t:'El comodín filtra el pase al espacio.'},
+     {mv:{a:[21.5,13.4], b:[21.6,11.9]}, ar:[['tiro',21.6,11.9,25.5,0.8]], t:'Remate de primera, abajo y a un palo.'},{mv:{b:[25.4,1.2], g:[23.6,3]}, t:'Rota: el que remata pasa a ser comodín.'}],
+   como:'Área grande. Ataque en fila desde 25 m; el comodín sirve desde la banda.', claves:'Llegar en carrera, no esperar el balón\nMirar al portero antes de rematar\nGolpear con el empeine', facil:'Balón quieto para rematar', dificil:'Un defensor sale desde el arco', min:15},
+ {id:'banda', n:'Saque de banda ensayado', cancha:'media',
+   items:[['t','equipo',0.8,30,2],['b','balon',0.8,28.6],['e1','equipo',9,27,8],['e2','equipo',12,37,10],['r1','rival',11,29.5],['r2','rival',14.5,35]],
+   pasos:[{ar:[['carrera',9,27,5,20],['carrera',12,37,17,31]], t:'El 8 se desmarca hacia arriba; el 10 abre por dentro.'},{mv:{e1:[5,20], e2:[17,31], r1:[8,24]}, ar:[['pase',0.8,28.6,5,21.4]], t:'Saque a los pies del que se desmarcó.'},
+     {mv:{b:[5.9,21.4], r1:[7,22.4]}, ar:[['pase',5.9,21.4,16,30]], t:'De primera al 10, que quedó libre.'},{mv:{b:[16.6,30.6], r2:[16,33.2], t:[4,30]}, t:'El 2 entra al campo para dar otra opción.'}],
+   como:'Jugada ensayada de saque de banda en campo rival.', claves:'Desmarque en el momento del saque\nSacar a los pies, no al aire\nEl que saca vuelve rápido al campo', facil:'Sin rivales', dificil:'Rivales presionando de verdad', min:10},
+ {id:'esquina', n:'Tiro de esquina ensayado', cancha:'media',
+   items:[['arco','arco',34,0.6],['g','portero',34,3,1],['k','equipo',67,1.2,11],['b','balon',66,1.6],['a1','equipo',28,14,9],['a2','equipo',36,16,5],['a3','equipo',42,13,4],['r1','rival',30,8],['r2','rival',38,8.5]],
+   pasos:[{ar:[['carrera',28,14,30,5.5],['carrera',36,16,37,7],['carrera',42,13,40.5,4.5]], t:'Tres entran a la vez: primer palo, centro y segundo palo.'},{mv:{a1:[30,5.5], a2:[37,7], a3:[40.5,4.5]}, ar:[['pase',66,1.6,36.6,6.2]], t:'Centro al punto penal, con curva hacia el arco.'},
+     {mv:{b:[36.8,5.9]}, ar:[['tiro',37,6.5,32,0.8]], t:'Cabezazo hacia abajo.'},{mv:{b:[32,1.2]}, t:'Uno se queda al borde del área por el rebote.'}],
+   como:'Tiro de esquina con tres movimientos al mismo tiempo.', claves:'Arrancar desde lejos, no quietos\nCabecear hacia abajo\nUno queda atento al rebote', facil:'Sin rivales', dificil:'Marca en zona y al hombre', min:10},
+ {id:'reducido', n:'Partido reducido 3 contra 3', cancha:'cuadrado',
+   items:[['m1','miniarco',15,0.8,0,0],['m2','miniarco',15,29.2,0,180],['a1','equipo',8,22,1],['a2','equipo',22,22,2],['a3','equipo',15,18,3],['r1','rival',8,8],['r2','rival',22,8],['r3','rival',15,12],['c','comodin',1.2,15],['b','balon',15,19.8]],
+   pasos:[{ar:[['pase',15,18,8,22],['carrera',22,22,24,13]], t:'3 contra 3 con un comodín por fuera que juega con quien tiene el balón.'},{mv:{b:[9.4,21.4], a2:[24,13], r3:[12,17]}, ar:[['pase',8,22,23,13.4]], t:'Gol solo después de tres pases seguidos.'}],
+   como:'Espacio de 30 x 30 m con dos mini arcos. Partidos de 2 minutos y se rota.', claves:'Abrir el campo cuando tenemos el balón\nPresionar al perder, cinco segundos\nHablar: "solo", "vuelve", "cambia"', facil:'Comodín dentro del campo', dificil:'Dos toques máximo', min:20},
+ {id:'voley', n:'Saque y recepción', cancha:'voleibol',
+   items:[['s','rival',7.4,0.5,1],['b','balon',7.4,1.3],['r1','equipo',2,14.5,4],['r2','equipo',4.5,15.6,5],['r3','equipo',7,14.5,6],['arm','equipo',6,10.4,2],['at','equipo',2,11.4,3]],
+   pasos:[{ar:[['tiro',7.4,1.3,4.5,15]], t:'Saque flotado hacia el centro de la zaguera.'},{mv:{b:[4.6,14.7]}, ar:[['pase',4.5,15.2,6,10.6]], t:'Recepción alta al armador, a un metro de la red.'},
+     {mv:{b:[6,9.8], at:[2,10.5]}, ar:[['pase',6,9.8,2.2,9.9]], t:'El armador coloca a punta.'},{mv:{b:[2.2,9.6]}, ar:[['tiro',2.2,9.6,6.5,3.5]], t:'Ataque cruzado.'}],
+   como:'Media cancha de recepción; el entrenador saca desde el otro lado.', claves:'Plataforma firme antes del contacto\nRecibir hacia el armador\nAvisar "mía" fuerte', facil:'Saque por abajo', dificil:'Saque en salto', min:15},
+ {id:'f442', grupo:'formacion', n:'4-4-2', cancha:'completa',
+   items:[['g','portero',34,100,1],['d2','equipo',58,88,2],['d4','equipo',42,90,4],['d5','equipo',26,90,5],['d3','equipo',10,88,3],['m7','equipo',58,73,7],['m8','equipo',42,75,8],['m6','equipo',26,75,6],['m11','equipo',10,73,11],['f9','equipo',27,60,9],['f10','equipo',41,60,10]],
+   pasos:[{t:'Dos líneas de cuatro y dos delanteros.'}]},
+ {id:'f433', grupo:'formacion', n:'4-3-3', cancha:'completa',
+   items:[['g','portero',34,100,1],['d2','equipo',58,88,2],['d4','equipo',42,90,4],['d5','equipo',26,90,5],['d3','equipo',10,88,3],['m8','equipo',22,74,8],['m6','equipo',34,78,6],['m10','equipo',46,74,10],['f11','equipo',12,60,11],['f9','equipo',34,58,9],['f7','equipo',56,60,7]],
+   pasos:[{t:'Cuatro atrás, tres en el medio y tres arriba.'}]},
+ {id:'f7', grupo:'formacion', n:'Fútbol 7: 2-3-1', cancha:'completa',
+   items:[['g','portero',34,100,1],['d2','equipo',22,88,2],['d3','equipo',46,88,3],['m7','equipo',12,74,7],['m5','equipo',34,77,5],['m8','equipo',56,74,8],['f9','equipo',34,60,9]],
+   pasos:[{t:'Dos atrás, tres en el medio y uno arriba.'}]},
+ {id:'vacia', n:'Ejercicio nuevo', cancha:'media', items:[], pasos:[{t:''}], min:10}
+];
+var S = null, opts = {}, herramienta = 'mover', tabActual = 'gente', sel = null, historia = [], uid = 0, root = null, svg = null, parar = null;
+function nuevoId(){ uid++; return 'x' + Date.now().toString(36) + uid; }
+function clon(o){ return JSON.parse(JSON.stringify(o)); }
+function desdePlantilla(id){
+  var tp = PLANTILLAS.find(function(t){ return t.id===id; }) || PLANTILLAS[PLANTILLAS.length-1];
+  var items = [], pos0 = {};
+  tp.items.forEach(function(r){ items.push({id:r[0], tipo:r[1], num:r[4] || 0, rot:r[5] || 0, zw:r[6] || 30, zh:r[7] || 22}); pos0[r[0]] = [r[2], r[3]]; });
+  var pasos = [], prev = pos0;
+  tp.pasos.forEach(function(p){
+    var pos = clon(prev);
+    if(p.mv) Object.keys(p.mv).forEach(function(k){ pos[k] = p.mv[k].slice(); });
+    pasos.push({pos:pos, flechas:(p.ar || []).map(function(a){ return {id:nuevoId(), tipo:a[0], x1:a[1], y1:a[2], x2:a[3], y2:a[4]}; }), t:p.t || ''});
+    prev = pos;
+  });
+  var s = {plantilla:tp.id, nombre:tp.grupo==='formacion' ? 'Formación ' + tp.n : tp.n, cancha:tp.cancha, items:items, pasos:pasos, cur:0,
+    como:tp.como || '', claves:tp.claves || '', facil:tp.facil || '', dificil:tp.dificil || '', min:tp.min || ''};
+  if(tp.grupo==='formacion') s.esFormacion = true;
+  return s;
+}
+function $(id){ return document.getElementById('pz' + id); }
+function cambio(){ if(opts.cambio) opts.cambio(S); }
+function memo(){ historia.push(JSON.stringify(S)); if(historia.length > 50) historia.shift(); }
+
+/* ---------- dibujo ---------- */
+function el(tag, at, padre){ var e = document.createElementNS(NS, tag); for(var k in at) e.setAttribute(k, at[k]); if(padre) padre.appendChild(e); return e; }
+function dibujarCancha(sv, c){
+  var C = CANCHAS[c] || CANCHAS.media, w = C.w, h = C.h, u = w/100, pad = 6*u;
+  sv.setAttribute('viewBox', (-pad) + ' ' + (-pad) + ' ' + (w + 2*pad) + ' ' + (h + 2*pad));
+  var g = el('g', {}, sv), vol = c==='voleibol';
+  el('rect', {x:-pad, y:-pad, width:w+2*pad, height:h+2*pad, fill: vol ? '#1f466b' : '#123524'}, g);
+  el('rect', {x:0, y:0, width:w, height:h, fill: vol ? '#2b5d8a' : '#17402d'}, g);
+  if(!vol){ var n = Math.round(h/(w/6)); for(var i=0;i<n;i+=2) el('rect', {x:0, y:i*h/n, width:w, height:h/n, fill:'#1a4733'}, g); }
+  var L = {fill:'none', stroke:'rgba(255,255,255,.6)', 'stroke-width':0.45*u};
+  el('rect', Object.assign({x:0, y:0, width:w, height:h}, L), g);
+  function areaArriba(){ el('rect', Object.assign({x:w/2-20.16, y:0, width:40.32, height:16.5}, L), g); el('rect', Object.assign({x:w/2-9.16, y:0, width:18.32, height:5.5}, L), g); el('circle', {cx:w/2, cy:11, r:0.35, fill:'rgba(255,255,255,.7)'}, g); el('path', Object.assign({d:'M'+(w/2-7.3)+' 16.5 A9.15 9.15 0 0 0 '+(w/2+7.3)+' 16.5'}, L), g); }
+  if(c==='completa'){
+    el('line', Object.assign({x1:0, y1:h/2, x2:w, y2:h/2}, L), g); el('circle', Object.assign({cx:w/2, cy:h/2, r:9.15}, L), g); areaArriba();
+    el('rect', Object.assign({x:w/2-20.16, y:h-16.5, width:40.32, height:16.5}, L), g); el('rect', Object.assign({x:w/2-9.16, y:h-5.5, width:18.32, height:5.5}, L), g);
+    el('path', Object.assign({d:'M'+(w/2-7.3)+' '+(h-16.5)+' A9.15 9.15 0 0 1 '+(w/2+7.3)+' '+(h-16.5)}, L), g);
+  } else if(c==='media'){ areaArriba(); el('path', Object.assign({d:'M'+(w/2-9.15)+' '+h+' A9.15 9.15 0 0 1 '+(w/2+9.15)+' '+h}, L), g); }
+  else if(c==='area'){ areaArriba(); }
+  else if(vol){
+    el('line', {x1:-pad*0.6, y1:h/2, x2:w+pad*0.6, y2:h/2, stroke:'#fff', 'stroke-width':1.4*u}, g);
+    el('line', Object.assign({x1:0, y1:h/2-3, x2:w, y2:h/2-3}, L), g); el('line', Object.assign({x1:0, y1:h/2+3, x2:w, y2:h/2+3}, L), g);
+  }
+  return {u:u, w:w, h:h};
+}
+function marcadores(sv, pre){
+  var defs = el('defs', {}, sv);
+  [['b','#ffffff'],['l','#c1f807'],['o','#ff7a59']].forEach(function(m){
+    var mk = el('marker', {id:pre+m[0], viewBox:'0 0 10 10', refX:7, refY:5, markerWidth:4, markerHeight:4, orient:'auto-start-reverse'}, defs);
+    el('path', {d:'M0 0L10 5L0 10z', fill:m[1]}, mk);
+  });
+}
+function dibujarFlecha(g, f, u, pre, resaltar){
+  var dx = f.x2 - f.x1, dy = f.y2 - f.y1, L = Math.sqrt(dx*dx + dy*dy) || 1;
+  var col = f.tipo==='carrera' ? '#c1f807' : f.tipo==='tiro' ? '#ff7a59' : '#ffffff', mk = f.tipo==='carrera' ? 'l' : f.tipo==='tiro' ? 'o' : 'b';
+  var at = {fill:'none', stroke:col, 'stroke-width':(f.tipo==='tiro' ? 0.95 : 0.6)*u, 'stroke-linecap':'round', 'marker-end':'url(#'+pre+mk+')'}, d;
+  if(f.tipo==='conduccion'){
+    var nx = -dy/L, ny = dx/L, amp = 0.9*u, onda = 3*u, n = Math.max(2, Math.floor((L - 2*u)/(onda/8)));
+    d = 'M' + f.x1 + ' ' + f.y1;
+    for(var i=1;i<=n;i++){ var t = i/n * (L - 2*u)/L, s = Math.sin(t*L/onda*2*Math.PI)*amp; d += ' L' + (f.x1 + dx*t + nx*s) + ' ' + (f.y1 + dy*t + ny*s); }
+    d += ' L' + f.x2 + ' ' + f.y2;
+  } else d = 'M' + f.x1 + ' ' + f.y1 + ' L' + f.x2 + ' ' + f.y2;
+  if(f.tipo==='pase') at['stroke-dasharray'] = (1.4*u) + ' ' + (1.1*u);
+  if(resaltar) el('path', {d:d, fill:'none', stroke:'rgba(193,248,7,.35)', 'stroke-width':2.4*u, 'stroke-linecap':'round'}, g);
+  el('path', Object.assign({d:d}, at), g);
+  el('path', {d:d, fill:'none', stroke:'transparent', 'stroke-width':4*u, 'data-flecha':f.id, style:'cursor:pointer'}, g);
+}
+function dibujarFicha(g, it, p, u, resaltar){
+  var r = 3.4*u, gg = el('g', {'data-id':it.id, transform:'translate('+p[0]+' '+p[1]+') rotate('+(it.rot||0)+')', style:'cursor:grab'}, g);
+  if(resaltar) el('circle', {r: it.tipo==='zona' ? 0 : 5.4*u, fill:'none', stroke:'#c1f807', 'stroke-width':0.5*u, 'stroke-dasharray':(1.2*u)+' '+(0.9*u)}, gg);
+  function persona(color, txt, txtCol, borde){
+    el('circle', {r:r, fill:color, stroke:borde || '#ffffff', 'stroke-width':0.55*u}, gg);
+    if(txt){ var tt = el('text', {'text-anchor':'middle', y:1.2*u, 'font-family':'Plus Jakarta Sans, sans-serif', 'font-weight':800, 'font-size':3.4*u, fill:txtCol || '#fff', transform:'rotate('+(-(it.rot||0))+')'}, gg); tt.textContent = txt; }
+  }
+  switch(it.tipo){
+    case 'equipo': persona('#f65334', it.num ? String(it.num) : ''); break;
+    case 'rival': persona('#3d7bff', it.num ? String(it.num) : ''); break;
+    case 'portero': persona('#ffd23f', it.num ? String(it.num) : 'P', '#1b1500'); break;
+    case 'comodin': persona('#1d2550', 'C', '#c1f807', '#c1f807'); break;
+    case 'profe': persona('#ffffff', 'E', '#0b1030', '#0b1030'); break;
+    case 'balon': el('circle', {r:1.6*u, fill:'#fff', stroke:'#111', 'stroke-width':0.35*u}, gg); el('circle', {r:0.6*u, fill:'#111'}, gg); break;
+    case 'cono': el('path', {d:'M0 '+(-2.2*u)+' L'+(1.9*u)+' '+(1.6*u)+' L'+(-1.9*u)+' '+(1.6*u)+'z', fill:'#ffb020', stroke:'rgba(0,0,0,.35)', 'stroke-width':0.25*u}, gg); break;
+    case 'platillo': el('ellipse', {rx:1.9*u, ry:1.1*u, fill:'#ffd23f', stroke:'rgba(0,0,0,.35)', 'stroke-width':0.25*u}, gg); break;
+    case 'pica': el('rect', {x:-0.5*u, y:-3*u, width:1*u, height:6*u, rx:0.4*u, fill:'#fff'}, gg); el('rect', {x:-0.5*u, y:-1*u, width:1*u, height:2*u, fill:'#ef3b3b'}, gg); break;
+    case 'valla': el('rect', {x:-3*u, y:-0.5*u, width:6*u, height:1*u, rx:0.3*u, fill:'#ff8a3d'}, gg); el('rect', {x:-3.2*u, y:-1.2*u, width:0.8*u, height:2.4*u, fill:'#ffd23f'}, gg); el('rect', {x:2.4*u, y:-1.2*u, width:0.8*u, height:2.4*u, fill:'#ffd23f'}, gg); break;
+    case 'escalera': el('rect', {x:-2*u, y:-8*u, width:4*u, height:16*u, fill:'rgba(255,210,63,.1)', stroke:'#ffd23f', 'stroke-width':0.4*u}, gg); for(var k=1;k<6;k++) el('line', {x1:-2*u, x2:2*u, y1:-8*u + k*16*u/6, y2:-8*u + k*16*u/6, stroke:'#ffd23f', 'stroke-width':0.35*u}, gg); break;
+    case 'miniarco': el('rect', {x:-3.5*u, y:-1.2*u, width:7*u, height:2.4*u, fill:'rgba(255,255,255,.15)'}, gg); el('path', {d:'M'+(-3.5*u)+' '+(1.2*u)+' V'+(-1.2*u)+' H'+(3.5*u)+' V'+(1.2*u), fill:'none', stroke:'#fff', 'stroke-width':0.6*u}, gg); break;
+    case 'arco': el('rect', {x:-3.66, y:-1.6, width:7.32, height:1.6, fill:'rgba(255,255,255,.18)'}, gg); el('path', {d:'M-3.66 0 V-1.6 H3.66 V0', fill:'none', stroke:'#fff', 'stroke-width':0.6*u}, gg); break;
+    case 'zona': el('rect', {x:-it.zw*u/2, y:-it.zh*u/2, width:it.zw*u, height:it.zh*u, rx:0.8*u, fill:'rgba(193,248,7,.10)', stroke:'rgba(193,248,7,.7)', 'stroke-width':0.4*u, 'stroke-dasharray':(1.5*u)+' '+(1*u)}, gg);
+      if(resaltar) el('rect', {x:-it.zw*u/2, y:-it.zh*u/2, width:it.zw*u, height:it.zh*u, rx:0.8*u, fill:'none', stroke:'#c1f807', 'stroke-width':0.7*u}, gg); break;
+    case 'maniqui': el('rect', {x:-1.4*u, y:-3.4*u, width:2.8*u, height:6.8*u, rx:1.2*u, fill:'#ff6b9a', stroke:'#fff', 'stroke-width':0.4*u}, gg); break;
+  }
+  if(it.tipo!=='zona') el('circle', {r:Math.max(4.6*u, r), fill:'transparent'}, gg);
+  return gg;
+}
+function render(sv, pre, X, pos, flechas, o){
+  o = o || {};
+  while(sv.firstChild) sv.removeChild(sv.firstChild);
+  var m = dibujarCancha(sv, X.cancha); marcadores(sv, pre);
+  var capaZ = el('g', {}, sv), capaF = el('g', {'class':'capaF', opacity:o.alfaFlechas==null ? 1 : o.alfaFlechas}, sv), capaI = el('g', {}, sv);
+  var s = o.sel || null;
+  X.items.forEach(function(it){ if(it.tipo==='zona' && pos[it.id]) dibujarFicha(capaZ, it, pos[it.id], m.u, s && s.k==='i' && s.id===it.id); });
+  (flechas || []).forEach(function(f){ dibujarFlecha(capaF, f, m.u, pre, s && s.k==='f' && s.id===f.id); });
+  X.items.filter(function(it){ return it.tipo!=='zona' && pos[it.id]; }).sort(function(a,b){ return (a.tipo==='balon') - (b.tipo==='balon'); })
+    .forEach(function(it){ dibujarFicha(capaI, it, pos[it.id], m.u, s && s.k==='i' && s.id===it.id); });
+  if(o.borrador) dibujarFlecha(capaF, o.borrador, m.u, pre, false);
+  return m;
+}
+var nmini = 0;
+function miniatura(X){ var sv = document.createElementNS(NS, 'svg'); nmini++; var p = X.pasos[0]; render(sv, 'pzn' + nmini, X, p.pos, p.flechas, {}); sv.setAttribute('aria-hidden', 'true'); return sv; }
+
+/* ---------- animación: las flechas mueven solas (pase y tiro llevan el balón, carrera al jugador, conducción a los dos) ---------- */
+function suave(t){ return t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+function mezcla(a, b, t){ var o = {}; Object.keys(b).forEach(function(k){ var p = a[k] || b[k], q = b[k]; o[k] = [p[0] + (q[0]-p[0])*t, p[1] + (q[1]-p[1])*t]; }); return o; }
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var GENTE = ['equipo','rival','portero','comodin','profe'];
+function cercano(X, pos, x, y, tipos, radio, usados){
+  var mejor = null, d0 = radio;
+  X.items.forEach(function(it){ if(tipos.indexOf(it.tipo) < 0 || usados[it.id] || !pos[it.id]) return;
+    var d = Math.hypot(pos[it.id][0] - x, pos[it.id][1] - y); if(d < d0){ d0 = d; mejor = it.id; } });
+  return mejor;
+}
+function destinoFlechas(X, paso){
+  var u = (CANCHAS[X.cancha] || CANCHAS.media).w/100, pos = clon(paso.pos), usados = {}, movio = false;
+  (paso.flechas || []).forEach(function(f){
+    var ang = Math.atan2(f.y2 - f.y1, f.x2 - f.x1);
+    if(f.tipo==='pase' || f.tipo==='tiro'){ var b = cercano(X, paso.pos, f.x1, f.y1, ['balon'], 9*u, usados); if(b){ usados[b] = 1; pos[b] = [f.x2, f.y2]; movio = true; } }
+    else {
+      var p = cercano(X, paso.pos, f.x1, f.y1, GENTE, 7*u, usados); if(!p) return;
+      usados[p] = 1; pos[p] = [f.x2, f.y2]; movio = true;
+      if(f.tipo==='conduccion'){ var b2 = cercano(X, paso.pos, f.x1, f.y1, ['balon'], 9*u, usados); if(b2){ usados[b2] = 1; pos[b2] = [f.x2 + Math.cos(ang)*1.8*u, f.y2 + Math.sin(ang)*1.8*u]; } }
+    }
+  });
+  return movio ? pos : null;
+}
+function hayQueAnimar(X){ return X.pasos.length > 1 || !!destinoFlechas(X, X.pasos[X.pasos.length-1]); }
+var AYUDA_PLAY = 'Para que se mueva: dibuja una flecha que salga de un jugador o del balón (por ejemplo un pase) y vuelve a tocar Play.';
+function animar(X, destino, pre, desde, alPaso, alFin){
+  var i = desde, corriendo = true, dur = reduce ? 1 : 2200;
+  function mostrar(k){ alPaso(k); render(destino, pre, X, X.pasos[k].pos, X.pasos[k].flechas, {}); }
+  // la cancha se dibuja una vez y en cada cuadro solo se corren las fichas: así va suave en el celular
+  function mover(a, b, fl, luego){
+    render(destino, pre, X, a, fl, {});
+    var gs = {}, rot = {}, capa = destino.querySelector('.capaF'), t0 = null;
+    [].slice.call(destino.querySelectorAll('[data-id]')).forEach(function(g){ gs[g.getAttribute('data-id')] = g; });
+    X.items.forEach(function(it){ rot[it.id] = it.rot || 0; });
+    function cuadro(ts){
+      if(!corriendo) return;
+      if(t0===null) t0 = ts;
+      var t = Math.min(1, (ts - t0)/dur), m = mezcla(a, b, suave(t));
+      Object.keys(gs).forEach(function(id){ var p = m[id]; if(p) gs[id].setAttribute('transform', 'translate(' + p[0] + ' ' + p[1] + ') rotate(' + rot[id] + ')'); });
+      if(capa) capa.setAttribute('opacity', String(Math.max(0.15, 1 - t)));
+      if(t < 1) requestAnimationFrame(cuadro); else luego();
+    }
+    requestAnimationFrame(cuadro);
+  }
+  function terminar(){ if(corriendo){ corriendo = false; if(alFin) alFin(); } }
+  function siguiente(){
+    if(!corriendo) return;
+    var p = X.pasos[i];
+    if(i >= X.pasos.length - 1){ var fin = destinoFlechas(X, p); if(fin) mover(p.pos, fin, p.flechas, function(){ setTimeout(terminar, 1400); }); else terminar(); return; }
+    mover(p.pos, X.pasos[i+1].pos, p.flechas, function(){ i++; mostrar(i); setTimeout(siguiente, 1800); });
+  }
+  mostrar(i); setTimeout(siguiente, 1200);
+  return function(){ corriendo = false; };
+}
+
+/* ---------- modo explicar: pantalla completa, paso a paso ---------- */
+var SX = null, sk = 0, sParar = null, show = null;
+var I_PLAY = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>';
+function armarShow(){
+  if(show) return;
+  show = document.createElement('div'); show.className = 'pzs'; show.hidden = true;
+  show.innerHTML = '<div class="head"><h3 id="pzsNombre"></h3><button class="round" id="pzsCerrar" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+    '<div class="stage"><svg id="pzsCancha" role="img" aria-label="Animación del ejercicio"></svg></div><div class="cap"><b id="pzsNum">1</b><p id="pzsTxt"></p></div>' +
+    '<div class="ctl"><button class="round" id="pzsAnt" aria-label="Paso anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>' +
+    '<button class="play" id="pzsPlay" aria-label="Reproducir">' + I_PLAY + '</button>' +
+    '<button class="round" id="pzsSig" aria-label="Paso siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>';
+  document.body.appendChild(show);
+  var q = function(id){ return document.getElementById(id); };
+  function paso(k){ sk = k; q('pzsNum').textContent = (k+1) + '/' + SX.pasos.length; q('pzsTxt').textContent = SX.pasos[k].t || 'Sin texto para este paso.'; }
+  function pinta(){ render(q('pzsCancha'), 'pzs', SX, SX.pasos[sk].pos, SX.pasos[sk].flechas, {}); paso(sk); }
+  function quieto(){ if(sParar){ sParar(); sParar = null; } }
+  show.pinta = pinta;
+  q('pzsCerrar').onclick = function(){ quieto(); show.hidden = true; if(!root || root.hidden) document.body.style.overflow = ''; };
+  q('pzsAnt').onclick = function(){ quieto(); if(sk > 0){ sk--; pinta(); } };
+  q('pzsSig').onclick = function(){ quieto(); if(sk < SX.pasos.length - 1){ sk++; pinta(); } };
+  q('pzsPlay').onclick = function(){ if(sParar){ quieto(); return; } if(!hayQueAnimar(SX)){ q('pzsTxt').textContent = AYUDA_PLAY; return; }
+    sParar = animar(SX, q('pzsCancha'), 'pzs', sk >= SX.pasos.length - 1 ? 0 : sk, paso, function(){ sParar = null; }); };
+}
+function explicar(X){ armarShow(); SX = X; sk = 0; document.getElementById('pzsNombre').textContent = X.nombre || 'Ejercicio'; show.hidden = false; document.body.style.overflow = 'hidden'; show.pinta(); }
+
+/* ---------- el editor ---------- */
+var I_UNDO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
+function armar(){
+  if(root) return;
+  root = document.createElement('div'); root.id = 'pzRoot'; root.hidden = true; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Pizarra del ejercicio');
+  root.innerHTML = '<div class="pz">' +
+    '<div class="bar"><button class="btn" id="pzListo">← Listo</button><span class="grow"></span><button class="btn hot" id="pzExplicar">Explicar</button></div>' +
+    '<div class="top"><div class="name"><span class="kick" id="pzKick"></span><input id="pzNombre" aria-label="Nombre del ejercicio" autocomplete="off"></div></div>' +
+    '<div class="row" id="pzMios" aria-label="Ejercicios del club"></div><div class="row" id="pzPlantillas" aria-label="Ejemplos"></div>' +
+    '<div class="row" id="pzFormaciones" aria-label="Formaciones"></div><div class="row" id="pzCanchas" aria-label="Tipo de cancha"></div>' +
+    '<div class="pitchwrap"><svg id="pzPitch" role="img" aria-label="Cancha del ejercicio"></svg><div class="hint" id="pzHint" hidden></div>' +
+      '<div class="selbar" id="pzSelbar" hidden><button class="mini" id="pzSelNum">Número</button><button class="mini" id="pzSelRot">Girar</button><button class="mini" id="pzSelBig">Más grande</button>' +
+      '<button class="mini" id="pzSelSmall">Más chica</button><button class="mini" id="pzSelDup">Duplicar</button><button class="mini del" id="pzSelDel">Borrar</button></div></div>' +
+    '<div class="steps"><span class="lbl">Jugada:</span><div id="pzPasos" style="display:flex;gap:6px;flex-wrap:wrap"></div><span style="flex:1"></span>' +
+      '<button class="undo" id="pzDeshacer" aria-label="Deshacer">' + I_UNDO + '</button><button class="play" id="pzPlay" aria-label="Ver la jugada">' + I_PLAY + '</button></div>' +
+    '<input class="steptext" id="pzPasoTxt" aria-label="Qué pasa en este paso" placeholder="Qué pasa en este paso (lo leen los jugadores)">' +
+    '<div class="tools"><div class="tabs" role="tablist"><button class="tab on" data-tab="gente" role="tab">Jugadores</button><button class="tab" data-tab="material" role="tab">Material</button><button class="tab" data-tab="flechas" role="tab">Flechas</button></div>' +
+      '<div class="grid" id="pzHerr"></div></div>' +
+    '<div class="card"><h2>Ficha del ejercicio</h2><p class="help">Todo es opcional. Sirve para que cualquier profe pueda dar este ejercicio y para que la familia entienda qué se trabajó.</p>' +
+      '<label class="field">¿De qué se trata? (en una frase)<textarea id="pzComo" rows="2" placeholder="Ej: Los 4 de afuera se pasan el balón y el del medio intenta quitarlo."></textarea></label>' +
+      '<label class="field">¿Qué les vas a corregir? (uno por línea)<textarea id="pzClaves" rows="3" placeholder="Ej: Mirar antes de recibir"></textarea></label>' +
+      '<div class="two"><label class="field">Si les queda muy difícil…<input id="pzFacil" placeholder="Ej: cuadrado más grande"></label><label class="field">Si les queda muy fácil…<input id="pzDificil" placeholder="Ej: solo a un toque"></label></div>' +
+      '<div class="two"><label class="field">Minutos<input id="pzMin" inputmode="numeric"></label><div class="field">En el dibujo<div class="auto" id="pzConteo"></div></div></div></div>' +
+  '</div>';
+  document.body.appendChild(root);
+  svg = $('Pitch');
+  [].slice.call(root.querySelectorAll('.tab')).forEach(function(t){ t.onclick = function(){ tabActual = t.getAttribute('data-tab'); pintarHerr(); }; });
+  enganchar();
+}
+var avisoT = null;
+function aviso(t){ var h = $('Hint'); h.textContent = t; h.hidden = false; clearTimeout(avisoT); avisoT = setTimeout(function(){ h.hidden = true; }, 3200); }
+function pinta(){
+  var p = S.pasos[S.cur];
+  render(svg, 'pzm', S, p.pos, p.flechas, {sel:sel});
+  if(document.activeElement!==$('Nombre')) $('Nombre').value = S.nombre || '';
+  if(document.activeElement!==$('PasoTxt')) $('PasoTxt').value = p.t || '';
+  pintarPasos(); pintarSel(); pintarConteo();
+}
+function pintarPasos(){
+  var box = $('Pasos'); box.innerHTML = '';
+  S.pasos.forEach(function(p, i){
+    var b = document.createElement('button'); b.className = 'step' + (i===S.cur ? ' on' : ''); b.textContent = i+1; b.setAttribute('aria-label', 'Paso ' + (i+1));
+    b.onclick = function(){ S.cur = i; sel = null; pinta(); }; box.appendChild(b);
+  });
+  if(S.pasos.length < 8){
+    var a = document.createElement('button'); a.className = 'step add'; a.textContent = '+ Paso';
+    a.onclick = function(){ memo(); var p = S.pasos[S.cur], d = destinoFlechas(S, p); S.pasos.splice(S.cur+1, 0, {pos:d || clon(p.pos), flechas:[], t:''}); S.cur++; sel = null;
+      aviso(d ? 'Paso ' + (S.cur+1) + ': las fichas ya quedaron donde terminaban las flechas. Dibuja lo que sigue.' : 'Paso ' + (S.cur+1) + ': mueve las fichas a donde van y dibuja las flechas.'); cambio(); pinta(); };
+    box.appendChild(a);
+  }
+}
+function pintarSel(){
+  var bar = $('Selbar');
+  if(!sel){ bar.hidden = true; return; }
+  bar.hidden = false;
+  var it = sel.k==='i' ? S.items.find(function(x){ return x.id===sel.id; }) : null, px, py;
+  if(it){ var q = S.pasos[S.cur].pos[sel.id]; if(q){ px = q[0]; py = q[1]; } }
+  else { var fl = S.pasos[S.cur].flechas.find(function(f){ return f.id===sel.id; }); if(fl){ px = (fl.x1+fl.x2)/2; py = (fl.y1+fl.y2)/2; } }
+  $('SelNum').hidden = !(it && ['equipo','rival','portero'].indexOf(it.tipo) >= 0);
+  $('SelRot').hidden = !(it && ['arco','miniarco','valla','escalera','zona','pica'].indexOf(it.tipo) >= 0);
+  $('SelBig').hidden = $('SelSmall').hidden = !(it && it.tipo==='zona');
+  $('SelDup').hidden = !it;
+  var ctm = svg.getScreenCTM(); if(px==null || !ctm) return;
+  var pt = svg.createSVGPoint(); pt.x = px; pt.y = py; var s = pt.matrixTransform(ctm);
+  var r = svg.parentNode.getBoundingClientRect(), x = s.x - r.left, y = s.y - r.top, bw = bar.offsetWidth, bh = bar.offsetHeight;
+  var top = y - bh - 30; if(top < 6) top = Math.min(r.height - bh - 6, y + 30);
+  bar.style.left = Math.max(6, Math.min(r.width - bw - 6, x - bw/2)) + 'px'; bar.style.top = top + 'px';
+}
+function pintarConteo(){
+  var c = {}; S.items.forEach(function(it){ c[it.tipo] = (c[it.tipo]||0) + 1; });
+  var gente = (c.equipo||0) + (c.rival||0) + (c.portero||0) + (c.comodin||0), partes = [];
+  if(gente) partes.push(gente + ' jugador' + (gente===1?'':'es'));
+  [['balon','balón','balones'],['cono','cono','conos'],['platillo','platillo','platillos'],['pica','pica','picas'],['valla','valla','vallas'],['escalera','escalera','escaleras'],['miniarco','mini arco','mini arcos'],['arco','arco','arcos'],['maniqui','maniquí','maniquíes']].forEach(function(t){ if(c[t[0]]) partes.push(c[t[0]] + ' ' + (c[t[0]]===1 ? t[1] : t[2])); });
+  var box = $('Conteo'); box.innerHTML = '';
+  (partes.length ? partes : ['Nada todavía']).forEach(function(t){ var s = document.createElement('span'); s.className = 'pill2'; s.textContent = t; box.appendChild(s); });
+}
+function chip(txt, on, fn){ var b = document.createElement('button'); b.className = 'chip' + (on ? ' on' : ''); b.textContent = txt; b.onclick = fn; return b; }
+function etiqueta(box, txt){ var l = document.createElement('span'); l.className = 'lbl'; l.textContent = txt; box.appendChild(l); }
+function pintarFilas(){
+  var biblio = opts.biblio ? opts.biblio() : [];
+  var box = $('Mios'); box.innerHTML = ''; etiqueta(box, 'Del club:');
+  var g = chip(S.mioId ? 'Guardar cambios' : '+ Guardar este', false, guardarMio); g.classList.add('save'); box.appendChild(g);
+  biblio.filter(function(m){ return !m.formacion; }).forEach(function(m){
+    var w = document.createElement('span'); w.className = 'mio' + (S.mioId===m.id ? ' on' : '');
+    var b = document.createElement('button'); b.textContent = m.nombre; b.onclick = function(){ abrirMio(m); };
+    var x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Quitar ' + m.nombre + ' de los ejercicios del club');
+    x.onclick = function(){ if(x.dataset.ok!=='1'){ x.dataset.ok = '1'; x.textContent = '¿Quitar?'; return; }
+      if(opts.borrarBiblio) opts.borrarBiblio(m.id); if(S.mioId===m.id) delete S.mioId; aviso('"' + m.nombre + '" ya no está en los ejercicios del club.'); };
+    w.appendChild(b); w.appendChild(x); box.appendChild(w);
+  });
+  var pb = $('Plantillas'); pb.innerHTML = ''; etiqueta(pb, 'Ejemplos:');
+  PLANTILLAS.filter(function(tp){ return !tp.grupo; }).forEach(function(tp){ pb.appendChild(chip(tp.n, S.plantilla===tp.id, function(){ usarPlantilla(tp.id); })); });
+  var fb = $('Formaciones'); fb.innerHTML = ''; etiqueta(fb, 'Formaciones:');
+  biblio.filter(function(m){ return m.formacion; }).forEach(function(m){ fb.appendChild(chip('★ ' + m.nombre, S.mioId===m.id, function(){ abrirMio(m); })); });
+  PLANTILLAS.filter(function(tp){ return tp.grupo==='formacion'; }).forEach(function(tp){ fb.appendChild(chip(tp.n, S.plantilla===tp.id, function(){ usarPlantilla(tp.id); })); });
+  var cb = $('Canchas'); cb.innerHTML = ''; etiqueta(cb, 'Cancha:');
+  Object.keys(CANCHAS).forEach(function(k){ cb.appendChild(chip(CANCHAS[k].nombre, S.cancha===k, function(){
+    memo(); var a = CANCHAS[S.cancha] || CANCHAS.media, n = CANCHAS[k], fx = n.w/a.w, fy = n.h/a.h;
+    S.pasos.forEach(function(p){ Object.keys(p.pos).forEach(function(id){ p.pos[id] = [p.pos[id][0]*fx, p.pos[id][1]*fy]; }); p.flechas.forEach(function(f){ f.x1*=fx; f.x2*=fx; f.y1*=fy; f.y2*=fy; }); });
+    S.cancha = k; cambio(); todo(); })); });
+}
+function conservar(nuevo){ ['mioId','esFormacion'].forEach(function(k){ delete S[k]; }); var keep = S.nombre; Object.keys(S).forEach(function(k){ delete S[k]; }); Object.assign(S, nuevo); return keep; }
+function usarPlantilla(id){ memo(); conservar(desdePlantilla(id)); sel = null; cambio(); todo(); }
+function abrirMio(m){ memo(); conservar(clon(m.S)); S.mioId = m.id; if(m.formacion) S.esFormacion = true; S.plantilla = null; S.cur = 0; sel = null; cambio(); todo(); aviso('Abriste "' + m.nombre + '".'); }
+function guardarMio(){
+  var nombre = (S.nombre || '').trim();
+  if(!nombre){ $('Nombre').focus(); aviso('Escríbele un nombre arriba y vuelve a tocar Guardar.'); return; }
+  if(!opts.guardarBiblio) return;
+  opts.guardarBiblio(S).then(function(id){ S.mioId = id; cambio(); pintarFilas();
+    aviso(S.esFormacion ? '"' + nombre + '" quedó como formación de la categoría. Te aparece al armar el entrenamiento.' : '"' + nombre + '" quedó en los ejercicios del club. Cualquier profe lo puede usar.'); })
+    .catch(function(e){ console.error('Pizarra: no se pudo guardar en el club', e); aviso('No se pudo guardar. Revisa la señal.'); });
+}
+function icono(tipo){
+  var m = {equipo:'<circle cx="13" cy="11" r="8" fill="#f65334" stroke="#fff" stroke-width="1.5"/>', rival:'<circle cx="13" cy="11" r="8" fill="#3d7bff" stroke="#fff" stroke-width="1.5"/>',
+    portero:'<circle cx="13" cy="11" r="8" fill="#ffd23f" stroke="#fff" stroke-width="1.5"/><text x="13" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="#1b1500">P</text>',
+    comodin:'<circle cx="13" cy="11" r="8" fill="#1d2550" stroke="#c1f807" stroke-width="1.6"/><text x="13" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="#c1f807">C</text>',
+    profe:'<circle cx="13" cy="11" r="8" fill="#fff" stroke="#0b1030" stroke-width="1.5"/><text x="13" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="#0b1030">E</text>',
+    balon:'<circle cx="13" cy="11" r="6" fill="#fff" stroke="#111" stroke-width="1.3"/><circle cx="13" cy="11" r="2" fill="#111"/>',
+    cono:'<path d="M13 3L19 18H7z" fill="#ffb020"/>', platillo:'<ellipse cx="13" cy="12" rx="8" ry="4" fill="#ffd23f"/>',
+    pica:'<rect x="11.5" y="2" width="3" height="18" rx="1.2" fill="#fff"/><rect x="11.5" y="8" width="3" height="6" fill="#ef3b3b"/>',
+    valla:'<rect x="4" y="9" width="18" height="3" rx="1" fill="#ff8a3d"/><rect x="4" y="7" width="2.5" height="8" fill="#ffd23f"/><rect x="19.5" y="7" width="2.5" height="8" fill="#ffd23f"/>',
+    escalera:'<rect x="9" y="1" width="8" height="20" fill="none" stroke="#ffd23f" stroke-width="1.5"/><path d="M9 6h8M9 11h8M9 16h8" stroke="#ffd23f" stroke-width="1.3"/>',
+    miniarco:'<path d="M5 16V7h16v9" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="2"/>', arco:'<path d="M2 17V6h22v11" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="2"/>',
+    zona:'<rect x="3" y="3" width="20" height="16" rx="2" fill="rgba(193,248,7,.15)" stroke="#c1f807" stroke-width="1.5" stroke-dasharray="3 2"/>',
+    maniqui:'<rect x="9.5" y="2" width="7" height="18" rx="3.5" fill="#ff6b9a" stroke="#fff" stroke-width="1.2"/>',
+    mover:'<path d="M13 2v18M4 11h18M13 2l-3 3M13 2l3 3M13 20l-3-3M13 20l3-3M4 11l3-3M4 11l3 3M22 11l-3-3M22 11l-3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    pase:'<path d="M3 11h16" stroke="#fff" stroke-width="2" stroke-dasharray="3 2.5"/><path d="M17 6l6 5-6 5z" fill="#fff"/>',
+    conduccion:'<path d="M3 11c2-4 4 4 6 0s4 4 6 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M17 6l6 5-6 5z" fill="#fff"/>',
+    carrera:'<path d="M3 11h16" stroke="#c1f807" stroke-width="2"/><path d="M17 6l6 5-6 5z" fill="#c1f807"/>',
+    tiro:'<path d="M3 11h15" stroke="#ff7a59" stroke-width="3.2"/><path d="M16 5l7 6-7 6z" fill="#ff7a59"/>'};
+  return '<svg viewBox="0 0 26 22" aria-hidden="true">' + (m[tipo] || '') + '</svg>';
+}
+function pintarHerr(){
+  var box = $('Herr'); box.innerHTML = '';
+  ORDEN[tabActual].forEach(function(t){
+    var b = document.createElement('button'); b.className = 'tool' + (herramienta===t ? ' on' : ''); b.innerHTML = icono(t) + '<span></span>';
+    b.querySelector('span').textContent = FICHAS[t].n;
+    b.onclick = function(){ herramienta = (herramienta===t && t!=='mover') ? 'mover' : t; sel = null; pintarHerr(); pinta();
+      if(FICHAS[herramienta].flecha) aviso('Arrastra el dedo en la cancha para dibujar ' + FICHAS[herramienta].n.toLowerCase() + '.');
+      else if(herramienta!=='mover') aviso('Toca la cancha para poner ' + FICHAS[herramienta].n.toLowerCase() + '.'); };
+    box.appendChild(b);
+  });
+  svg.classList.toggle('dibujando', !!FICHAS[herramienta].flecha);
+  [].slice.call(root.querySelectorAll('.tab')).forEach(function(t){ var on = t.getAttribute('data-tab')===tabActual; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+}
+function todo(){ pintarFilas(); pintarHerr(); pinta();
+  $('Como').value = S.como || ''; $('Claves').value = S.claves || ''; $('Facil').value = S.facil || ''; $('Dificil').value = S.dificil || ''; $('Min').value = S.min || ''; }
+function enganchar(){
+  function punto(e){ var p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+  var gesto = null;
+  svg.addEventListener('pointerdown', function(e){
+    var paso = S.pasos[S.cur], pt = punto(e), gi = e.target.closest('[data-id]'), gf = e.target.closest('[data-flecha]');
+    if(FICHAS[herramienta].flecha){ gesto = {k:'flecha', x1:pt.x, y1:pt.y, x2:pt.x, y2:pt.y}; try{ svg.setPointerCapture(e.pointerId); }catch(_){} return; }
+    if(gi){ // tocar una ficha la elige y la deja arrastrar, sea cual sea la herramienta
+      var id = gi.getAttribute('data-id'); sel = {k:'i', id:id};
+      var p0 = paso.pos[id]; gesto = {k:'mover', id:id, dx:pt.x - p0[0], dy:pt.y - p0[1], movio:false, guardado:false};
+      try{ svg.setPointerCapture(e.pointerId); }catch(_){} pinta(); return;
+    }
+    if(gf){ sel = {k:'f', id:gf.getAttribute('data-flecha')}; pinta(); return; }
+    if(herramienta!=='mover'){ gesto = {k:'poner', x:pt.x, y:pt.y}; return; } // se pone al soltar: deslizar para bajar no pone fichas
+    sel = null; pinta();
+  });
+  svg.addEventListener('pointermove', function(e){
+    if(!gesto) return;
+    var pt = punto(e), paso = S.pasos[S.cur];
+    if(gesto.k==='mover'){
+      if(!gesto.guardado){ memo(); gesto.guardado = true; }
+      var C = CANCHAS[S.cancha] || CANCHAS.media, u = C.w/100;
+      paso.pos[gesto.id] = [Math.max(-5*u, Math.min(C.w+5*u, pt.x - gesto.dx)), Math.max(-5*u, Math.min(C.h+5*u, pt.y - gesto.dy))];
+      gesto.movio = true; $('Selbar').hidden = true; render(svg, 'pzm', S, paso.pos, paso.flechas, {sel:sel});
+    } else if(gesto.k==='flecha'){
+      gesto.x2 = pt.x; gesto.y2 = pt.y;
+      render(svg, 'pzm', S, paso.pos, paso.flechas, {sel:sel, borrador:{id:'tmp', tipo:herramienta, x1:gesto.x1, y1:gesto.y1, x2:gesto.x2, y2:gesto.y2}});
+    }
+  });
+  function poner(px, py){
+    var C = CANCHAS[S.cancha] || CANCHAS.media; memo();
+    var it = {id:nuevoId(), tipo:herramienta, num:0, rot:0, zw:30, zh:22};
+    if(['equipo','rival'].indexOf(herramienta) >= 0){ var usados = S.items.filter(function(x){ return x.tipo===herramienta; }).map(function(x){ return x.num; }); var n = 1; while(usados.indexOf(n) >= 0) n++; it.num = n; }
+    if(herramienta==='portero') it.num = 1;
+    S.items.push(it);
+    var x = Math.max(0, Math.min(C.w, px)), y = Math.max(-2, Math.min(C.h+2, py));
+    S.pasos.forEach(function(p){ p.pos[it.id] = [x, y]; });
+    sel = {k:'i', id:it.id}; cambio(); pinta();
+  }
+  function fin(){
+    if(!gesto) return;
+    var paso = S.pasos[S.cur], u = (CANCHAS[S.cancha] || CANCHAS.media).w/100, g = gesto; gesto = null;
+    if(g.k==='flecha'){
+      if(Math.hypot(g.x2 - g.x1, g.y2 - g.y1) > 4*u){ memo(); var f = {id:nuevoId(), tipo:herramienta, x1:g.x1, y1:g.y1, x2:g.x2, y2:g.y2}; paso.flechas.push(f); sel = {k:'f', id:f.id}; cambio(); }
+      else aviso('Arrastra un poco más largo para dibujar la flecha.');
+    } else if(g.k==='poner'){ poner(g.x, g.y); return; }
+    else if(g.movio) cambio();
+    pinta();
+  }
+  svg.addEventListener('pointerup', fin);
+  svg.addEventListener('pointercancel', function(){ if(gesto && gesto.k==='poner'){ gesto = null; return; } fin(); });
+  function elegido(){ return sel && sel.k==='i' ? S.items.find(function(x){ return x.id===sel.id; }) : null; }
+  $('SelDel').onclick = function(){
+    if(!sel) return; memo();
+    if(sel.k==='i'){ var id = sel.id; S.items = S.items.filter(function(x){ return x.id!==id; }); S.pasos.forEach(function(p){ delete p.pos[id]; }); }
+    else { var fid = sel.id; S.pasos[S.cur].flechas = S.pasos[S.cur].flechas.filter(function(f){ return f.id!==fid; }); }
+    sel = null; cambio(); pinta();
+  };
+  $('SelNum').onclick = function(){ var it = elegido(); if(!it) return; memo(); it.num = (it.num % 11) + 1; cambio(); pinta(); };
+  $('SelRot').onclick = function(){ var it = elegido(); if(!it) return; memo(); it.rot = ((it.rot||0) + 90) % 360; cambio(); pinta(); };
+  $('SelBig').onclick = function(){ var it = elegido(); if(!it) return; memo(); it.zw = Math.min(100, it.zw*1.2); it.zh = Math.min(100, it.zh*1.2); cambio(); pinta(); };
+  $('SelSmall').onclick = function(){ var it = elegido(); if(!it) return; memo(); it.zw = Math.max(8, it.zw/1.2); it.zh = Math.max(8, it.zh/1.2); cambio(); pinta(); };
+  $('SelDup').onclick = function(){ var it = elegido(); if(!it) return; memo(); var n = clon(it); n.id = nuevoId(); if(n.num) n.num = n.num + 1; S.items.push(n); var u = (CANCHAS[S.cancha] || CANCHAS.media).w/100;
+    S.pasos.forEach(function(p){ var q = p.pos[it.id]; if(q) p.pos[n.id] = [q[0] + 8*u, q[1]]; }); sel = {k:'i', id:n.id}; cambio(); pinta(); };
+  $('Deshacer').onclick = function(){ if(!historia.length){ aviso('No hay nada que deshacer.'); return; } conservar(JSON.parse(historia.pop())); sel = null; cambio(); todo(); };
+  $('Nombre').oninput = function(){ S.nombre = this.value; cambio(); };
+  $('PasoTxt').oninput = function(){ S.pasos[S.cur].t = this.value; cambio(); };
+  [['Como','como'],['Claves','claves'],['Facil','facil'],['Dificil','dificil'],['Min','min']].forEach(function(p){ $(p[0]).oninput = function(){ S[p[1]] = this.value; cambio(); }; });
+  $('Play').onclick = function(){
+    if(parar){ parar(); parar = null; pinta(); return; }
+    if(!hayQueAnimar(S)){ aviso(AYUDA_PLAY); return; }
+    sel = null;
+    parar = animar(S, svg, 'pzm', 0, function(k){ S.cur = k; pintarPasos(); $('PasoTxt').value = S.pasos[k].t || ''; }, function(){ parar = null; pinta(); });
+  };
+  $('Explicar').onclick = function(){ if(parar){ parar(); parar = null; } sel = null; pinta(); explicar(S); };
+  $('Listo').onclick = cerrar;
+}
+function abrir(X, o){
+  armar(); opts = o || {}; S = X; if(!S.cur || S.cur >= S.pasos.length) S.cur = 0;
+  herramienta = 'mover'; tabActual = 'gente'; sel = null; historia = [];
+  $('Kick').textContent = opts.kick || 'Ejercicio';
+  root.hidden = false; document.body.style.overflow = 'hidden'; root.scrollTop = 0;
+  todo();
+}
+function cerrar(){
+  if(parar){ parar(); parar = null; }
+  if(root) root.hidden = true; document.body.style.overflow = '';
+  var cb = opts.alCerrar; opts = {}; if(cb) cb(S);
+}
+function refrescarFilas(){ if(root && !root.hidden) pintarFilas(); }
+return {abrir:abrir, cerrar:cerrar, explicar:explicar, miniatura:miniatura, desdePlantilla:desdePlantilla, plantillas:PLANTILLAS, hayQueAnimar:hayQueAnimar, refrescarFilas:refrescarFilas};
+})();
+
+/* ============ PLAN DEL ENTRENAMIENTO (se activa por club desde el panel del Creador) ============ */
+// El profe arma la sesión en tres partes con ejercicios de la pizarra y decide qué ven las familias.
+// planes/{cat__fecha} (privado del cuerpo técnico) · planesPub/{mismo id} (lo que ve la familia, solo si se publicó)
+// ejercicios/{id} (ejercicios y formaciones guardados por los profes, compartidos en el club)
+var PL = {clave:null, plan:null, cargado:false, unsub:null, biblio:[], bUnsub:null, bClub:null, t:null};
+var PL_PARTES = [{k:'cal', n:'Calentamiento', c:'#5f7bd9', sub:'Activar el cuerpo y el balón'}, {k:'pri', n:'Parte principal', c:'#f65334', sub:'Lo que se trabaja hoy'}, {k:'vc', n:'Vuelta a la calma', c:'#c1f807', sub:'Bajar el ritmo, estirar y charla final'}];
+var PL_TEMAS = {futbol:['Pase','Control','Conducción','Regate','Definición','Defensa','Presión','Táctica','Balón parado','Resistencia','Velocidad','Coordinación'],
+  voleibol:['Saque','Recepción','Armado','Ataque','Bloqueo','Defensa','Táctica','Resistencia','Velocidad','Coordinación']};
+var PL_VER = [{k:'temas', n:'Solo los temas', d:'Ej: "Se trabajó pase y definición". Sin dibujos.'}, {k:'ejercicios', n:'Temas y ejercicios con dibujo', d:'Ven el nombre y el dibujo de cada ejercicio.'}, {k:'todo', n:'Todo, con la jugada animada', d:'Pueden ver la jugada paso a paso desde su celular.'}];
+function entrenosActivos(){ var c = currentClub(); return !!(window.db && c && c.entrenos); }
+function plId(cat, fecha){ return (String(cat) + '__' + fecha).replace(/[\/\s.#$\[\]]/g, '_'); }
+function plVacio(cat, fecha){ return {categoria:cat, fecha:fecha, temas:[], partes:{cal:[], pri:[], vc:[]}, ver:'temas', publicado:false}; }
+function plSoltar(){ if(PL.unsub){ try{ PL.unsub(); }catch(e){} } PL.unsub = null; PL.clave = null; PL.plan = null; PL.cargado = false;
+  if(PL.bUnsub){ try{ PL.bUnsub(); }catch(e){} } PL.bUnsub = null; PL.bClub = null; PL.biblio = []; }
+function plEscuchar(cat, fecha){
+  if(PL.bClub!==sessionEnteredClub){
+    if(PL.bUnsub){ try{ PL.bUnsub(); }catch(e){} }
+    PL.bClub = sessionEnteredClub;
+    PL.bUnsub = db.collection(clubPath('ejercicios')).onSnapshot(function(s){
+      PL.biblio = s.docs.map(function(d){ var v = d.data(); v.id = d.id; return v; }).sort(function(a, b){ return (b.actualizado||0) - (a.actualizado||0); });
+      PZ.refrescarFilas(); if(currentView==='entrenamiento' && !isTyping() && plPizarraCerrada()) safeRender();
+    }, function(e){ console.error('Entrenamiento: no se pudieron leer los ejercicios del club', e); });
+  }
+  var clave = sessionEnteredClub + '|' + plId(cat, fecha);
+  if(PL.clave===clave) return;
+  if(PL.unsub){ try{ PL.unsub(); }catch(e){} }
+  PL.clave = clave; PL.plan = null; PL.cargado = false;
+  PL.unsub = db.doc(clubPath('planes/' + plId(cat, fecha))).onSnapshot(function(d){
+    if(d.metadata.hasPendingWrites) return;
+    PL.plan = d.exists ? d.data() : null; PL.cargado = true;
+    if(currentView==='entrenamiento' && !isTyping() && plPizarraCerrada()) safeRender();
+  }, function(e){ console.error('Entrenamiento: no se pudo leer el plan', e); PL.cargado = true; });
+}
+function plPizarraCerrada(){ var r = document.getElementById('pzRoot'); return !r || r.hidden; }
+function plSinCur(Sx){ var c = JSON.parse(JSON.stringify(Sx)); delete c.cur; delete c.mioId; return c; }
+function plPublico(plan){
+  var ej = [];
+  if(plan.ver!=='temas') PL_PARTES.forEach(function(P){ (plan.partes[P.k] || []).forEach(function(e){
+    var d = {parte:P.k, nombre:e.nombre || '', min:e.S && e.S.min || '', como:e.S && e.S.como || ''};
+    if(e.S) d.S = plan.ver==='todo' ? plSinCur(e.S) : {cancha:e.S.cancha, items:e.S.items, pasos:[e.S.pasos[0]], nombre:e.nombre};
+    ej.push(d); }); });
+  return {categoria:plan.categoria, fecha:plan.fecha, temas:plan.temas || [], ejercicios:ej, ver:plan.ver, actualizado:Date.now()};
+}
+function plGuardar(plan, inmediato){
+  clearTimeout(PL.t);
+  function hacer(){
+    var id = plId(plan.categoria, plan.fecha);
+    plan.actualizado = Date.now(); plan.autor = (currentUser && currentUser.email) || '';
+    var limpio = {categoria:plan.categoria, fecha:plan.fecha, temas:plan.temas, partes:plan.partes, ver:plan.ver, publicado:!!plan.publicado, autor:plan.autor, actualizado:plan.actualizado};
+    var b = db.batch();
+    b.set(db.doc(clubPath('planes/' + id)), JSON.parse(JSON.stringify(limpio)));
+    if(plan.publicado) b.set(db.doc(clubPath('planesPub/' + id)), JSON.parse(JSON.stringify(plPublico(plan))));
+    return b.commit().catch(function(e){ console.error('Entrenamiento: no se pudo guardar el plan', e); });
+  }
+  if(inmediato) return hacer();
+  PL.t = setTimeout(hacer, 700);
+  return Promise.resolve();
+}
+function plFormacion(cat){ return PL.biblio.find(function(m){ return m.formacion && (!m.categoria || m.categoria===cat); }) || null; }
+function plAbrirEj(plan, parte, i){
+  var e = plan.partes[parte][i];
+  if(!e.S) e.S = PZ.desdePlantilla('vacia');
+  PZ.abrir(e.S, {
+    kick: PL_PARTES.find(function(P){ return P.k===parte; }).n + ' · ' + plan.categoria,
+    biblio: function(){ return PL.biblio; },
+    cambio: function(Sx){ e.S = Sx; e.nombre = Sx.nombre || 'Ejercicio'; plGuardar(plan); },
+    guardarBiblio: function(Sx){
+      var ref = Sx.mioId ? db.doc(clubPath('ejercicios/' + Sx.mioId)) : db.collection(clubPath('ejercicios')).doc();
+      var d = {nombre:(Sx.nombre || 'Ejercicio').slice(0, 80), autor:(currentUser && currentUser.email) || '', formacion:!!Sx.esFormacion, categoria:Sx.esFormacion ? plan.categoria : '',
+        S:plSinCur(Sx), actualizado:Date.now()};
+      if(!Sx.mioId) d.creado = Date.now();
+      return ref.set(d, {merge:true}).then(function(){ return ref.id; });
+    },
+    borrarBiblio: function(id){ db.doc(clubPath('ejercicios/' + id)).delete().catch(function(e){ console.error('No se pudo quitar el ejercicio', e); }); },
+    alCerrar: function(){ plGuardar(plan, true); render(); }
+  });
+}
+function plAgregar(plan, parte, Sx, nombre, abrir){
+  var c = Sx ? JSON.parse(JSON.stringify(Sx)) : PZ.desdePlantilla('vacia'); delete c.mioId; c.cur = 0;
+  plan.partes[parte].push({nombre:nombre || c.nombre || 'Ejercicio nuevo', S:c});
+  plGuardar(plan, true);
+  if(abrir) plAbrirEj(plan, parte, plan.partes[parte].length - 1); else render();
+}
+function plElegir(plan, parte){
+  var overlay = document.getElementById('modalOverlay'), body = document.getElementById('modalBody');
+  body.innerHTML = '<button class="modal-close" id="closeModal">✕</button><h2>Agregar a ' + PL_PARTES.find(function(P){ return P.k===parte; }).n.toLowerCase() + '</h2>' +
+    '<div class="pl pl-sheet" style="margin-top:12px"><button class="pl-add" id="plNuevo">+ Dibujar uno nuevo</button><div id="plLista"></div></div>';
+  overlay.classList.add('show');
+  var cerrar = function(){ overlay.classList.remove('show'); };
+  body.querySelector('#closeModal').onclick = cerrar;
+  body.querySelector('#plNuevo').onclick = function(){ cerrar(); plAgregar(plan, parte, null, 'Ejercicio nuevo', true); };
+  var lista = body.querySelector('#plLista');
+  function grupo(tit, arr){
+    if(!arr.length) return;
+    var h = document.createElement('h4'); h.textContent = tit; lista.appendChild(h);
+    arr.forEach(function(o){
+      var r = document.createElement('div'); r.className = 'pl-ej'; r.style.marginTop = '8px'; r.appendChild(PZ.miniatura(o.S));
+      var t = document.createElement('button'); t.className = 't'; t.innerHTML = '<b></b><span></span>'; t.querySelector('b').textContent = o.n; t.querySelector('span').textContent = o.sub;
+      t.onclick = function(){ cerrar(); plAgregar(plan, parte, o.S, o.n, false); };
+      r.appendChild(t); lista.appendChild(r);
+    });
+  }
+  var voley = sportOf(plan.categoria)==='voleibol';
+  grupo('Del club', PL.biblio.map(function(m){ return {S:m.S, n:m.nombre, sub:m.formacion ? 'Formación' : 'Guardado por un profe del club'}; }));
+  grupo('Ejemplos', PZ.plantillas.filter(function(tp){ return !tp.grupo && tp.id!=='vacia' && ((tp.cancha==='voleibol')===voley); })
+    .map(function(tp){ return {S:PZ.desdePlantilla(tp.id), n:tp.n, sub:tp.min + ' min'}; }));
+}
+function renderPlanDia(){
+  var cat = activeCategoria(), box = document.createElement('div');
+  box.className = 'focus-box';
+  if(!cat){ box.innerHTML = '<div class="focus-title">Plan del entrenamiento</div><p class="pl-estado">Elige una categoría.</p>'; return box; }
+  plEscuchar(cat, trainingDate);
+  if(!PL.cargado){ box.innerHTML = '<div class="focus-title">Plan del entrenamiento</div><p class="pl-estado">Cargando…</p>'; return box; }
+  if(!PL.plan) PL.plan = plVacio(cat, trainingDate);
+  var plan = PL.plan; ['cal','pri','vc'].forEach(function(k){ if(!plan.partes[k]) plan.partes[k] = []; });
+  var temas = PL_TEMAS[sportOf(cat)] || PL_TEMAS.futbol;
+  var h = '<div class="focus-title">Plan del entrenamiento</div><div class="pl">' +
+    '<div><div style="font-size:13px;color:var(--ink-muted);margin-bottom:8px">¿Qué se trabaja hoy? Es lo primero que ven las familias.</div><div class="pl-temas">' +
+    temas.map(function(t){ return '<button class="focus-chip' + (plan.temas.indexOf(t)!==-1 ? ' on' : '') + '" data-tema="' + escHtml(t) + '">' + escHtml(t) + '</button>'; }).join('') + '</div></div>';
+  PL_PARTES.forEach(function(P){
+    var lista = plan.partes[P.k], min = lista.reduce(function(a, e){ return a + (parseInt(e.S && e.S.min, 10) || 0); }, 0);
+    h += '<div class="pl-parte"><div class="ph"><i style="background:' + P.c + '"></i><b>' + P.n + '</b><small>' + (min ? min + ' min' : P.sub) + '</small></div>';
+    if(P.k==='pri'){ var f = plFormacion(cat); if(f && !lista.some(function(e){ return e.nombre===f.nombre; }))
+      h += '<div class="pl-forma"><span>Formación de la ' + escHtml(cat) + ': <b>' + escHtml(f.nombre) + '</b>. ¿Trabajar algo sobre ella hoy?</span><button data-forma="1">Usarla</button></div>'; }
+    lista.forEach(function(e, i){
+      h += '<div class="pl-ej" data-mini="' + P.k + ':' + i + '"><button class="t" data-abrir="' + P.k + ':' + i + '"><b>' + escHtml(e.nombre || 'Ejercicio') + '</b><span>' +
+        (e.S && e.S.min ? e.S.min + ' min · ' : '') + 'Tocar para ver o cambiar</span></button><button class="q" data-quitar="' + P.k + ':' + i + '" aria-label="Quitar ' + escHtml(e.nombre || 'ejercicio') + '">×</button></div>';
+    });
+    h += '<button class="pl-add" data-agregar="' + P.k + '">+ Agregar ejercicio</button></div>';
+  });
+  h += '<div><div style="font-size:13px;color:var(--ink-muted);margin:4px 0 8px">¿Qué ven las familias?</div><div style="display:flex;flex-direction:column;gap:8px">' +
+    PL_VER.map(function(v){ return '<button class="pl-opt' + (plan.ver===v.k ? ' on' : '') + '" data-ver="' + v.k + '"><i></i><div><b>' + v.n + '</b><small>' + v.d + '</small></div></button>'; }).join('') + '</div></div>' +
+    (plan.publicado ? '<div class="pl-estado">✓ Publicado: las familias de la ' + escHtml(cat) + ' lo ven. Los cambios se actualizan solos.</div><button class="pl-add" data-despublicar="1" style="color:var(--ink-muted)">Dejar de mostrarlo a las familias</button>'
+      : '<button class="pg-cta" data-publicar="1">Publicar a las familias<span class="ic">' + PG_I.flecha + '</span></button>') + '</div>';
+  box.innerHTML = h;
+  [].slice.call(box.querySelectorAll('[data-mini]')).forEach(function(r){ var k = r.getAttribute('data-mini').split(':'), e = plan.partes[k[0]][+k[1]]; if(e && e.S) r.insertBefore(PZ.miniatura(e.S), r.firstChild); });
+  [].slice.call(box.querySelectorAll('[data-tema]')).forEach(function(b){ b.onclick = function(){ var t = b.getAttribute('data-tema'), i = plan.temas.indexOf(t); if(i===-1) plan.temas.push(t); else plan.temas.splice(i, 1); plGuardar(plan); render(); }; });
+  [].slice.call(box.querySelectorAll('[data-abrir]')).forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-abrir').split(':'); plAbrirEj(plan, k[0], +k[1]); }; });
+  [].slice.call(box.querySelectorAll('[data-quitar]')).forEach(function(b){ b.onclick = function(){
+    if(b.dataset.ok!=='1'){ b.dataset.ok = '1'; b.textContent = '?'; b.setAttribute('aria-label', 'Toca otra vez para quitarlo'); return; }
+    var k = b.getAttribute('data-quitar').split(':'); plan.partes[k[0]].splice(+k[1], 1); plGuardar(plan, true); render(); }; });
+  [].slice.call(box.querySelectorAll('[data-agregar]')).forEach(function(b){ b.onclick = function(){ plElegir(plan, b.getAttribute('data-agregar')); }; });
+  var fb = box.querySelector('[data-forma]'); if(fb) fb.onclick = function(){ var f = plFormacion(cat); if(f) plAgregar(plan, 'pri', f.S, f.nombre, false); };
+  [].slice.call(box.querySelectorAll('[data-ver]')).forEach(function(b){ b.onclick = function(){ plan.ver = b.getAttribute('data-ver'); plGuardar(plan, true); render(); }; });
+  var pb = box.querySelector('[data-publicar]'); if(pb) pb.onclick = function(){
+    if(!plan.temas.length && !plan.partes.cal.length && !plan.partes.pri.length && !plan.partes.vc.length){ pgAviso('Elige al menos un tema o agrega un ejercicio.'); return; }
+    plan.publicado = true; plGuardar(plan, true).then(function(){ pgAviso('Publicado: las familias de la ' + cat + ' ya lo ven.'); render(); }); };
+  var db2 = box.querySelector('[data-despublicar]'); if(db2) db2.onclick = function(){
+    plan.publicado = false; plGuardar(plan, true); db.doc(clubPath('planesPub/' + plId(plan.categoria, plan.fecha))).delete().catch(function(){}); pgAviso('Las familias ya no lo ven.'); render(); };
+  return box;
+}
+
+/* ---------- lo que ve la familia: esta semana se entrenó ---------- */
+var FENT = {clave:null, lista:null, unsub:null};
+function famEntrenos(cat){
+  var desde = new Date(Date.now() - 13*864e5).toISOString().slice(0, 10), clave = sessionEnteredClub + '|' + cat;
+  if(FENT.clave!==clave){
+    if(FENT.unsub){ try{ FENT.unsub(); }catch(e){} }
+    FENT.clave = clave; FENT.lista = null;
+    FENT.unsub = db.collection(clubPath('planesPub')).where('fecha', '>=', desde).onSnapshot(function(s){
+      FENT.lista = s.docs.map(function(d){ return d.data(); }).filter(function(p){ return p.categoria===cat; }).sort(function(a, b){ return b.fecha.localeCompare(a.fecha); });
+      if(currentView==='mio' && !isTyping()) safeRender();
+    }, function(e){ console.error('No se pudieron leer los entrenamientos publicados', e); FENT.lista = []; });
+  }
+  return FENT.lista;
+}
+function renderFamEntrenos(p){
+  var box = document.createElement('div'); box.className = 'focus-box';
+  var lista = famEntrenos(p.categoria);
+  if(lista && !lista.length){ box.hidden = true; return box; }
+  var h = '<div class="focus-title">Esta semana se entrenó</div><div class="fam-ent">';
+  if(!lista) h += '<p class="pl-estado">Cargando…</p>';
+  else lista.slice(0, 4).forEach(function(pl, i){
+    var d = new Date(pl.fecha + 'T12:00:00'), dia = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d.getDay()] + ' ' + d.getDate();
+    h += '<div><div class="dia">' + dia + '</div><b style="font-size:15px">' + (pl.temas && pl.temas.length ? 'Se trabajó ' + escHtml(pl.temas.map(function(t){ return t.toLowerCase(); }).join(', ').replace(/, ([^,]*)$/, ' y $1')) : 'Entrenamiento') + '</b>';
+    (pl.ejercicios || []).forEach(function(e, j){
+      h += '<div class="pl-ej" style="margin-top:8px" data-fe="' + i + ':' + j + '"><button class="t"' + (pl.ver==='todo' ? '' : ' disabled') + ' data-fver="' + i + ':' + j + '"><b>' + escHtml(e.nombre) + '</b><span>' +
+        escHtml((PL_PARTES.find(function(P){ return P.k===e.parte; }) || {n:''}).n) + (pl.ver==='todo' ? ' · ▶ Ver la jugada' : '') + '</span></button></div>';
+    });
+    h += '</div>';
+  });
+  box.innerHTML = h + '</div>';
+  if(lista) [].slice.call(box.querySelectorAll('[data-fe]')).forEach(function(r){ var k = r.getAttribute('data-fe').split(':'), e = lista[+k[0]].ejercicios[+k[1]]; if(e && e.S) r.insertBefore(PZ.miniatura(e.S), r.firstChild); });
+  if(lista) [].slice.call(box.querySelectorAll('[data-fver]')).forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-fver').split(':'), e = lista[+k[0]].ejercicios[+k[1]]; if(e && e.S) PZ.explicar(JSON.parse(JSON.stringify(e.S))); }; });
+  return box;
 }
 
 /* ============ PAGOS DEL CLUB (se activa por club desde el panel del Creador) ============ */

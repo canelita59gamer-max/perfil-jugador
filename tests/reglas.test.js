@@ -171,5 +171,28 @@ async function es(esperado, promesa, que) {
   await es(403, E.poner('clubes/otro/cobros/c9', cobro('p1', 'Sub-11', 'pendiente'), admin.token), 'admin NO cobra en otro club');
   await es(403, E.listar('clubes/jogo/cobros', adminOtro.token), 'admin de otro club NO ve estos cobros');
 
+  // ---------- 9. Plan del entrenamiento ----------
+  const plan = (cat) => ({ categoria: cat, fecha: '2026-12-01', temas: ['Pase'], partes: { cal: [], pri: [], vc: [] }, ver: 'temas', publicado: false, autor: 'x', actualizado: 1 });
+  await es(404, E.leer('clubes/jogo/planes/Sub-11__2026-12-09', profe.token), 'profe pregunta por un día sin plan (no existe, sin error de permiso)');
+  await es(403, E.leer('clubes/jogo/planes/Sub-11__2026-12-09', familia.token), 'la familia no pregunta por planes');
+  await es(200, E.poner('clubes/jogo/planes/Sub-11__2026-12-01', plan('Sub-11'), profe.token), 'profe crea el plan de su categoría');
+  await es(403, E.poner('clubes/jogo/planes/Sub-13__2026-12-01', plan('Sub-13'), profe.token), 'profe NO crea plan de otra categoría');
+  await es(403, E.poner('clubes/jogo/planes/Sub-11__2026-12-01', plan('Sub-13'), profe.token), 'profe NO pasa el plan a otra categoría');
+  await es(403, E.poner('clubes/jogo/planes/Sub-11__2026-12-02', Object.assign(plan('Sub-11'), { raro: 1 }), profe.token), 'plan con campos de más');
+  await es(200, E.poner('clubes/jogo/planes/Sub-13__2026-12-01', plan('Sub-13'), admin.token), 'admin crea plan de cualquier categoría');
+  await es(403, E.leer('clubes/jogo/planes/Sub-11__2026-12-01', familia.token), 'la familia NO lee el plan privado');
+  const pub = { categoria: 'Sub-11', fecha: '2026-12-01', temas: ['Pase'], ejercicios: [], ver: 'temas', actualizado: 1 };
+  await es(200, E.poner('clubes/jogo/planesPub/Sub-11__2026-12-01', pub, profe.token), 'profe publica a las familias');
+  await es(403, E.poner('clubes/jogo/planesPub/Sub-13__2026-12-01', Object.assign({}, pub, { categoria: 'Sub-13' }), profe.token), 'profe NO publica en otra categoría');
+  await es(200, E.listar('clubes/jogo/planesPub', familia.token), 'la familia ve lo publicado');
+  await es(403, E.poner('clubes/jogo/planesPub/Sub-11__2026-12-01', pub, familia.token), 'la familia NO publica');
+  await es(403, E.listar('clubes/jogo/planesPub'), 'sin sesión no se ve lo publicado');
+  const ej = { nombre: 'Rondo', autor: 'x', formacion: false, categoria: '', S: { cancha: 'cuadrado', items: [], pasos: [] }, creado: 1, actualizado: 1 };
+  await es(200, E.poner('clubes/jogo/ejercicios/e1', ej, profe.token), 'profe guarda un ejercicio del club');
+  await es(200, E.listar('clubes/jogo/ejercicios', admin.token), 'admin ve los ejercicios del club');
+  await es(403, E.listar('clubes/jogo/ejercicios', familia.token), 'la familia NO ve la biblioteca');
+  await es(403, E.listar('clubes/jogo/ejercicios', adminOtro.token), 'otro club NO ve la biblioteca');
+  await es(403, E.poner('clubes/jogo/ejercicios/e2', Object.assign({}, ej, { raro: 1 }), profe.token), 'ejercicio con campos de más');
+
   console.log(`reglas: ${n} comprobaciones OK`);
 })().catch((e) => { console.error('FALLÓ:', e.message); process.exit(1); });

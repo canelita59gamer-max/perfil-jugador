@@ -79,6 +79,10 @@ eligen con `sportOf(cat)`. Para cambiar el deporte de una categoría se usa `set
   `cobros/{id}` (uno por jugador y concepto; la familia solo ve los de su jugador y solo puede pasarlo a `revision`),
   `comprobantes/{id}` (mismo id del cobro; solo lo lee el admin). Código en la sección `PAGOS DEL CLUB` (`renderPagos`).
   Los profesores no ven pagos.
+- **Plan de entrenamiento y pizarra** (solo si `clubes/{club}.entrenos == true`): `planes/{cat__fecha}` (privado del cuerpo
+  técnico), `planesPub/{mismo id}` (lo que la familia ve, se escribe al publicar), `ejercicios/{id}` (biblioteca compartida
+  del club; `formacion:true` = formación de la categoría). Código: `PZ` (editor de pizarra), `renderPlanDia` (dentro de
+  Entrenamiento) y `renderFamEntrenos` (dentro de Mi jugador).
 - `staff/{email}` — `role` (`creador` | `admin` | `profesor`), `club`, `categoria`, `modo`.
 
 Roles: creador > admin de un club > profesor de una categoría. Visitante: solo lectura.
