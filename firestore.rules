@@ -36,6 +36,10 @@ service cloud.firestore {
     }
     // Quién puede VER los datos de un club: su cuerpo técnico y sus familias. Nadie más, ni con el enlace.
     function puedeVer(club) { return isCreador() || (clubActivo(club) && (esDelClub(club) || esFamilia(club))); }
+    // El jugador de la familia conectada (el que dice su código de acceso).
+    function jugadorFamilia(club) { return get(/databases/$(database)/documents/clubes/$(club)/accesos/$(get(pase(club)).data.codigo)).data.jugador; }
+    // Pagos: solo funcionan en los clubes donde el Creador los activó (clubes/{club}.pagos == true).
+    function pagosOn(club) { return clubActivo(club) && get(clubDoc(club)).data.get('pagos', false) == true; }
     function staffKeysOk() { return request.resource.data.keys().hasOnly(['role', 'club', 'categoria', 'modo']); }
 
     // ---------- clubes ----------
@@ -48,6 +52,41 @@ service cloud.firestore {
       match /datos/general {
         allow read: if puedeVer(club);
         allow write: if isAdminOf(club);
+      }
+      // ---------- Pagos del club ----------
+      // Cómo cobra el club (cuenta, QR, valores). Lo ven el administrador y las familias; los profesores no.
+      match /datos/pagos {
+        allow read: if isAdminOf(club) || (esFamilia(club) && pagosOn(club));
+        allow write: if isAdminOf(club)
+          && request.resource.data.keys().hasOnly(['banco', 'tipo', 'numero', 'titular', 'qr', 'mensualidad', 'porCategoria', 'dia', 'nota', 'actualizado'])
+          && request.resource.data.get('qr', '') is string
+          && request.resource.data.get('qr', '').size() < 400000;
+      }
+      // Un cobro por jugador y concepto. Lo crea el administrador; cada familia solo ve los de SU jugador
+      // y lo único que puede hacer es avisar que ya pagó (pasa a "revision").
+      match /cobros/{id} {
+        allow read: if isAdminOf(club) || (esFamilia(club) && pagosOn(club) && resource.data.jugador == jugadorFamilia(club));
+        allow create, update: if isAdminOf(club)
+          && request.resource.data.keys().hasOnly(['jugador', 'categoria', 'concepto', 'tipo', 'mes', 'valor', 'vence', 'estado', 'motivo', 'enviado', 'pagadoEn', 'metodo', 'creado', 'actualizado'])
+          && request.resource.data.valor is number
+          && request.resource.data.estado in ['pendiente', 'revision', 'pagado', 'rechazado'];
+        allow update: if esFamilia(club) && pagosOn(club)
+          && resource.data.jugador == jugadorFamilia(club)
+          && resource.data.estado in ['pendiente', 'rechazado']
+          && request.resource.data.estado == 'revision'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'enviado']);
+        allow delete: if isAdminOf(club);
+      }
+      // La foto o PDF del comprobante (uno por cobro). La sube la familia de ese jugador; solo el administrador lo ve.
+      match /comprobantes/{id} {
+        allow read, delete: if isAdminOf(club);
+        allow create, update: if esFamilia(club) && pagosOn(club)
+          && request.resource.data.keys().hasOnly(['jugador', 'tipo', 'data', 'creado'])
+          && request.resource.data.jugador == jugadorFamilia(club)
+          && get(/databases/$(database)/documents/clubes/$(club)/cobros/$(id)).data.jugador == request.resource.data.jugador
+          && request.resource.data.tipo in ['image/jpeg', 'application/pdf']
+          && request.resource.data.data is string
+          && request.resource.data.data.size() < 1000000;
       }
       // lo privado de una categoría (horario, alineaciones, exigencia): el administrador y el profesor de ESA categoría
       match /categorias/{cat} {

@@ -75,6 +75,10 @@ eligen con `sportOf(cat)`. Para cambiar el deporte de una categoría se usa `set
 - `accesos/{codigo}` — el código del jugador es la dirección; nunca se lista.
 - `familias/{token}` — celular del papá; solo lo lee la tarea automática.
 - `mensajes/{id}` (máx. 280 caracteres) · `fotos/{jugador}` (base64, < 400 KB).
+- **Pagos** (solo si `clubes/{club}.pagos == true`, interruptor del Creador): `datos/pagos` (cuenta, QR, valores),
+  `cobros/{id}` (uno por jugador y concepto; la familia solo ve los de su jugador y solo puede pasarlo a `revision`),
+  `comprobantes/{id}` (mismo id del cobro; solo lo lee el admin). Código en la sección `PAGOS DEL CLUB` (`renderPagos`).
+  Los profesores no ven pagos.
 - `staff/{email}` — `role` (`creador` | `admin` | `profesor`), `club`, `categoria`, `modo`.
 
 Roles: creador > admin de un club > profesor de una categoría. Visitante: solo lectura.

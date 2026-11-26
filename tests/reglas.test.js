@@ -138,5 +138,38 @@ async function es(esperado, promesa, que) {
   }
   await es(200, E.poner('clubes/jogo', { nombre: 'Jogo', estado: 'activo', deportes: ['futbol', 'voleibol'] }, creador.token), 'Creador edita el club');
 
+  // ---------- 8. Pagos: solo con el interruptor del Creador; la familia solo ve y avisa lo de su jugador ----------
+  const cobro = (jug, cat, estado) => ({ jugador: jug, categoria: cat, concepto: 'Mensualidad de diciembre', tipo: 'mensualidad', mes: '2026-12', valor: 120000, vence: '2026-12-05', estado, creado: 1 });
+  await E.poner('clubes/jogo/cobros/c1', cobro('p1', 'Sub-11', 'pendiente'), M);
+  await E.poner('clubes/jogo/cobros/c2', cobro('p2', 'Sub-13', 'pendiente'), M);
+  const comp = { jugador: 'p1', tipo: 'image/jpeg', data: 'data:image/jpeg;base64,xx', creado: 1 };
+  // apagado: la familia no ve nada de pagos
+  await es(403, E.consultar('clubes/jogo', 'cobros', 'jugador', 'p1', familia.token), 'pagos apagados: la familia no ve cobros');
+  await es(403, E.poner('clubes/jogo/comprobantes/c1', comp, familia.token), 'pagos apagados: no sube comprobante');
+  await E.poner('clubes/jogo', { nombre: 'Jogo', estado: 'activo', deportes: ['futbol', 'voleibol'], pagos: true }, M);
+  await es(200, E.poner('clubes/jogo/datos/pagos', { banco: 'Bancolombia', tipo: 'Ahorros', numero: '123', titular: 'Club', qr: '', mensualidad: 120000, porCategoria: {}, dia: 5, nota: '', actualizado: 1 }, admin.token), 'admin configura cómo cobra');
+  await es(403, E.poner('clubes/jogo/datos/pagos', { numero: '999' }, familia.token), 'la familia no cambia la cuenta');
+  await es(403, E.poner('clubes/jogo/datos/pagos', { numero: '999' }, profe.token), 'el profe no cambia la cuenta');
+  await es(200, E.leer('clubes/jogo/datos/pagos', familia.token), 'la familia ve a dónde pagar');
+  await es(403, E.leer('clubes/jogo/datos/pagos', profe.token), 'el profe no ve los pagos');
+  const suyos = await es(200, E.consultar('clubes/jogo', 'cobros', 'jugador', 'p1', familia.token), 'la familia consulta los cobros de su jugador');
+  assert.ok(suyos.docs.length === 1 && suyos.docs[0].datos.jugador === 'p1', 'la familia solo recibe lo suyo');
+  await es(403, E.consultar('clubes/jogo', 'cobros', 'jugador', 'p2', familia.token), 'la familia NO consulta cobros de otro jugador');
+  await es(403, E.listar('clubes/jogo/cobros', familia.token), 'la familia NO lista todos los cobros');
+  await es(403, E.listar('clubes/jogo/cobros', profe.token), 'el profe NO ve quién debe');
+  await es(403, E.poner('clubes/jogo/cobros/c1', Object.assign(cobro('p1', 'Sub-11', 'pagado'), { enviado: 2 }), familia.token), 'la familia NO se marca como pagada');
+  await es(403, E.poner('clubes/jogo/cobros/c1', Object.assign(cobro('p1', 'Sub-11', 'revision'), { valor: 1, enviado: 2 }), familia.token), 'la familia NO cambia el valor');
+  await es(403, E.poner('clubes/jogo/comprobantes/c2', Object.assign({}, comp, { jugador: 'p2' }), familia.token), 'la familia NO sube comprobante de otro jugador');
+  await es(403, E.poner('clubes/jogo/comprobantes/c1', Object.assign({}, comp, { tipo: 'text/html' }), familia.token), 'comprobante solo foto o PDF');
+  await es(200, E.poner('clubes/jogo/comprobantes/c1', comp, familia.token), 'la familia sube su comprobante');
+  await es(200, E.poner('clubes/jogo/cobros/c1', Object.assign(cobro('p1', 'Sub-11', 'revision'), { enviado: 2 }), familia.token), 'la familia avisa que pagó');
+  await es(403, E.leer('clubes/jogo/comprobantes/c1', familia.token), 'la familia no relee comprobantes');
+  await es(403, E.leer('clubes/jogo/comprobantes/c1', profe.token), 'el profe no ve comprobantes');
+  await es(200, E.leer('clubes/jogo/comprobantes/c1', admin.token), 'admin ve el comprobante');
+  await es(200, E.poner('clubes/jogo/cobros/c1', Object.assign(cobro('p1', 'Sub-11', 'pagado'), { enviado: 2, pagadoEn: 3, metodo: 'comprobante' }), admin.token), 'admin aprueba');
+  await es(403, E.poner('clubes/jogo/cobros/c9', Object.assign(cobro('p1', 'Sub-11', 'pendiente'), { raro: 1 }), admin.token), 'cobro con campos de más');
+  await es(403, E.poner('clubes/otro/cobros/c9', cobro('p1', 'Sub-11', 'pendiente'), admin.token), 'admin NO cobra en otro club');
+  await es(403, E.listar('clubes/jogo/cobros', adminOtro.token), 'admin de otro club NO ve estos cobros');
+
   console.log(`reglas: ${n} comprobaciones OK`);
 })().catch((e) => { console.error('FALLÓ:', e.message); process.exit(1); });
