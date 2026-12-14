@@ -27,7 +27,7 @@ function publico(p) {
   await E.poner('staff/profe@prueba.test', { role: 'profesor', club: CLUB, categoria: 'Sub-11', modo: 'password' }, M);
   for (const c of ['creador', 'admin', 'profe']) await E.entrar(c + '@prueba.test');
   await E.poner('clubes/' + CLUB, { nombre: 'Club de Prueba', tagline: 'Solo emulador', estado: 'activo', cupos: 60,
-    colores: { acento: '#f65334', base: '#0e1736' }, deportes: ['futbol', 'voleibol'] }, M);
+    colores: { acento: '#f65334', base: '#0e1736' }, deportes: ['futbol', 'voleibol'], entrenos: true, partidos: true }, M);
   await E.poner(`clubes/${CLUB}/datos/general`, { categories: ['Sub-11', 'Sub-13'], profiles: {}, attrs: { extra: [], labels: {} }, v: 2, insignias: [], racha: [], deportes: {} }, M);
   const sub11 = [jugador('pa1', 'Ana Prueba', 'Sub-11', 'DC', 'AAAA1111', 6), jugador('pa2', 'Beto Prueba', 'Sub-11', 'POR', 'BBBB2222', 4), jugador('pa3', 'Caro Prueba', 'Sub-11', 'MC', 'CCCC3333', 0)];
   const sub13 = [jugador('pb1', 'Dani Prueba', 'Sub-13', 'DFC', 'DDDD4444', 5), jugador('pb2', 'Eli Prueba', 'Sub-13', 'EXT', 'EEEE5555', 3)];

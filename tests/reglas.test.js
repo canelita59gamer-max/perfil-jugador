@@ -194,5 +194,22 @@ async function es(esperado, promesa, que) {
   await es(403, E.listar('clubes/jogo/ejercicios', adminOtro.token), 'otro club NO ve la biblioteca');
   await es(403, E.poner('clubes/jogo/ejercicios/e2', Object.assign({}, ej, { raro: 1 }), profe.token), 'ejercicio con campos de más');
 
+  // ---------- 10. Ficha del partido ----------
+  const fp = (cat) => ({ categoria: cat, fecha: '2026-12-06', rival: 'Rival FC', local: true, nos: 2, ellos: 1, resumen: 'Bien', jugadas: [], ver: 'marcador', publicado: false, autor: 'x', actualizado: 1 });
+  await es(404, E.leer('clubes/jogo/partidos/Sub-11__2026-12-13', profe.token), 'profe pregunta por un partido sin ficha (vacío, sin error)');
+  await es(200, E.poner('clubes/jogo/partidos/Sub-11__2026-12-06', fp('Sub-11'), profe.token), 'profe crea la ficha de su categoría');
+  await es(403, E.poner('clubes/jogo/partidos/Sub-13__2026-12-06', fp('Sub-13'), profe.token), 'profe NO crea ficha de otra categoría');
+  await es(403, E.poner('clubes/jogo/partidos/Sub-11__2026-12-07', Object.assign(fp('Sub-11'), { raro: 1 }), profe.token), 'ficha con campos de más');
+  await es(200, E.poner('clubes/jogo/partidos/Sub-13__2026-12-06', fp('Sub-13'), admin.token), 'admin crea ficha de cualquier categoría');
+  await es(403, E.leer('clubes/jogo/partidos/Sub-11__2026-12-06', familia.token), 'la familia NO lee la ficha privada');
+  await es(403, E.leer('clubes/jogo/partidos/Sub-11__2026-12-06', adminOtro.token), 'otro club NO lee la ficha');
+  const fpub = { categoria: 'Sub-11', fecha: '2026-12-06', rival: 'Rival FC', local: true, nos: 2, ellos: 1, resumen: 'Bien', jugadas: [], ver: 'marcador', actualizado: 1 };
+  await es(200, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', fpub, profe.token), 'profe publica el partido');
+  await es(403, E.poner('clubes/jogo/partidosPub/Sub-13__2026-12-06', Object.assign({}, fpub, { categoria: 'Sub-13' }), profe.token), 'profe NO publica partido de otra categoría');
+  await es(200, E.listar('clubes/jogo/partidosPub', familia.token), 'la familia ve el partido publicado');
+  await es(403, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', fpub, familia.token), 'la familia NO publica partidos');
+  await es(403, E.listar('clubes/jogo/partidosPub'), 'sin sesión no se ven los partidos');
+  await es(403, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', Object.assign({}, fpub, { raro: 1 }), profe.token), 'partido publicado con campos de más');
+
   console.log(`reglas: ${n} comprobaciones OK`);
 })().catch((e) => { console.error('FALLÓ:', e.message); process.exit(1); });

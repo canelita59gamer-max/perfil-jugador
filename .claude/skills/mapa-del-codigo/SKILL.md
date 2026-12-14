@@ -83,6 +83,10 @@ eligen con `sportOf(cat)`. Para cambiar el deporte de una categoría se usa `set
   técnico), `planesPub/{mismo id}` (lo que la familia ve, se escribe al publicar), `ejercicios/{id}` (biblioteca compartida
   del club; `formacion:true` = formación de la categoría). Código: `PZ` (editor de pizarra), `renderPlanDia` (dentro de
   Entrenamiento) y `renderFamEntrenos` (dentro de Mi jugador).
+- **Ficha del partido y jugadas** (solo si `clubes/{club}.partidos == true`): `partidos/{cat__fecha}` (rival, local, marcador
+  `nos`/`ellos`, resumen, `jugadas[]` con dibujo de pizarra y enlace de video; privado del cuerpo técnico) y `partidosPub/{mismo id}`
+  (lo que ve la familia al publicar). Los minutos van en la entrada `partido` del historial (`minutos`, solo si se anotaron).
+  Código: sección `FICHA DEL PARTIDO` (`renderPartidoFicha` dentro de Partido del día, `renderFamPartidos` dentro de Mi jugador).
 - `staff/{email}` — `role` (`creador` | `admin` | `profesor`), `club`, `categoria`, `modo`.
 
 Roles: creador > admin de un club > profesor de una categoría. Visitante: solo lectura.
