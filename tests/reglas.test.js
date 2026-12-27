@@ -45,6 +45,20 @@ async function es(esperado, promesa, que) {
   const curioso = await E.entrar('nadie@gmail.com'); // cuenta real pero sin registro de staff
   const familia = await E.entrar();                 // sesión anónima
 
+  // ---------- 0. Lista del staff: el admin ve, cambia y quita solo a la gente de su club ----------
+  await es(200, E.consultar('', 'staff', 'club', 'jogo', admin.token), 'admin: lista el staff de su club');
+  await es(403, E.consultar('', 'staff', 'club', 'otro', admin.token), 'admin: no lista el staff de otro club');
+  await es(403, E.listar('staff', admin.token), 'admin: no lista todo el staff');
+  await es(403, E.consultar('', 'staff', 'club', 'jogo', profe.token), 'profesor: no lista el staff');
+  await es(200, E.poner('staff/profe11@jogo.co', { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'password' }, admin.token), 'admin: cambia la categoría de un profe');
+  await es(200, E.poner('staff/profe11@jogo.co', { role: 'admin', club: 'jogo', modo: 'password' }, admin.token), 'admin: pasa un profe a administrador');
+  await es(403, E.poner('staff/profe11@jogo.co', { role: 'creador', club: 'jogo', modo: 'password' }, admin.token), 'admin: no puede volver a nadie creador');
+  await es(403, E.poner('staff/admin@otro.co', { role: 'profesor', club: 'otro', categoria: 'Sub-11', modo: 'password' }, admin.token), 'admin: no toca el staff de otro club');
+  await es(403, E.borrar('staff/admin@otro.co', admin.token), 'admin: no quita a gente de otro club');
+  await E.poner('staff/salio@jogo.co', { role: 'profesor', club: 'jogo', categoria: 'Sub-11', modo: 'password' }, M);
+  await es(200, E.borrar('staff/salio@jogo.co', admin.token), 'admin: le quita el acceso a un profe que se fue');
+  await E.poner('staff/profe11@jogo.co', { role: 'profesor', club: 'jogo', categoria: 'Sub-11', modo: 'password' }, M); // se deja como estaba
+
   // ---------- 1. Sin sesión: solo la lista de clubes y abrir un código que ya se conoce ----------
   await es(200, E.listar('clubes'), 'sin sesión: lista de clubes');
   await es(200, E.leer('clubes/jogo/accesos/COD11'), 'sin sesión: abrir un código conocido');

@@ -191,6 +191,17 @@
   }
   .staff-link:hover{border-color:var(--orange-500);color:var(--white);}
   .staff-form{display:flex;flex-direction:column;gap:12px;margin-top:6px;}
+  .sl-list{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px;}
+  .sl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--card-bg);}
+  .sl-who{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .sl-who b{font-size:13.5px;overflow-wrap:anywhere;}
+  .sl-who span{font-size:11.5px;color:var(--ink-muted);}
+  .sl-row select{font-family:var(--font-body);font-size:13px;padding:7px 8px;border-radius:var(--radius-s);background:var(--card-bg);color:var(--ink);border:1px solid var(--border);max-width:100%;}
+  .sl-msg{font-size:12.5px;color:var(--ink-muted);min-height:16px;}
+  .sl-h{font-size:15px;margin:18px 0 0;}
+  .rc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--card-bg);margin-top:8px;}
+  .rc-row .sl-who{flex:1 1 160px;}
+  .rc-warn{font-size:12.5px;line-height:1.5;color:var(--ink-muted);margin:8px 0 4px;}
   .staff-form label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-muted);font-weight:600;}
   .staff-form input, .staff-form select{
     background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-s);
@@ -2592,6 +2603,7 @@ function seedPlayers(categoria){
 var STORAGE_KEY = 'jogobonito_preview_v4';
 var state = null;
 var sessionEnteredClub = null; // navegación local de esta pestaña — nunca se guarda ni se comparte
+var codigoPendiente = null; // código que llegó en el enlace de la familia (#/club/CODIGO); se usa una vez y se borra de la dirección
 var visitorCategoria = CATEGORIES[0]; // categoría que está mirando un visitante — tampoco se comparte
 var currentUser = null; // {email, role, categoria} según el inicio de sesión — no se guarda en el estado compartido
 
@@ -5893,9 +5905,11 @@ function routeFromHash(){
     render(); staffRedirect(); return;
   }
   staffMode = false;
-  var m = location.hash.match(/^#\/([a-z0-9\-]+)$/);
+  var m = location.hash.match(/^#\/([a-z0-9\-]+)(?:\/([A-Za-z0-9]{4,12}))?$/);
   var id = m ? m[1] : null;
+  if(id && m[2]) codigoPendiente = {club:id, cod:codigoLimpio(m[2])};
   if(id && id!==sessionEnteredClub) enterClub(id);
+  else if(id && m[2]) history.replaceState(null, '', '#/' + id); // el código nunca se queda en la dirección
   else if(!id && sessionEnteredClub) goToLanding();
 }
 window.addEventListener('hashchange', routeFromHash);
@@ -6001,6 +6015,9 @@ function renderClubCerrado(club){
   }
   btn.onclick = function(e){ e.preventDefault(); intentar(); };
   inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') intentar(); });
+  if(codigoPendiente && codigoPendiente.club===club.id){ // llegó por el enlace que mandó el profesor: entra solo
+    inp.value = codigoPendiente.cod; codigoPendiente = null; intentar(); return;
+  }
   setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 120);
 }
 function clubLogo(c){ return (c && c.escudo) || (c && c.id===DEFAULT_CLUB_ID ? defaultClubLogo() : ARENA_LOGO_SRC); }
@@ -8933,6 +8950,55 @@ function sortCategories(list){
 }
 function commitPlantel(){ state.categories = sortCategories(state.categories); syncCategories(state.categories); persist(); render(); }
 // Cupos de jugadores que el Creador le asignó al club (el Creador no tiene límite)
+// ---- Repartir códigos: un mensaje listo para cada familia, con el enlace que entra solo ----
+// Cada código abre la carta de UN niño, por eso se manda a su familia y no al grupo.
+function enlaceFamilia(cod){ return location.origin + location.pathname + '#/' + sessionEnteredClub + '/' + codigoLimpio(cod); }
+function mensajeFamilia(p){
+  var club = currentClub();
+  var nombre = String(p.name || '').split(' ')[0] || 'tu hijo';
+  return 'Hola, familia de ' + p.name + '. Aquí pueden ver la carta y el progreso de ' + nombre + ' en ' + (club ? club.nombre : 'el club') + ':\n' +
+    enlaceFamilia(p.cod) + '\n\nSi les pide código, es ' + p.cod + '. Es solo para ustedes, no lo compartan.';
+}
+function copiarTexto(t, ok){
+  var listo = function(){ if(ok) ok(); };
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(listo, function(){ window.prompt('Copia el mensaje:', t); }); return; } }catch(e){}
+  window.prompt('Copia el mensaje:', t);
+}
+function openRepartirCodigos(cat){
+  var overlay = document.getElementById('modalOverlay');
+  var body = document.getElementById('modalBody');
+  var list = state.players.filter(function(p){ return p.categoria===cat; })
+    .sort(function(a, b){ return a.name.localeCompare(b.name); });
+  var conCod = list.filter(function(p){ return p.cod; });
+  var sinCod = list.length - conCod.length;
+  body.innerHTML =
+    '<button class="modal-close" id="closeModal">✕</button>' +
+    '<h2>Repartir códigos · ' + escHtml(cat || '') + '</h2>' +
+    '<div class="sub">Cada familia recibe un enlace que la deja entrar directo a la carta de su hijo.</div>' +
+    '<p class="rc-warn">Manda cada mensaje a la familia de ese jugador, no al grupo: cada código abre la carta de un solo niño.</p>' +
+    (sinCod ? '<p class="rc-warn">' + sinCod + ' jugador' + (sinCod===1 ? '' : 'es') + ' todavía no tiene código; se crea solo al guardar el plantel.</p>' : '') +
+    (conCod.length ? conCod.map(function(p){
+      return '<div class="rc-row" data-id="' + escHtml(p.id) + '"><div class="sl-who"><b>' + escHtml(p.name) + '</b><span>Código ' + escHtml(p.cod) + '</span></div>' +
+        '<button class="pl-btn ghost small" data-f="copy">Copiar mensaje</button>' +
+        '<a class="pl-btn small" data-f="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(mensajeFamilia(p)) + '">WhatsApp</a></div>';
+    }).join('') +
+    '<div class="pl-inline"><button class="pl-btn ghost" id="rcLista">Copiar la lista para el profesor</button><span class="pl-count" id="rcMsg"></span></div>'
+    : '<div class="pl-summary">Todavía no hay jugadores con código en esta categoría.</div>');
+  [].slice.call(body.querySelectorAll('.rc-row')).forEach(function(row){
+    var p = conCod.filter(function(x){ return x.id===row.getAttribute('data-id'); })[0];
+    var b = row.querySelector('[data-f="copy"]');
+    b.onclick = function(){ copiarTexto(mensajeFamilia(p), function(){ b.textContent = 'Copiado ✓'; setTimeout(function(){ b.textContent = 'Copiar mensaje'; }, 1500); }); };
+  });
+  var lb = body.querySelector('#rcLista');
+  if(lb) lb.onclick = function(){
+    var t = 'Códigos de ' + cat + ' (para el profesor, no para el grupo):\n' + conCod.map(function(p){ return p.name + ': ' + p.cod; }).join('\n');
+    copiarTexto(t, function(){ body.querySelector('#rcMsg').textContent = 'Copiada'; });
+  };
+  overlay.classList.add('show');
+  body.querySelector('#closeModal').onclick = function(){ overlay.classList.remove('show'); };
+  overlay.onclick = function(e){ if(e.target===overlay) overlay.classList.remove('show'); };
+}
+
 function cuposRestantes(){
   var c = currentClub();
   if(!c || !c.cupos || isCreador()) return Infinity;
@@ -8980,7 +9046,7 @@ function renderPlantel(){
     '</section>' : '') +
 
     '<section class="pl-card"><h3>Jugadores por categoría</h3>' +
-      '<div class="pl-inline" style="margin-top:0;"><select id="plCatSel"></select><span class="pl-count" id="plCount"></span></div>' +
+      '<div class="pl-inline" style="margin-top:0;"><select id="plCatSel"></select><span class="pl-count" id="plCount"></span><button class="pl-btn ghost small" id="plRepartir">Repartir códigos a las familias</button></div>' +
       '<div class="pl-inline"><input id="plOneName" placeholder="Nombre del jugador" style="flex:1;min-width:160px;" /><select id="plOnePos">' + posOptions('', true, sportOf(plantelUi.cat)) + '</select><button class="pl-btn" id="plAddOne">Agregar</button></div>' +
       '<div class="pl-inline"><label class="pl-file">Subir varias fotos<input type="file" id="plPhotos" accept="image/*" multiple /></label><span class="pl-count">Si cada archivo se llama como el jugador (ej. <b>oscar-umbria.jpg</b>) se asignan solas; si no, eliges a quién va cada una. También puedes tocar la foto de un jugador para cambiarla.</span></div>' +
       '<div id="plPhotoPreview"></div>' +
@@ -9209,6 +9275,7 @@ function renderPlantel(){
     state.players.push(makePlayer(nm, pos, plantelUi.cat));
     commitPlantel();
   };
+  el.querySelector('#plRepartir').onclick = function(){ openRepartirCodigos(plantelUi.cat); };
   var rosterBox = el.querySelector('#plRoster');
   function drawRoster(){
     var list = state.players.filter(function(p){ return p.categoria===plantelUi.cat; })
@@ -9431,13 +9498,79 @@ function openBootstrapModal(){
   overlay.onclick = function(e){ if(e.target===overlay) overlay.classList.remove('show'); };
 }
 
+// ---- Lista del staff del club: ver quién tiene acceso, cambiar su rol o categoría y quitarlo ----
+// Las reglas ya lo permiten: el admin lee, edita y borra los registros de staff de su propio club.
+function staffCategorias(){ return (state && state.categories && state.categories.length) ? state.categories : CATEGORIES; }
+function staffCreado(body, email){
+  ['#staffEmail', '#staffPass'].forEach(function(sel){ var i = body.querySelector(sel); if(i) i.value = ''; });
+  drawStaffList(body, 'Listo: ' + email + ' ya puede entrar.');
+}
+function drawStaffList(body, aviso){
+  var box = body.querySelector('#staffList'), msg = body.querySelector('#staffListMsg');
+  if(!box) return;
+  msg.textContent = aviso || '';
+  if(!window.db || !sessionEnteredClub){ box.innerHTML = '<div class="sl-msg">La lista se ve cuando hay conexión con la base.</div>'; return; }
+  var yo = currentUser && currentUser.email ? currentUser.email.toLowerCase() : '';
+  db.collection('staff').where('club', '==', sessionEnteredClub).get().then(function(snap){
+    var filas = [];
+    snap.forEach(function(d){ filas.push({id:d.id, d:d.data() || {}}); });
+    filas.sort(function(a, b){ return (a.d.role==='admin' ? 0 : 1) - (b.d.role==='admin' ? 0 : 1) || String(a.d.categoria||'').localeCompare(String(b.d.categoria||'')) || a.id.localeCompare(b.id); });
+    if(!filas.length){ box.innerHTML = '<div class="sl-msg">Todavía no hay nadie más con acceso. Créalo abajo.</div>'; return; }
+    var cats = staffCategorias();
+    box.innerHTML = filas.map(function(f){
+      var esYo = f.id === yo;
+      var cat = f.d.categoria || '';
+      var opcCats = cats.slice();
+      if(cat && opcCats.indexOf(cat)===-1) opcCats.push(cat);
+      return '<div class="sl-row" data-id="' + escHtml(f.id) + '">' +
+        '<div class="sl-who"><b>' + escHtml(f.id) + (esYo ? ' (tú)' : '') + '</b><span>' + (f.d.modo==='google.com' ? 'Entra con Google' : f.d.modo==='password' ? 'Entra con correo y clave' : 'Aún no ha entrado') + '</span></div>' +
+        (esYo ? '<span class="sl-msg">' + escHtml(ROLE_LABELS[f.d.role] || f.d.role || '') + '</span>' :
+          '<select data-f="role" aria-label="Rol"><option value="profesor"' + (f.d.role==='profesor'?' selected':'') + '>Profesor</option><option value="admin"' + (f.d.role==='admin'?' selected':'') + '>Administrador</option></select>' +
+          '<select data-f="cat" aria-label="Categoría"' + (f.d.role==='profesor' ? '' : ' style="display:none"') + '>' + opcCats.map(function(c){
+            return '<option value="' + escHtml(c) + '"' + (c===cat?' selected':'') + '>' + escHtml(c) + (cats.indexOf(c)===-1 ? ' (ya no existe)' : '') + '</option>'; }).join('') + '</select>' +
+          '<button class="pl-btn danger small" data-f="del">Quitar acceso</button>') +
+      '</div>';
+    }).join('');
+    [].slice.call(box.querySelectorAll('.sl-row')).forEach(function(row){
+      var id = row.getAttribute('data-id');
+      var f = filas.filter(function(x){ return x.id===id; })[0];
+      var roleSel = row.querySelector('[data-f="role"]'), catSel = row.querySelector('[data-f="cat"]'), del = row.querySelector('[data-f="del"]');
+      if(!roleSel) return; // la propia cuenta no se toca desde aquí, para no quedarse por fuera
+      function guardar(){
+        var doc = {role: roleSel.value, club: sessionEnteredClub};
+        if(f.d.modo) doc.modo = f.d.modo;
+        if(doc.role==='profesor') doc.categoria = catSel.value;
+        catSel.style.display = doc.role==='profesor' ? '' : 'none';
+        msg.textContent = 'Guardando…';
+        db.collection('staff').doc(id).set(doc).then(function(){
+          f.d = doc;
+          msg.textContent = 'Guardado: ' + id + ' ahora es ' + (doc.role==='admin' ? 'administrador' : 'profesor de ' + doc.categoria) + '.';
+        }).catch(function(err){ msg.textContent = 'No se pudo guardar: ' + (err && err.message ? err.message : ''); });
+      }
+      roleSel.onchange = guardar;
+      catSel.onchange = guardar;
+      del.onclick = function(){
+        if(!window.confirm('¿Quitarle el acceso a ' + id + '? Ya no podrá entrar al club. Si vuelve, le creas el acceso otra vez.')) return;
+        msg.textContent = 'Quitando…';
+        db.collection('staff').doc(id).delete().then(function(){ drawStaffList(body, 'Listo: ' + id + ' ya no tiene acceso.'); })
+          .catch(function(err){ msg.textContent = 'No se pudo quitar: ' + (err && err.message ? err.message : ''); });
+      };
+    });
+  }).catch(function(err){
+    box.innerHTML = '<div class="sl-msg">No se pudo cargar la lista. Mira tu conexión e intenta otra vez.</div>';
+  });
+}
+
 function openStaffPanel(){
   var overlay = document.getElementById('modalOverlay');
   var body = document.getElementById('modalBody');
   body.innerHTML =
     '<button class="modal-close" id="closeModal">✕</button>' +
     '<h2>Administradores y profesores</h2>' +
-    '<div class="sub">Crea el acceso de un nuevo administrador o profesor.</div>' +
+    '<div class="sub">Quién puede entrar a tu club. Cambia la categoría de un profesor o quítale el acceso a quien ya no esté.</div>' +
+    '<div class="sl-list" id="staffList"><div class="sl-msg">Cargando…</div></div>' +
+    '<div class="sl-msg" id="staffListMsg"></div>' +
+    '<h3 class="sl-h">Crear un acceso nuevo</h3>' +
     '<div class="staff-form">' +
       '<label>Correo<input type="email" id="staffEmail" autocomplete="off" /></label>' +
       '<label>Cómo va a entrar' +
@@ -9459,6 +9592,7 @@ function openStaffPanel(){
       '<div class="staff-error" id="staffError" style="display:none;"></div>' +
       '<button class="staff-submit" id="staffSubmit">Crear acceso</button>' +
     '</div>';
+  drawStaffList(body);
   var roleSel = body.querySelector('#staffRole');
   var catWrap = body.querySelector('#staffCatWrap');
   function syncCatVisibility(){ catWrap.style.display = roleSel.value==='profesor' ? '' : 'none'; }
@@ -9493,7 +9627,7 @@ function openStaffPanel(){
     if(role==='profesor') doc.categoria = cat;
     if(mode==='google'){
       db.collection('staff').doc(email.toLowerCase()).set(doc).then(function(){
-        overlay.classList.remove('show');
+        staffCreado(body, email);
       }).catch(function(err){
         errBox.textContent = 'No se pudo guardar el acceso: ' + (err && err.message ? err.message : '');
         errBox.style.display = 'block';
@@ -9508,7 +9642,7 @@ function openStaffPanel(){
     }).then(function(){
       return db.collection('staff').doc(email.toLowerCase()).set(doc);
     }).then(function(){
-      overlay.classList.remove('show');
+      staffCreado(body, email);
     }).catch(function(err){
       errBox.textContent = 'No se pudo crear el acceso: ' + (err && err.message ? err.message : '');
       errBox.style.display = 'block';

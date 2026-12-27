@@ -55,7 +55,7 @@ async function listar(path, token) {
 // Consulta con filtro de igualdad (lo que hace el profesor: solo su categoría)
 async function consultar(padre, coleccion, campo, valor, token) {
   const q = { structuredQuery: { from: [{ collectionId: coleccion }], where: { fieldFilter: { field: { fieldPath: campo }, op: 'EQUAL', value: aValor(valor) } } } };
-  const r = await fetch(`${DOCS}/${ruta(padre)}:runQuery`, { method: 'POST', headers: cab(token), body: JSON.stringify(q) });
+  const r = await fetch(padre ? `${DOCS}/${ruta(padre)}:runQuery` : `${DOCS}:runQuery`, { method: 'POST', headers: cab(token), body: JSON.stringify(q) });
   const j = await r.json().catch(() => []);
   const fallo = r.status !== 200 || (Array.isArray(j) && j.some((x) => x.error));
   return { status: fallo ? (r.status === 200 ? 403 : r.status) : 200, docs: fallo ? [] : j.filter((x) => x.document).map((x) => ({ id: x.document.name.split('/').pop(), datos: deCampos(x.document.fields) })) };
