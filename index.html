@@ -10315,7 +10315,17 @@ if(!location.hash && yaInstalada()){
   if(famClubIni) history.replaceState(null, '', '#/' + famClubIni);
   else if(pwaGuardado('arena_staff')){ history.replaceState(null, '', '#/staff'); staffMode = true; }
 }
-if(window.firebase && window.FIREBASE_CONFIG){
+// Modo demostración (?demo): no se conecta a Firebase, usa jugadores inventados en este celular y entra como administrador.
+// Sirve para mostrar la app a un club sin datos de niños reales.
+var DEMO = /[?&]demo\b/.test(location.search);
+if(DEMO){
+  STORAGE_KEY = 'arena_demo_v1';
+  DEFAULT_CLUB = {id:'demo', nombre:'Club de ejemplo', tagline:'Modo demostración · datos inventados', colores:{acento:'#f65334', base:'#0e1736'}, estado:'activo', cupos:200};
+  DEFAULT_CLUB_ID = 'demo';
+  currentUser = {email:'demo@ejemplo.com', role:'admin', categoria:null, club:'demo'};
+  if(!/^#\/[a-z]/.test(location.hash)) history.replaceState(null, '', location.search + '#/demo');
+}
+if(window.firebase && window.FIREBASE_CONFIG && !DEMO){
   try{
     firebase.initializeApp(window.FIREBASE_CONFIG);
     window.db = firebase.firestore();
