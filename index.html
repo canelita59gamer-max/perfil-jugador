@@ -1910,6 +1910,47 @@
   .f2-goals{grid-template-columns:1fr}
   .f2-emo{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+/* ---------- cartas estilo FIFA en la lista y hitos rápidos ---------- */
+.cards-grid.f2g{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));justify-items:center;align-items:start;gap:18px 14px}
+.f2-cell{position:relative;width:100%;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;contain-intrinsic-size:auto 330px}
+.f2-cell .f2-card{--w:176px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));transition:transform .25s cubic-bezier(.32,.72,0,1)}
+.f2-cell .f2-card .ho{animation:none;opacity:0}
+.f2-cell:hover .f2-card .ho,.f2-cell:focus-within .f2-card .ho{animation:f2holo 3.6s cubic-bezier(.45,0,.55,1) infinite;opacity:1}
+.f2-cell:active .f2-card{transform:scale(.97)}
+.f2-cell .xp-bar{width:78%}
+.f2-cell-med{display:flex;align-items:center;gap:2px;margin-top:-2px}
+.f2-cell-med .f2-med.sm{width:30px;height:34px}.f2-cell-med .f2-med.sm i{font-size:14px}
+.f2-cell-med em{font-style:normal;font-size:12px;opacity:.7;margin-left:3px}
+.f2-cell-hito{position:absolute;top:2px;right:2px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(12,18,32,.82);color:#fff;font-size:19px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);z-index:3}
+@media (max-width:520px){
+  .cards-grid.f2g{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px}
+  .f2-cell .f2-card{--w:min(152px,42vw)}
+}
+.hi h2{margin:0 0 4px}
+.hi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.hi-it{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;text-align:center;font:inherit;min-height:44px}
+.hi-it b{font-family:'Oswald',sans-serif;font-size:15px;line-height:1.15}
+.hi-it span{font-size:12px;opacity:.65}
+.hi-it.on{border-color:var(--lime,#c1f807);background:rgba(193,248,7,.08)}
+.hi-it.on span{opacity:1;color:var(--lime,#c1f807)}
+.hi-it.pop .f2-med{animation:hipop .38s cubic-bezier(.32,.72,0,1)}
+@keyframes hipop{0%{transform:scale(1)}45%{transform:scale(1.25) rotate(-6deg)}100%{transform:scale(1)}}
+.hi-new label{display:block;font-size:13px;opacity:.75;margin-bottom:6px}
+.hi-row{display:flex;gap:8px}.hi-row .f2-in{flex:1;min-width:0}
+.hi-emo{margin-top:8px}
+#f2Hito{position:fixed;inset:0;z-index:9991;display:grid;place-items:center;padding:24px;background:rgba(4,7,14,.86);opacity:0;transition:opacity .3s}
+#f2Hito.on{opacity:1}
+#f2Hito .hc-in{position:relative;max-width:340px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;transform:scale(.9);transition:transform .45s cubic-bezier(.32,.72,0,1)}
+#f2Hito.on .hc-in{transform:none}
+#f2Hito .hc-rays{position:absolute;top:-70px;left:50%;width:300px;height:300px;margin-left:-150px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(rgba(247,210,100,.18) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);animation:hcspin 14s linear infinite}
+@keyframes hcspin{to{transform:rotate(360deg)}}
+#f2Hito .f2-med.big{animation:hcin .7s cubic-bezier(.32,.72,0,1) both}
+@keyframes hcin{0%{transform:scale(.2) rotate(-25deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:none}}
+#f2Hito .hc-k{font-family:'Oswald',sans-serif;letter-spacing:.18em;text-transform:uppercase;font-size:13px;color:var(--lime,#c1f807);margin-top:6px}
+#f2Hito b{font-family:'Oswald',sans-serif;font-size:24px;line-height:1.15}
+#f2Hito span{font-size:14px;opacity:.8}
+@media (prefers-reduced-motion:reduce){.hi-it.pop .f2-med,#f2Hito .hc-rays,#f2Hito .f2-med.big{animation:none!important}#f2Hito,#f2Hito .hc-in{transition:none}}
 @media (prefers-reduced-motion:reduce){#f2Sobre *,#f2Sobre *::before,.f2-card .ho{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .mj-salir{display:block;margin:18px auto 0;padding:11px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:transparent;color:inherit;font:inherit;font-size:13px;opacity:.6;cursor:pointer;transition:opacity .2s,border-color .2s,color .2s}
@@ -4881,6 +4922,90 @@ function f2GuardarInsignia(b, esClub, cat, borrar){
   else { state.catBadges = state.catBadges || {}; state.catBadges[cat] = arr; }
   persist(); f2Memo = {};
 }
+/* ---------- hitos rápidos: el profe los da en dos toques desde la carta ---------- */
+// Ideas listas: si el club no las tiene, se crean en la categoría al darlas por primera vez
+var F2_HITOS_IDEAS = [
+  {id:'h-esfuerzo', n:'Esfuerzo total', e:'💪', c:'lima', own:'Dejarlo todo en el entreno'},
+  {id:'h-capitan', n:'Capitán del día', e:'👑', c:'oro', own:'Liderar al equipo en el entreno o el partido'},
+  {id:'h-juegolimpio', n:'Juego limpio', e:'❤️', c:'rosa', own:'Respetar a rivales, árbitro y compañeros'},
+  {id:'h-primergol', n:'Su primer gol', e:'🌟', c:'oro', own:'Meter su primer gol con el club'},
+  {id:'h-mejoro', n:'Mejoró un montón', e:'🚀', c:'azul', own:'Mostrar un avance grande'},
+  {id:'h-lider', n:'Líder del grupo', e:'🦁', c:'plata', own:'Animar y ordenar a sus compañeros'}
+];
+function f2Manuales(cat){ return f2Todas(cat).filter(function(b){ return b.t==='propia'; }); }
+function f2DarHito(p){
+  var cat = p.categoria, puedeCrear = puedeEscribirA(cat), nm = f2Nombre1(p), emo = '⭐';
+  function pintar(){
+    var ya = f2Manuales(cat), ids = {};
+    ya.forEach(function(b){ ids[b.id] = 1; });
+    var ideas = puedeCrear ? F2_HITOS_IDEAS.filter(function(b){ return !ids[b.id]; }) : [];
+    function item(b, idea){
+      var got = !!((p.dadas||{})[b.id]);
+      return '<button type="button" class="hi-it' + (got ? ' on' : '') + '" data-h="' + escHtml(b.id) + '"' + (idea ? ' data-idea="1"' : '') + '>' +
+        f2Med(b) + '<b>' + escHtml(b.n) + '</b><span>' + (got ? '✓ Ya lo tiene' : 'Toca para dárselo') + '</span></button>';
+    }
+    var m = f2Modal('<div class="hi"><h2>Dale un hito a ' + escHtml(nm) + '</h2>' +
+      '<p class="f2-mute">Un toque y listo. A su familia le llega el aviso si tiene las notificaciones activadas.</p>' +
+      '<div class="hi-grid">' + ya.map(function(b){ return item(b); }).join('') + ideas.map(function(b){ return item(b, true); }).join('') + '</div>' +
+      (puedeCrear ? '<div class="hi-new"><label for="hiN">¿Otro? Escríbelo</label><div class="hi-row"><input class="f2-in" id="hiN" maxlength="24" placeholder="Por ejemplo: Atajada del año">' +
+        '<button type="button" class="f2-btn" id="hiAdd">Dar</button></div>' +
+        '<div class="f2-emo hi-emo">' + F2_EMOJIS.slice(0,12).map(function(e){ return '<button type="button" class="' + (e===emo?'on':'') + '">' + e + '</button>'; }).join('') + '</div></div>' : '') +
+      '</div>');
+    var bd = m.body;
+    bd.querySelectorAll('[data-h]').forEach(function(x){ x.onclick = function(){
+      var id = x.dataset.h;
+      if(x.dataset.idea){
+        var b = F2_HITOS_IDEAS.filter(function(y){ return y.id===id; })[0];
+        f2GuardarInsignia({id:b.id, n:b.n, e:b.e, t:'propia', c:b.c, own:b.own}, false, cat, false);
+      }
+      dar(id, x);
+    }; });
+    bd.querySelectorAll('.hi-emo button').forEach(function(x){ x.onclick = function(){ emo = x.textContent; bd.querySelectorAll('.hi-emo button').forEach(function(y){ y.classList.toggle('on', y===x); }); }; });
+    var add = bd.querySelector('#hiAdd');
+    if(add) add.onclick = function(){
+      var n = String(bd.querySelector('#hiN').value||'').replace(/[<>]/g,'').trim();
+      if(!n){ bd.querySelector('#hiN').focus(); return; }
+      var id = f2Id();
+      f2GuardarInsignia({id:id, n:n, e:emo, t:'propia', c:'oro', own:n}, false, cat, false);
+      dar(id);
+    };
+  }
+  function dar(id, btn){
+    p.dadas = p.dadas || {};
+    var quitar = !!p.dadas[id];
+    if(quitar) delete p.dadas[id]; else p.dadas[id] = todayStr();
+    persist(); f2Memo = {};
+    if(!quitar && btn && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ btn.classList.add('pop'); setTimeout(pintar, 380); }
+    else pintar();
+    if(!quitar) showToast('🏅 Listo, ' + nm + ' ya tiene su hito.');
+  }
+  pintar();
+}
+
+/* ---------- la familia celebra los hitos nuevos al abrir la app ---------- */
+function f2HitoCheck(p){
+  if(!p || document.getElementById('f2Sobre') || document.getElementById('f2Hito')) return;
+  var mo = document.getElementById('modalOverlay'); if(mo && mo.classList.contains('show')) return;
+  var k = 'arena_hitos_' + sessionEnteredClub + '_' + p.id, vistos = null;
+  var ganadas = f2Ganadas(p), ids = ganadas.map(function(b){ return b.id; });
+  try{ vistos = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return; }
+  function anotar(){ try{ localStorage.setItem(k, JSON.stringify(ids)); }catch(e){} }
+  if(!Array.isArray(vistos)){ anotar(); return; } // primera vez en este celular: solo se anota
+  var nuevas = ganadas.filter(function(b){ return vistos.indexOf(b.id)===-1; });
+  if(!nuevas.length){ if(ids.length!==vistos.length) anotar(); return; }
+  var b = nuevas[nuevas.length-1];
+  var ov = document.createElement('div');
+  ov.id = 'f2Hito'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label', f2Nombre1(p) + ' ganó un hito');
+  ov.innerHTML = '<div class="hc-in"><div class="hc-rays"></div>' + f2Med(b,'big') +
+    '<span class="hc-k">' + (nuevas.length>1 ? '¡' + nuevas.length + ' hitos nuevos!' : '¡Hito nuevo!') + '</span>' +
+    '<b>' + escHtml(f2Nombre1(p)) + ' ganó «' + escHtml(b.n) + '»</b><span>' + escHtml(f2Regla(b)) + '</span>' +
+    '<div class="f2-act" style="justify-content:center"><button class="f2-btn" data-a="share">Compartir carta' + F2_SHARE_SVG + '</button><button class="f2-btn gh" data-a="ok">Seguir</button></div></div>';
+  document.body.appendChild(ov);
+  requestAnimationFrame(function(){ ov.classList.add('on'); });
+  function cerrar(despues){ anotar(); ov.classList.remove('on'); setTimeout(function(){ ov.remove(); }, 300); if(despues) despues(); }
+  ov.onclick = function(e){ if(e.target===ov) cerrar(); };
+  ov.querySelectorAll('[data-a]').forEach(function(x){ x.onclick = function(){ if(x.dataset.a==='share') cerrar(function(){ f2Compartir(p); }); else cerrar(); }; });
+}
 function f2EditarMetas(){
   var ms = f2Clone(f2Metas());
   function pintar(){
@@ -4912,7 +5037,7 @@ function f2MiResumen(p){
 function f2ConectarMi(el, p){
   var s = el.querySelector('[data-f2share]'); if(s) s.onclick = function(){ f2Compartir(p); };
   var v = el.querySelector('[data-f2ver]'); if(v) v.onclick = function(){ currentView = 'insignias'; render(); };
-  setTimeout(function(){ f2SobreCheck(p); }, 500);
+  setTimeout(function(){ f2SobreCheck(p); f2HitoCheck(p); }, 500);
 }
 
 /* ===================== EL SOBRE ===================== */
@@ -4923,7 +5048,7 @@ function f2SobreCheck(p){
   if(antes===null){ try{ localStorage.setItem(k, String(p.valoracion)); }catch(e){} return; } // primera vez en este celular: solo se anota
   antes = +antes;
   if(!(p.valoracion > antes)){ if(p.valoracion < antes){ try{ localStorage.setItem(k, String(p.valoracion)); }catch(e){} } return; }
-  f2Sobre(p, antes, function(){ try{ localStorage.setItem(k, String(p.valoracion)); }catch(e){} });
+  f2Sobre(p, antes, function(){ try{ localStorage.setItem(k, String(p.valoracion)); }catch(e){} setTimeout(function(){ f2HitoCheck(p); }, 700); });
 }
 function f2Sobre(p, desde, alCerrar){
   var club = f2Club(), hasta = p.valoracion, tA = tierOf(desde), tB = tierOf(hasta), sube = tA.id!==tB.id;
@@ -5452,23 +5577,17 @@ function renderCartas(){
   }
 
   var grid = el.querySelector('#cardsGrid');
+  var darHitos = !publicMode && puedeEscribirA(activeCategoria());
+  grid.classList.add('f2g');
   categoryPlayers().forEach(function(p){
     var c = document.createElement('div');
-    var tier = tierOf(p.valoracion);
-    c.className = 'card-player t-' + tier.id;
-    var pts = sparkPath(p.historial);
-    var best = publicMode ? bestAttribute(p.historial) : null;
-    var valBlock = publicMode ? '<span class="pill" style="margin-top:12px;">' + formBadge(p.historial).label + '</span>' : '';
-    c.innerHTML =
-      '<div class="fut-photo' + (photoMap[p.id] ? '' : ' no-photo') + '">' + avatarInner(p) +
-        '<div class="fut-rating"><b>' + p.valoracion + '</b><span>' + escHtml(p.pos) + '</span></div>' +
-        '<div class="fut-tier">' + (tier.id==='elite' ? BOLT_SVG : '') + tier.label + '</div>' +
-        '<div class="fut-name"><div class="card-name">' + escHtml(p.name) + '</div><div class="card-pos">' + posName(p.pos) + '</div></div>' +
-      '</div>' +
-      (tier.id==='elite' ? '<div class="fut-bolt">' + BOLT_SVG + '</div>' : '') +
-      valBlock + xpBar(p) +
-      (pts ? '<svg class="spark" viewBox="0 0 200 26" preserveAspectRatio="none"><polygon points="' + pts + ' 200,26 0,26" fill="rgba(246,83,52,.14)" stroke="none"/><polyline points="' + pts + '" fill="none" stroke="#f65334" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' : '') +
-      '<div class="card-stats"><span><b>' + p.goles + '</b> goles</span><span><b>' + p.asistencias + '</b> asist.</span>' + (publicMode ? (best ? '<span><b>' + best.label + '</b></span>' : '') : '<span><b>' + p.historial.length + '</b> registros</span>') + '</div>';
+    c.className = 'f2-cell';
+    var g = f2Ganadas(p);
+    c.innerHTML = f2Card(p) + xpBar(p) +
+      (g.length ? '<div class="f2-cell-med">' + g.slice(-4).map(function(b){ return '<span title="' + escHtml(b.n) + '">' + f2Med(b,'sm') + '</span>'; }).join('') + (g.length>4 ? '<em>+' + (g.length-4) + '</em>' : '') + '</div>' : '') +
+      (darHitos ? '<button type="button" class="f2-cell-hito" aria-label="Dar un hito a ' + escHtml(p.name) + '">🏅</button>' : '');
+    var hb = c.querySelector('.f2-cell-hito');
+    if(hb) hb.onclick = function(e){ e.stopPropagation(); f2DarHito(p); };
     c.onclick = function(){ publicMode ? openPublicModal(p) : openPlayerModal(p); };
     grid.appendChild(c);
   });
@@ -5523,10 +5642,17 @@ function openPlayerModal(p){
       '<div><b>' + asistidos + '/' + entsP.length + '</b>Asistencia a entreno</div>' +
     '</div>' +
     '<div class="f2-act" style="margin:0 0 14px"><button class="f2-btn" id="f2ShareP">Compartir carta' + F2_SHARE_SVG + '</button>' +
+      (puedeEscribirA(p.categoria) ? ' <button class="f2-btn" id="hiOpen">🏅 Dar un hito</button>' : '') +
+      (!isReadOnly() ? ' <button class="f2-btn gh" id="sbOpen">Ver apertura de sobre</button>' : '') +
       (clubRole()==='admin' ? ' <button class="f2-btn" id="fiOpen">Ficha personal</button>' : '') + '</div>' +
     '<div class="timeline" id="tlWrap"></div>';
 
   body.querySelector('#f2ShareP').onclick = function(){ f2Compartir(p); };
+  var hiBtn = body.querySelector('#hiOpen');
+  if(hiBtn) hiBtn.onclick = function(){ f2DarHito(p); };
+  var sbBtn = body.querySelector('#sbOpen');
+  // muestra cómo le llega a la familia: el sobre con su carta subiendo unos puntos
+  if(sbBtn) sbBtn.onclick = function(){ overlay.classList.remove('show'); f2Sobre(p, Math.max(40, p.valoracion - 4), null); };
   var fiBtn = body.querySelector('#fiOpen');
   if(fiBtn) fiBtn.onclick = function(){ openFicha(p); };
   var tl = body.querySelector('#tlWrap');

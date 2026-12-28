@@ -104,7 +104,7 @@ async function enviar(doc, p, clave, titulo, cuerpo, url) {
 }
 
 // ---------- Familias ----------
-// Un aviso cuando el profesor califica al niño (entreno o partido) y cuando su carta sube.
+// Un aviso cuando el profesor califica al niño (entreno o partido), cuando su carta sube y cuando le da un hito.
 // La primera vez que se ve un celular solo se anota cómo está todo, para no avisar de cosas viejas.
 async function mandarFamilia(doc, token, titulo, cuerpo, url) {
   try {
@@ -161,9 +161,28 @@ async function avisarMensajes() {
   return n;
 }
 
+// Nombres de los hitos que el profe da a mano (los mismos predeterminados de la app)
+const HITOS_BASE = {
+  'c-companero': 'Buen compañero', 'h-esfuerzo': 'Esfuerzo total', 'h-capitan': 'Capitán del día',
+  'h-juegolimpio': 'Juego limpio', 'h-primergol': 'Su primer gol', 'h-mejoro': 'Mejoró un montón', 'h-lider': 'Líder del grupo'
+};
+async function nombresDeHitos(club, categoria, cache) {
+  const k = club + '|' + categoria;
+  if (cache[k]) return cache[k];
+  const out = Object.assign({}, HITOS_BASE);
+  const leer = async (ruta) => {
+    const d = await db.doc(ruta).get().catch(() => null);
+    ((d && d.exists && d.data().insignias) || []).forEach((b) => { if (b && b.id && b.n) out[b.id] = b.n; });
+  };
+  await leer(`clubes/${club}/datos/general`);
+  await leer(`clubes/${club}/categorias/${categoria}`);
+  return (cache[k] = out);
+}
+
 async function avisarFamilias() {
   let n = 0, vistos = 0;
   const clubes = await db.collection('clubes').get();
+  const hitosCache = {};
   for (const club of clubes.docs) {
     const fams = await db.collection(`clubes/${club.id}/familias`).get();
     if (fams.empty) continue;
@@ -183,9 +202,28 @@ async function avisarFamilias() {
       const claveUlt = ult ? `${ult.type}|${ult.date}` : '';
       const val = typeof p.valoracion === 'number' ? p.valoracion : null;
 
+      const dadas = Object.keys(p.dadas || {}).sort();
+
       if (!v.visto) { // primera vez: solo anotar
-        await f.ref.set({ visto: Date.now(), ultimo: claveUlt, val }, { merge: true });
+        await f.ref.set({ visto: Date.now(), ultimo: claveUlt, val, dadas }, { merge: true });
         continue;
+      }
+      // Hitos que el profe le dio a mano. Si el celular aún no tenía la lista, solo se anota.
+      if (!Array.isArray(v.dadas)) {
+        await f.ref.set({ dadas }, { merge: true }).catch(() => {});
+      } else {
+        const nuevos = dadas.filter((id) => !v.dadas.includes(id));
+        if (nuevos.length) {
+          const nombres = await nombresDeHitos(club.id, v.categoria, hitosCache);
+          const nombre = String(p.name || 'Tu hijo').split(' ')[0];
+          const hito = nombres[nuevos[nuevos.length - 1]] || 'un hito nuevo';
+          const titulo = nuevos.length > 1 ? `🏅 ${nombre} ganó ${nuevos.length} hitos` : `🏅 ${nombre} ganó: ${hito}`;
+          const cuerpo = 'Se lo dio su profe. Toca para verlo y compartir su carta.';
+          if (!(await mandarFamilia(f, v.token, titulo, cuerpo, `${SITIO}/#/${club.id}`))) continue;
+        }
+        if (nuevos.length || dadas.length !== v.dadas.length) {
+          await f.ref.set({ dadas }, { merge: true }).catch(() => {});
+        }
       }
       const nuevaNota = ult && claveUlt !== v.ultimo;
       const subio = val !== null && typeof v.val === 'number' && val > v.val;
