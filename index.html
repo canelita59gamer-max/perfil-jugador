@@ -1385,6 +1385,10 @@
 .lp .lp-ej{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid rgba(255,211,122,.35);background:rgba(255,211,122,.1);color:#ffd37a;font-size:12px;font-weight:700;letter-spacing:.02em}
 .cerrado{min-height:100vh;display:grid;place-items:center;padding:40px 20px;background:var(--bg)}
 .cerrado .in{width:min(520px,100%);text-align:center}
+.cerrado.club{background:radial-gradient(90% 55% at 50% 0%,color-mix(in srgb,var(--cc-a) 28%,transparent),transparent 70%),linear-gradient(180deg,var(--cc-b),#05070d 85%)}
+.cerrado.club .crest{border-color:color-mix(in srgb,var(--cc-a) 55%,transparent);box-shadow:0 0 40px color-mix(in srgb,var(--cc-a) 35%,transparent)}
+.cerrado.club .acc a.p{background:var(--cc-a);color:var(--cc-t)}
+.cerrado.club .lp-kick b{background:var(--cc-a);color:var(--cc-t)}
 .cerrado .crest{width:112px;height:112px;margin:0 auto 24px;display:grid;place-items:center;border-radius:28px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);overflow:hidden}
 .cerrado .crest img{width:100%;height:100%;object-fit:contain;padding:8px}
 .cerrado h2{margin:0 0 12px;line-height:.98}
@@ -1914,6 +1918,21 @@
 #demoBar button{border:0;border-radius:99px;padding:9px 12px;min-height:36px;background:#c1f807;color:#0b1020;font:600 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
 #demoBar button+button{background:#fff}
 @media (min-width:900px){#demoBar{bottom:20px}}
+/* metas */
+.hi-it{position:relative}
+.hi-it .hi-main{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;cursor:pointer;text-align:center}
+.hi-it.run{border-color:rgba(120,190,255,.55);background:rgba(120,190,255,.07)}
+.hi-it .ok{color:var(--lime,#c1f807)!important;opacity:1!important}
+.hi-bar{display:block;width:80%;height:6px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;opacity:1!important}
+.hi-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#5ab8ff,#c1f807);transition:width .4s cubic-bezier(.32,.72,0,1)}
+.hi-mas{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:#c1f807;color:#0b1020;font:700 15px 'Oswald',sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.hi-pasos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;opacity:.9}
+.hi-pasos button{border:1.5px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:99px;padding:8px 12px;min-height:36px;font-weight:600;font-size:13px;cursor:pointer}
+.hi-pasos button.on{border-color:#c1f807;color:#c1f807}
+.f2-metas{margin:10px 0 14px}.f2-metas h4{margin:0 0 8px;font-family:'Oswald',sans-serif;font-size:16px}
+.f2-meta{display:flex;align-items:center;gap:10px;padding:6px 0}.f2-meta>div{flex:1;min-width:0}.f2-meta b{display:block;font-size:14px;margin-bottom:5px}.f2-meta .hi-bar{width:100%}
+.f2-meta em{font-style:normal;font-family:'Oswald',sans-serif;font-size:15px;opacity:.85}
+.f2-cell-meta{font-size:12px;color:#9fd2ff;margin-top:-2px}
 /* ---------- cartas estilo FIFA en la lista y hitos rápidos ---------- */
 .cards-grid.f2g{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));justify-items:center;align-items:start;gap:18px 14px}
 .f2-cell{position:relative;width:100%;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;contain-intrinsic-size:auto 330px}
@@ -2842,7 +2861,7 @@ function publicPlayer(p, faltas){
         feedback: h===hl ? (h.feedback||'') : '', comment: h===hl ? (h.comment||'') : ''};
       if(h.minutos) o.minutos = h.minutos; // solo si el profe los anotó (así no se reescriben las fichas viejas)
       return o;
-    }), dadas:p.dadas||{}, temporadas:p.temporadas||[], faltas:faltas||[]};
+    }), dadas:p.dadas||{}, metas:p.metas||{}, temporadas:p.temporadas||[], faltas:faltas||[]};
 }
 function buildDocs(s){
   var docs = {};
@@ -4940,32 +4959,40 @@ var F2_HITOS_IDEAS = [
 ];
 function f2Manuales(cat){ return f2Todas(cat).filter(function(b){ return b.t==='propia'; }); }
 function f2DarHito(p){
-  var cat = p.categoria, puedeCrear = puedeEscribirA(cat), nm = f2Nombre1(p), emo = '⭐';
+  var cat = p.categoria, puedeCrear = puedeEscribirA(cat), nm = f2Nombre1(p), emo = '⭐', pasosNuevos = 3;
   function pintar(){
     var ya = f2Manuales(cat), ids = {};
     ya.forEach(function(b){ ids[b.id] = 1; });
     var ideas = puedeCrear ? F2_HITOS_IDEAS.filter(function(b){ return !ids[b.id]; }) : [];
+    var metas = p.metas || {};
     function item(b, idea){
-      var got = !!((p.dadas||{})[b.id]);
-      return '<button type="button" class="hi-it' + (got ? ' on' : '') + '" data-h="' + escHtml(b.id) + '"' + (idea ? ' data-idea="1"' : '') + '>' +
-        f2Med(b) + '<b>' + escHtml(b.n) + '</b><span>' + (got ? '✓ Ya lo tiene' : 'Toca para dárselo') + '</span></button>';
+      var got = !!((p.dadas||{})[b.id]), m = metas[b.id];
+      var est = got ? '<span class="ok">✓ Lo ganó</span>'
+        : m ? '<span class="hi-bar"><i style="width:' + Math.round(m.va/m.pasos*100) + '%"></i></span><span>' + m.va + ' de ' + m.pasos + '</span>'
+        : '<span>' + (pasosNuevos===1 ? 'Toca para dárselo' : 'Toca para ponerla de meta') + '</span>';
+      return '<div class="hi-it' + (got ? ' on' : m ? ' run' : '') + '"><button type="button" class="hi-main" data-h="' + escHtml(b.id) + '"' + (idea ? ' data-idea="1"' : '') + '>' +
+        f2Med(b) + '<b>' + escHtml(b.n) + '</b>' + est + '</button>' +
+        (m && !got ? '<button type="button" class="hi-mas" data-mas="' + escHtml(b.id) + '" aria-label="Sumar un avance a ' + escHtml(b.n) + '">+1</button>' : '') + '</div>';
     }
-    var m = f2Modal('<div class="hi"><h2>Dale un hito a ' + escHtml(nm) + '</h2>' +
-      '<p class="f2-mute">Un toque y listo. A su familia le llega el aviso si tiene las notificaciones activadas.</p>' +
+    var m = f2Modal('<div class="hi"><h2>Metas y hitos de ' + escHtml(nm) + '</h2>' +
+      '<p class="f2-mute">Toca un hito para ponérselo de meta. Cada vez que avance, toca +1. Al completarla, la gana y su familia recibe el aviso.</p>' +
+      '<div class="hi-pasos"><span>Nuevas metas de</span>' + [1,3,5].map(function(n){ return '<button type="button" data-p="' + n + '" class="' + (n===pasosNuevos?'on':'') + '">' + (n===1 ? 'Dar ya' : n + ' pasos') + '</button>'; }).join('') + '</div>' +
       '<div class="hi-grid">' + ya.map(function(b){ return item(b); }).join('') + ideas.map(function(b){ return item(b, true); }).join('') + '</div>' +
       (puedeCrear ? '<div class="hi-new"><label for="hiN">¿Otro? Escríbelo</label><div class="hi-row"><input class="f2-in" id="hiN" maxlength="24" placeholder="Por ejemplo: Atajada del año">' +
-        '<button type="button" class="f2-btn" id="hiAdd">Dar</button></div>' +
+        '<button type="button" class="f2-btn" id="hiAdd">Poner</button></div>' +
         '<div class="f2-emo hi-emo">' + F2_EMOJIS.slice(0,12).map(function(e){ return '<button type="button" class="' + (e===emo?'on':'') + '">' + e + '</button>'; }).join('') + '</div></div>' : '') +
       '</div>');
     var bd = m.body;
+    bd.querySelectorAll('[data-p]').forEach(function(x){ x.onclick = function(){ pasosNuevos = +x.dataset.p; pintar(); }; });
     bd.querySelectorAll('[data-h]').forEach(function(x){ x.onclick = function(){
       var id = x.dataset.h;
       if(x.dataset.idea){
         var b = F2_HITOS_IDEAS.filter(function(y){ return y.id===id; })[0];
         f2GuardarInsignia({id:b.id, n:b.n, e:b.e, t:'propia', c:b.c, own:b.own}, false, cat, false);
       }
-      dar(id, x);
+      tocar(id, x);
     }; });
+    bd.querySelectorAll('[data-mas]').forEach(function(x){ x.onclick = function(){ avanzar(x.dataset.mas, x); }; });
     bd.querySelectorAll('.hi-emo button').forEach(function(x){ x.onclick = function(){ emo = x.textContent; bd.querySelectorAll('.hi-emo button').forEach(function(y){ y.classList.toggle('on', y===x); }); }; });
     var add = bd.querySelector('#hiAdd');
     if(add) add.onclick = function(){
@@ -4973,19 +5000,62 @@ function f2DarHito(p){
       if(!n){ bd.querySelector('#hiN').focus(); return; }
       var id = f2Id();
       f2GuardarInsignia({id:id, n:n, e:emo, t:'propia', c:'oro', own:n}, false, cat, false);
-      dar(id);
+      tocar(id);
     };
   }
-  function dar(id, btn){
-    p.dadas = p.dadas || {};
-    var quitar = !!p.dadas[id];
-    if(quitar) delete p.dadas[id]; else p.dadas[id] = todayStr();
+  function animar(btn){ return btn && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function guardar(btn){
     persist(); f2Memo = {};
-    if(!quitar && btn && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ btn.classList.add('pop'); setTimeout(pintar, 380); }
-    else pintar();
-    if(!quitar) showToast('🏅 Listo, ' + nm + ' ya tiene su hito.');
+    if(animar(btn)){ (btn.closest('.hi-it') || btn).classList.add('pop'); setTimeout(pintar, 380); } else pintar();
+  }
+  function ganar(id){
+    p.dadas = p.dadas || {}; p.dadas[id] = todayStr();
+    if(p.metas){ delete p.metas[id]; if(!Object.keys(p.metas).length) delete p.metas; }
+    showToast('🏅 ¡' + nm + ' cumplió su meta! A su familia le llega el aviso.');
+  }
+  // un toque: si ya lo tiene se lo quita; si no, se lo pone de meta (o se lo da ya, con "Dar ya")
+  function tocar(id, btn){
+    p.dadas = p.dadas || {};
+    if(p.dadas[id]){ delete p.dadas[id]; guardar(); return; }
+    if(p.metas && p.metas[id]){ avanzar(id, btn); return; }
+    if(pasosNuevos===1){ ganar(id); guardar(btn); return; }
+    p.metas = p.metas || {};
+    p.metas[id] = {pasos:pasosNuevos, va:0, desde:todayStr()};
+    showToast('🎯 Meta puesta. ' + nm + ' recibe el aviso.');
+    guardar(btn);
+  }
+  function avanzar(id, btn){
+    var m = p.metas && p.metas[id]; if(!m) return;
+    m.va = Math.min(m.pasos, (m.va||0) + 1);
+    if(m.va >= m.pasos) ganar(id); else showToast('💪 ' + nm + ' va ' + m.va + ' de ' + m.pasos + '.');
+    guardar(btn);
   }
   pintar();
+}
+// Metas en curso de un jugador, con su hito
+function f2MetasDe(p){
+  var m = p.metas || {}, todas = f2Todas(p.categoria);
+  return Object.keys(m).map(function(id){ var b = todas.filter(function(x){ return x.id===id; })[0]; return b ? {b:b, va:m[id].va||0, pasos:m[id].pasos||1} : null; }).filter(Boolean);
+}
+function f2MetasHtml(p){
+  var l = f2MetasDe(p);
+  if(!l.length) return '';
+  return '<div class="f2-metas"><h4>Sus metas</h4>' + l.map(function(x){
+    return '<div class="f2-meta">' + f2Med(x.b,'sm') + '<div><b>' + escHtml(x.b.n) + '</b><span class="hi-bar"><i style="width:' + Math.round(x.va/x.pasos*100) + '%"></i></span></div><em>' + x.va + '/' + x.pasos + '</em></div>';
+  }).join('') + '</div>';
+}
+// La familia: aviso dentro de la app cuando le ponen una meta o avanza
+function f2MetaCheck(p){
+  if(!p || document.getElementById('f2Sobre') || document.getElementById('f2Hito')) return;
+  var k = 'arena_metas_' + sessionEnteredClub + '_' + p.id, antes = null, ahora = {};
+  f2MetasDe(p).forEach(function(x){ ahora[x.b.id] = x.va; });
+  try{ antes = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return; }
+  function anotar(){ try{ localStorage.setItem(k, JSON.stringify(ahora)); }catch(e){} }
+  if(!antes || typeof antes!=='object'){ anotar(); return; }
+  var l = f2MetasDe(p), nueva = l.filter(function(x){ return !(x.b.id in antes); })[0], sube = l.filter(function(x){ return (x.b.id in antes) && x.va > antes[x.b.id]; })[0];
+  anotar();
+  if(nueva) ntAviso('<div><b>🎯 Nueva meta para ' + escHtml(f2Nombre1(p)) + ': ' + escHtml(nueva.b.n) + '</b><br>' + escHtml(f2Regla(nueva.b)) + ' Lleva 0 de ' + nueva.pasos + '.</div>', 'Ver', function(){ currentView = 'mio'; render(); });
+  else if(sube) ntAviso('<div><b>💪 ' + escHtml(f2Nombre1(p)) + ' avanzó en su meta</b><br>' + escHtml(sube.b.n) + ': ' + sube.va + ' de ' + sube.pasos + '.</div>', 'Ver', function(){ currentView = 'mio'; render(); });
 }
 
 /* ---------- la familia celebra los hitos nuevos al abrir la app ---------- */
@@ -5021,19 +5091,32 @@ function demoBarra(){
   if(typeof DEMO==='undefined' || !DEMO || document.getElementById('demoBar')) return;
   var bar = document.createElement('div');
   bar.id = 'demoBar';
-  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Hito a la familia</button>';
+  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button>';
   document.body.appendChild(bar);
   function jugador(){ var l = categoryPlayers(); return l.length ? l[Math.min(2, l.length-1)] : null; }
   bar.onclick = function(e){
     var b = e.target.closest('[data-d]'); if(!b) return;
     var p = jugador(); if(!p) return;
     if(b.dataset.d==='sobre'){ f2Sobre(p, Math.max(40, p.valoracion - 6), null); return; }
-    var idea = F2_HITOS_IDEAS[0];
+    // cada toque muestra un paso: meta nueva, avance y, al completar, la celebración
+    var idea = F2_HITOS_IDEAS[0], nm = escHtml(f2Nombre1(p));
     if(!f2Manuales(p.categoria).some(function(x){ return x.id===idea.id; }))
       f2GuardarInsignia({id:idea.id, n:idea.n, e:idea.e, t:'propia', c:idea.c, own:idea.own}, false, p.categoria, false);
-    p.dadas = p.dadas || {}; p.dadas[idea.id] = todayStr(); persist(); f2Memo = {};
     var hb = f2Todas(p.categoria).filter(function(x){ return x.id===idea.id; })[0];
-    ntAviso('<div><b>🏅 ' + escHtml(f2Nombre1(p)) + ' ganó: ' + escHtml(idea.n) + '</b><br>Así le llega la notificación a la familia en el celular.</div>', 'Abrir', function(){ f2HitoCelebrar(p, [hb]); });
+    p.metas = p.metas || {}; p.dadas = p.dadas || {};
+    if(p.dadas[idea.id]){ delete p.dadas[idea.id]; }
+    var m = p.metas[idea.id];
+    if(!m){
+      p.metas[idea.id] = {pasos:3, va:0, desde:todayStr()};
+      ntAviso('<div><b>🎯 Nueva meta para ' + nm + ': ' + escHtml(idea.n) + '</b><br>Así le llega al celular de la familia. Lleva 0 de 3.</div>', 'Siguiente', null);
+    } else if(m.va + 1 < m.pasos){
+      m.va++;
+      ntAviso('<div><b>💪 ' + nm + ' avanzó en su meta</b><br>' + escHtml(idea.n) + ': ' + m.va + ' de ' + m.pasos + '.</div>', 'Siguiente', null);
+    } else {
+      delete p.metas[idea.id]; p.dadas[idea.id] = todayStr();
+      ntAviso('<div><b>🏅 ' + nm + ' cumplió su meta: ' + escHtml(idea.n) + '</b><br>La familia toca el aviso y ve la celebración.</div>', 'Abrir', function(){ f2HitoCelebrar(p, [hb]); });
+    }
+    persist(); f2Memo = {}; render();
   };
 }
 function f2EditarMetas(){
@@ -5062,12 +5145,12 @@ function f2MiResumen(p){
       '<button class="f2-btn" data-f2share="1">Compartir carta' + F2_SHARE_SVG + '</button></div>' +
     '<div class="f2-mj-row"><div class="r"><b>' + r + '</b><span>entrenos seguidos<br>' + (sig ? 'le faltan ' + (sig.v-r) + ' para ' + escHtml(sig.e) : 'sin faltar') + '</span></div>' +
       (g.length ? g.map(function(b){ return '<span title="' + escHtml(b.n) + '">' + f2Med(b,'sm') + '</span>'; }).join('') : '<span class="f2-mute">Aún no tiene insignias. ¡Ya vendrán!</span>') +
-      '<button class="f2-btn gh" data-f2ver="1" style="margin-left:auto">Ver todas</button></div></div>';
+      '<button class="f2-btn gh" data-f2ver="1" style="margin-left:auto">Ver todas</button></div>' + f2MetasHtml(p) + '</div>';
 }
 function f2ConectarMi(el, p){
   var s = el.querySelector('[data-f2share]'); if(s) s.onclick = function(){ f2Compartir(p); };
   var v = el.querySelector('[data-f2ver]'); if(v) v.onclick = function(){ currentView = 'insignias'; render(); };
-  setTimeout(function(){ f2SobreCheck(p); f2HitoCheck(p); }, 500);
+  setTimeout(function(){ f2SobreCheck(p); f2HitoCheck(p); f2MetaCheck(p); }, 500);
 }
 
 /* ===================== EL SOBRE ===================== */
@@ -5615,7 +5698,8 @@ function renderCartas(){
     var g = f2Ganadas(p);
     c.innerHTML = f2Card(p) + xpBar(p) +
       (g.length ? '<div class="f2-cell-med">' + g.slice(-4).map(function(b){ return '<span title="' + escHtml(b.n) + '">' + f2Med(b,'sm') + '</span>'; }).join('') + (g.length>4 ? '<em>+' + (g.length-4) + '</em>' : '') + '</div>' : '') +
-      (darHitos ? '<button type="button" class="f2-cell-hito" aria-label="Dar un hito a ' + escHtml(p.name) + '">🏅</button>' : '');
+      (p.metas && Object.keys(p.metas).length ? '<div class="f2-cell-meta">🎯 ' + Object.keys(p.metas).length + (Object.keys(p.metas).length===1 ? ' meta' : ' metas') + ' en curso</div>' : '') +
+      (darHitos ? '<button type="button" class="f2-cell-hito" aria-label="Metas y hitos de ' + escHtml(p.name) + '">🎯</button>' : '');
     var hb = c.querySelector('.f2-cell-hito');
     if(hb) hb.onclick = function(e){ e.stopPropagation(); f2DarHito(p); };
     c.onclick = function(){ publicMode ? openPublicModal(p) : openPlayerModal(p); };
@@ -5633,7 +5717,7 @@ function openPublicModal(p){
   body.innerHTML =
     '<button class="modal-close" id="closeModal">✕</button>' +
     '<div class="modal-head"><div class="modal-photo">' + avatarInner(p) + '</div><div><h2>' + escHtml(p.name) + '</h2>' +
-    '<div class="sub">' + posName(p.pos) + ' · ' + p.categoria + ' · ' + escHtml(f2Club().nombre || '') + '</div></div></div>' + xpBar(p) + f2MedRow(p) +
+    '<div class="sub">' + posName(p.pos) + ' · ' + p.categoria + ' · ' + escHtml(f2Club().nombre || '') + '</div></div></div>' + xpBar(p) + f2MedRow(p) + f2MetasHtml(p) +
     temporadasHtml(p) +
     '<div class="modal-stats">' +
       '<div><b>' + p.valoracion + '</b>Valoración</div>' +
@@ -5663,7 +5747,7 @@ function openPlayerModal(p){
   body.innerHTML =
     '<button class="modal-close" id="closeModal">✕</button>' +
     '<div class="modal-head"><div class="modal-photo">' + avatarInner(p) + '</div><div><h2>' + escHtml(p.name) + '</h2>' +
-    '<div class="sub">' + posName(p.pos) + ' · ' + p.categoria + ' · ' + escHtml(f2Club().nombre || '') + '</div></div></div>' + xpBar(p) + f2MedRow(p) +
+    '<div class="sub">' + posName(p.pos) + ' · ' + p.categoria + ' · ' + escHtml(f2Club().nombre || '') + '</div></div></div>' + xpBar(p) + f2MedRow(p) + f2MetasHtml(p) +
     temporadasHtml(p) +
     '<div class="modal-stats">' +
       '<div><b>' + p.valoracion + '</b>Valoración</div>' +
@@ -5672,7 +5756,7 @@ function openPlayerModal(p){
       '<div><b>' + asistidos + '/' + entsP.length + '</b>Asistencia a entreno</div>' +
     '</div>' +
     '<div class="f2-act" style="margin:0 0 14px"><button class="f2-btn" id="f2ShareP">Compartir carta' + F2_SHARE_SVG + '</button>' +
-      (puedeEscribirA(p.categoria) ? ' <button class="f2-btn" id="hiOpen">🏅 Dar un hito</button>' : '') +
+      (puedeEscribirA(p.categoria) ? ' <button class="f2-btn" id="hiOpen">🎯 Metas y hitos</button>' : '') +
       (!isReadOnly() ? ' <button class="f2-btn gh" id="sbOpen">Ver apertura de sobre</button>' : '') +
       (clubRole()==='admin' ? ' <button class="f2-btn" id="fiOpen">Ficha personal</button>' : '') + '</div>' +
     '<div class="timeline" id="tlWrap"></div>';
@@ -6262,8 +6346,15 @@ function renderClubCerrado(club){
       '</div>' +
       '<p class="hint"><a href="#/staff">Entrar con correo y contraseña</a></p>';
   }
+  // los colores del club: fondo con su color base y el botón principal con su acento
+  var cc = '';
+  if(club.colores && club.colores.acento){
+    var ca = club.colores.acento, cb = club.colores.base || '#0e1736', lb = hexLuma(cb);
+    if(lb > 0.22) cb = shadeHex(cb, -Math.min(0.85, (lb - 0.12) / lb));
+    cc = ' club" style="--cc-a:' + escHtml(ca) + ';--cc-b:' + escHtml(cb) + ';--cc-t:' + (hexLuma(ca) > 0.45 ? '#0a0f02' : '#fff');
+  }
   root.innerHTML =
-    '<div class="lp lp-ready"><div class="cerrado"><div class="in">' +
+    '<div class="lp lp-ready"><div class="cerrado' + cc + '"><div class="in">' +
       '<div class="crest"><img src="' + clubLogo(club) + '" alt="Escudo de ' + escHtml(club.nombre) + '" /></div>' +
       '<p class="lp-kick"><b>' + LOCK_SVG + '</b>Club privado</p>' +
       '<h2><span class="lp-X">' + escHtml(club.nombre) + '</span></h2>' +

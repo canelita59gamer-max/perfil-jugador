@@ -191,7 +191,7 @@ async function revisarFamilia(club, f, p, hitosCache) {
     const dadas = Object.keys(p.dadas || {}).sort();
 
     if (!v.visto) { // primera vez: solo anotar
-      await f.ref.set({ visto: Date.now(), ultimo: claveUlt, val, dadas }, { merge: true });
+      await f.ref.set({ visto: Date.now(), ultimo: claveUlt, val, dadas, metas: Object.fromEntries(Object.keys(p.metas || {}).map((id) => [id, (p.metas[id] || {}).va || 0])) }, { merge: true });
       return false;
     }
     // Hitos que el profe le dio a mano. Si el celular aún no tenía la lista, solo se anota.
@@ -210,6 +210,26 @@ async function revisarFamilia(club, f, p, hitosCache) {
       if (nuevos.length || dadas.length !== v.dadas.length) {
         await f.ref.set({ dadas }, { merge: true }).catch(() => {});
       }
+    }
+    // Metas que el profe le puso: aviso al ponerla y en cada avance (la que se completa avisa como hito)
+    const metas = {};
+    Object.keys(p.metas || {}).forEach((id) => { metas[id] = (p.metas[id] || {}).va || 0; });
+    if (!v.metas || typeof v.metas !== 'object') {
+      await f.ref.set({ metas }, { merge: true }).catch(() => {});
+    } else {
+      const nueva = Object.keys(metas).find((id) => !(id in v.metas));
+      const sube = Object.keys(metas).find((id) => (id in v.metas) && metas[id] > v.metas[id]);
+      if (nueva || sube) {
+        const id = nueva || sube, m = p.metas[id] || {};
+        const nombres = await nombresDeHitos(club.id, v.categoria, hitosCache);
+        const nombre = String(p.name || 'Tu hijo').split(' ')[0];
+        const hito = nombres[id] || 'su meta';
+        const titulo = nueva ? `🎯 Nueva meta para ${nombre}: ${hito}` : `💪 ${nombre} avanzó en su meta`;
+        const cuerpo = nueva ? `Se la puso su profe. Lleva ${m.va || 0} de ${m.pasos || 1}.` : `${hito}: ${m.va} de ${m.pasos}. ¡Vamos!`;
+        if (!(await mandarFamilia(f, v.token, titulo, cuerpo, `${SITIO}/#/${club.id}`))) return false;
+        enviado = true;
+      }
+      if (JSON.stringify(metas) !== JSON.stringify(v.metas)) await f.ref.set({ metas }, { merge: true }).catch(() => {});
     }
     const nuevaNota = ult && claveUlt !== v.ultimo;
     const subio = val !== null && typeof v.val === 'number' && val > v.val;
