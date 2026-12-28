@@ -1863,6 +1863,26 @@
 #f2Sobre .pk3.s2 .top{transform:translate(70px,-90px) rotate(32deg);opacity:0}
 #f2Sobre .pk3.s2 .spill{opacity:1}
 #f2Sobre .pk3.s3{transform:translateY(70vh) rotate(6deg);opacity:0}
+/* sobre en 3D: se inclina con el dedo, tiene reverso, gira antes de abrirse y la tira se rasga hacia atrás */
+#f2Sobre .pk3{touch-action:none}
+#f2Sobre .pk3.man .sway{animation:none;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s linear}
+#f2Sobre .pk>*{backface-visibility:hidden}
+#f2Sobre .pk .edge{backface-visibility:visible}
+#f2Sobre .pk .glare{position:absolute;left:0;right:0;top:54px;bottom:26px;z-index:4;pointer-events:none;opacity:0;transition:opacity .3s;mix-blend-mode:overlay;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.75),rgba(255,255,255,.12) 30%,transparent 55%)}
+#f2Sobre .pk3.man .glare{opacity:1}
+#f2Sobre .pk .cn{position:absolute;left:10px;right:10px;top:calc(44% + 66px);text-align:center;font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+#f2Sobre .pk .badge img{width:80%;height:80%;object-fit:contain;border-radius:50%}
+#f2Sobre .pk .bkf{position:absolute;left:0;right:0;top:6px;bottom:6px;transform:rotateY(180deg) translateZ(1px);border-radius:3px;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 20%,rgba(255,255,255,.12) 50%,transparent 80%,rgba(0,0,0,.45)),repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px),linear-gradient(180deg,var(--c2),var(--c3));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#f2Sobre .pk.elite .bkf{background:repeating-linear-gradient(45deg,rgba(193,248,7,.06) 0 10px,transparent 10px 20px),linear-gradient(180deg,#16224a,#070b16)}
+#f2Sobre .pk .bkf .badge{top:40%}
+#f2Sobre .pk .bkf .pt{top:auto;bottom:46px}
+#f2Sobre .pk .bkf .cn{top:auto;bottom:26px}
+#f2Sobre .pk3.s1:not(.dedo) .sway{animation:f2giro .95s cubic-bezier(.3,.7,.2,1) both}
+@keyframes f2giro{0%{transform:rotateY(0) scale(1)}65%{transform:rotateY(375deg) scale(1.1)}100%{transform:rotateY(360deg) scale(1.04)}}
+#f2Sobre .pk .top{transform-origin:50% 100%}
+#f2Sobre .pk3.s2 .top{transform:translate3d(30px,-80px,160px) rotateX(-140deg) rotateZ(14deg);opacity:0;transition:transform 1s cubic-bezier(.3,.6,.3,1),opacity .9s .15s}
+#f2Sobre .pk3.tearing .rip{opacity:1;transform:scaleX(var(--tear,0));transition:none}
+#f2Sobre .pk3.tearing .top{transform:rotateX(calc(var(--tear,0) * -18deg))}
 /* carta */
 #f2Sobre .hold{position:absolute;left:50%;top:50%;width:var(--cw);z-index:4;perspective:1100px;opacity:0;
   transform:translate(-50%,-30%) scale(.86);transition:transform 1.25s cubic-bezier(.2,.9,.25,1)}
@@ -1914,7 +1934,10 @@
   .f2-goals{grid-template-columns:1fr}
   .f2-emo{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
-#demoBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;background:rgba(10,14,26,.94);box-shadow:0 8px 28px rgba(0,0,0,.5);font-size:12px;color:#c9d3e6;white-space:nowrap}
+#demoBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;background:rgba(10,14,26,.94);box-shadow:0 8px 28px rgba(0,0,0,.5);font-size:12px;color:#c9d3e6;white-space:nowrap;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#demoBar::-webkit-scrollbar{display:none}
+#pzRoot:not([hidden]) ~ #demoBar,body:has(#pzRoot:not([hidden])) #demoBar{display:none}
+@media (max-width:520px){#demoBar>span{display:none}}
 #demoBar button{border:0;border-radius:99px;padding:9px 12px;min-height:36px;background:#c1f807;color:#0b1020;font:600 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
 #demoBar button+button{background:#fff}
 @media (min-width:900px){#demoBar{bottom:20px}}
@@ -1974,6 +1997,59 @@
 .f2-card .rr i{width:calc(var(--w)*.03);height:calc(var(--w)*.03);transform:rotate(45deg);background:var(--sub);box-shadow:0 0 4px rgba(255,255,255,.5)}
 .f2-card .ph img{filter:contrast(1.05) saturate(1.08)}
 .f2-card.elite .ov,.f2-card.dk .ov{text-shadow:0 0 14px var(--glow)}
+
+/* ---------- estilos de botones a prueba (bs-a, bs-b, bs-c) ---------- */
+.fc-ic{display:none;font-style:normal}
+/* A · tarjetas con ícono y barra que se llena */
+.bs-a .focus-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.bs-a .focus-chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;font-size:12px;text-align:center;line-height:1.15;min-height:84px;justify-content:center}
+.bs-a .focus-chip .fc-ic{display:block;font-size:26px;line-height:1;filter:grayscale(.7);opacity:.75;transition:transform .35s var(--ease-spring),filter .3s}
+.bs-a .focus-chip.on{background:linear-gradient(160deg,rgba(246,83,52,.22),rgba(246,83,52,.06));border-color:var(--orange-500);color:#fff;box-shadow:inset 0 0 0 1px var(--orange-500),0 10px 22px -12px rgba(246,83,52,.9)}
+.bs-a .focus-chip.on .fc-ic{filter:none;opacity:1;transform:scale(1.15)}
+.bs-a .rating-scale,.bs-a .quick-attr-scale{gap:3px;flex-wrap:nowrap}
+.bs-a .rating-scale button,.bs-a .quick-attr-scale button{flex:1;min-width:0;width:auto;height:36px;border-radius:5px;padding:0;transform:none!important;box-shadow:none}
+.bs-a .rating-scale button:first-child,.bs-a .quick-attr-scale button:first-child{border-radius:12px 5px 5px 12px}
+.bs-a .rating-scale button:last-child,.bs-a .quick-attr-scale button:last-child{border-radius:5px 12px 12px 5px}
+.bs-a .rating-scale:has(.sel) button,.bs-a .quick-attr-scale:has(.sel) button{background:rgba(246,83,52,.55);border-color:transparent;color:#fff}
+.bs-a .rating-scale button.sel,.bs-a .quick-attr-scale button.sel{background:var(--orange-500)}
+.bs-a .rating-scale button.sel ~ button,.bs-a .quick-attr-scale button.sel ~ button{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09);color:rgba(255,255,255,.45)}
+.bs-a .attend-toggle{border-radius:14px}.bs-a .attend-toggle button{border-radius:10px}
+/* B · app redondeada, grande y con color por nota */
+.bs-b .focus-chip{display:inline-flex;align-items:center;gap:8px;padding:11px 16px 11px 12px;border-radius:16px;font-size:13.5px;background:rgba(255,255,255,.06);border-color:transparent}
+.bs-b .focus-chip .fc-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px}
+.bs-b .focus-chip.on{background:#fff;color:#0b1020;box-shadow:0 8px 20px -10px rgba(255,255,255,.7)}
+.bs-b .focus-chip.on .fc-ic{background:var(--orange-500)}
+.bs-b .rating-scale,.bs-b .quick-attr-scale{gap:6px}
+.bs-b .rating-scale button,.bs-b .quick-attr-scale button{border-radius:50%;border:none;background:rgba(255,255,255,.07);width:40px;height:40px}
+.bs-b .quick-attr-scale button{width:33px;height:33px}
+.bs-b .rating-scale button.sel,.bs-b .quick-attr-scale button.sel{color:#08101f;transform:scale(1.15);box-shadow:0 0 0 3px rgba(255,255,255,.15)}
+.bs-b .rating-scale button:nth-child(-n+3).sel,.bs-b .quick-attr-scale button:nth-child(-n+3).sel{background:#ef6a6a}
+.bs-b .rating-scale button:nth-child(n+4):nth-child(-n+6).sel,.bs-b .quick-attr-scale button:nth-child(n+4):nth-child(-n+6).sel{background:#f5b94a}
+.bs-b .rating-scale button:nth-child(n+7):nth-child(-n+8).sel,.bs-b .quick-attr-scale button:nth-child(n+7):nth-child(-n+8).sel{background:#c1f807}
+.bs-b .rating-scale button:nth-child(n+9).sel,.bs-b .quick-attr-scale button:nth-child(n+9).sel{background:#5fd39b}
+.bs-b .attend-toggle{background:rgba(255,255,255,.06);border:none;border-radius:16px;padding:5px}
+.bs-b .attend-toggle button{border-radius:12px;padding:9px 16px;font-size:13.5px}
+/* C · estilo FIFA, metálico y en diagonal */
+.bs-c .focus-chip,.bs-c .rating-scale button,.bs-c .quick-attr-scale button,.bs-c .attend-toggle button{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.bs-c .focus-chip{border-radius:4px;transform:skewX(-12deg);padding:9px 16px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border-color:rgba(255,255,255,.14)}
+.bs-c .focus-chip>span,.bs-c .focus-chip .fc-ic{display:inline-block;transform:skewX(12deg)}
+.bs-c .focus-chip .fc-ic{margin-right:6px}
+.bs-c .focus-chip:hover{transform:skewX(-12deg) translateY(-1px)}
+.bs-c .focus-chip.on{background:linear-gradient(180deg,#fff1b3,#e2b44a 55%,#8a5d12);border-color:#fff1b3;color:#2b1c03;box-shadow:0 6px 18px -8px rgba(247,210,100,.9),inset 0 1px 0 rgba(255,255,255,.7)}
+.bs-c .rating-scale button,.bs-c .quick-attr-scale button{border-radius:3px;transform:skewX(-12deg)}
+.bs-c .rating-scale button:hover,.bs-c .quick-attr-scale button:hover{transform:skewX(-12deg) translateY(-2px)}
+.bs-c .rating-scale button.sel,.bs-c .quick-attr-scale button.sel{background:linear-gradient(180deg,#fff1b3,#e2b44a 55%,#8a5d12);border-color:#fff1b3;color:#2b1c03;transform:skewX(-12deg) translateY(-2px)}
+.bs-c .attend-toggle{border-radius:4px;transform:skewX(-10deg)}.bs-c .attend-toggle button{border-radius:3px}
+/* elegir jugador para una posición */
+.pp h2{margin:0 0 4px}
+.pp-l{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.pp-it{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;min-height:52px;border-radius:12px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pp-it.on{border-color:var(--lime,#c1f807)}
+.pp-it .lu-av{width:36px;height:36px;flex:none}
+.pp-t{flex:1;min-width:0}.pp-t b{display:block;font-size:14.5px}.pp-t small{font-size:12px;opacity:.65}
+.pp-it em{font-style:normal;font-family:'Oswald',sans-serif;font-size:17px;opacity:.85}
+.pp-h{margin:14px 0 0;font-size:13px;opacity:.7;font-weight:600}
+.pp-mas{width:100%;margin-top:2px}
 /* ---------- cartas estilo FIFA en la lista y hitos rápidos ---------- */
 .cards-grid.f2g{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));justify-items:center;align-items:start;gap:18px 14px}
 .f2-cell{position:relative;width:100%;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;contain-intrinsic-size:auto 330px}
@@ -2575,6 +2651,15 @@ function attrsFor(cat, sport){
 // Peso de una característica en el perfil de una posición (las nuevas arrancan en 5)
 function pw(profile, key){ var v = profile && profile[key]; return typeof v==='number' ? v : 5; }
 var RATING_MAX = 10;
+// íconos de lo que se trabajó (solo se ven en los estilos de botones nuevos)
+var FC_ICONOS = {resistencia:'🔋', pase:'🤝', tiro:'🥅', recuperacion:'🧲', defensa:'🛡️', atajadas:'🧤', actitud:'🔥', velocidad:'⚡',
+  saque:'🏐', recepcion:'🙌', armado:'🎯', ataque:'💥', bloqueo:'🧱', defcampo:'🤸', salto:'🦘'};
+// estilo de botones a prueba: '', 'a', 'b' o 'c' (solo se cambia desde la demo por ahora)
+function aplicarEstiloBotones(k){
+  document.body.classList.remove('bs-a','bs-b','bs-c');
+  if(k) document.body.classList.add('bs-' + k);
+  try{ localStorage.setItem('arenaBtnEstilo', k || ''); }catch(e){}
+}
 var QUICK_THRESHOLD = 5;
 
 var KEYWORDS = {
@@ -3588,7 +3673,7 @@ function renderEntrenamiento(){
     attrsFor(activeCategoria()).forEach(function(a){
       var chip = document.createElement('button');
       chip.className = 'focus-chip' + (day.focus[a.key] ? ' on':'');
-      chip.textContent = a.label;
+      chip.innerHTML = '<i class="fc-ic">' + (FC_ICONOS[a.key] || '⚽') + '</i><span>' + escHtml(a.label) + '</span>';
       chip.onclick = function(){
         day.focus[a.key] = !day.focus[a.key];
         persist();
@@ -4123,8 +4208,47 @@ function renderPartido(){
       if(b) L.asign[pick.i]=b; else delete L.asign[pick.i];
       if(a) L.asign[i]=a; else delete L.asign[i];
       pick=null;
-    } else pick = {t:'slot', i:i};
+    } else { elegirParaPuesto(i); return; }
     persist(); pintar();
+  }
+  // Tocar una posición: salen primero los que juegan ahí y los que el profe suele poner ahí; "Más jugadores" abre todos
+  function elegirParaPuesto(i){
+    var pos = L.puestos[i].p, actual = L.asign[i], lista = categoryPlayers(), veces = {};
+    Object.keys(state.lineups || {}).forEach(function(k){
+      if(k.indexOf(cat + '::')!==0) return;
+      var o = state.lineups[k]; if(!o || o===L || !o.puestos) return;
+      Object.keys(o.asign || {}).forEach(function(j){ if(o.puestos[j] && o.puestos[j].p===pos){ var id = o.asign[j]; veces[id] = (veces[id]||0) + 1; } });
+    });
+    function juegaAhi(pl){ return pl.pos===pos || (pl.posExtra||[]).indexOf(pos)>=0; }
+    var arriba = lista.filter(function(pl){ return juegaAhi(pl) || veces[pl.id]; })
+      .sort(function(a,b){ return (veces[b.id]||0) - (veces[a.id]||0) || (juegaAhi(b)?1:0) - (juegaAhi(a)?1:0) || b.valoracion - a.valoracion; });
+    var resto = lista.filter(function(pl){ return arriba.indexOf(pl)<0; });
+    var todos = false;
+    function fila(pl){
+      var dondeEsta = Object.keys(L.asign).filter(function(k){ return L.asign[k]===pl.id; })[0];
+      var nota = veces[pl.id] ? 'Lo pones aquí seguido (' + veces[pl.id] + ')' : posName(pl.pos);
+      if(dondeEsta!=null && +dondeEsta!==i) nota += ' · ahora en ' + L.puestos[dondeEsta].p;
+      return '<button type="button" class="pp-it' + (pl.id===actual ? ' on' : '') + '" data-pl="' + escHtml(pl.id) + '"><span class="lu-av">' + avatarInner(pl) + '</span>' +
+        '<span class="pp-t"><b>' + escHtml(pl.name) + '</b><small>' + escHtml(nota) + '</small></span><em>' + pl.valoracion + '</em></button>';
+    }
+    function pintarP(){
+      var m = f2Modal('<div class="pp"><h2>' + escHtml(posName(pos)) + '</h2><p class="f2-mute">Toca quién va en esta posición.</p>' +
+        '<div class="pp-l">' + (arriba.length ? arriba.map(fila).join('') : '<p class="f2-mute">Nadie juega de ' + escHtml(posName(pos).toLowerCase()) + ' todavía.</p>') + '</div>' +
+        (todos ? '<h4 class="pp-h">Otros jugadores</h4><div class="pp-l">' + resto.map(fila).join('') + '</div>'
+               : (resto.length ? '<button type="button" class="f2-btn gh pp-mas" id="ppMas">+ Más jugadores (' + resto.length + ')</button>' : '')) +
+        '<div class="f2-act">' + (actual ? '<button type="button" class="f2-btn gh" id="ppQuitar">Dejar vacía</button><button type="button" class="f2-btn gh" id="ppMover">Cambiar de posición</button>' : '') + '</div></div>');
+      var bd = m.body;
+      bd.querySelectorAll('[data-pl]').forEach(function(b){ b.onclick = function(){
+        var id = b.dataset.pl;
+        Object.keys(L.asign).forEach(function(k){ if(L.asign[k]===id) delete L.asign[k]; });
+        L.asign[i] = id; delete L.entraron[id]; pick = null;
+        m.cerrar(); persist(); pintar();
+      }; });
+      var mas = bd.querySelector('#ppMas'); if(mas) mas.onclick = function(){ todos = true; pintarP(); };
+      var q = bd.querySelector('#ppQuitar'); if(q) q.onclick = function(){ delete L.asign[i]; m.cerrar(); persist(); pintar(); };
+      var mv = bd.querySelector('#ppMover'); if(mv) mv.onclick = function(){ m.cerrar(); pick = {t:'slot', i:i}; pintar(); };
+    }
+    pintarP();
   }
   function engancharArrastre(d, i){
     d.addEventListener('pointerdown', function(ev){
@@ -5134,11 +5258,26 @@ function demoBarra(){
   if(typeof DEMO==='undefined' || !DEMO || document.getElementById('demoBar')) return;
   var bar = document.createElement('div');
   bar.id = 'demoBar';
-  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button>';
+  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button><button type="button" data-d="pizarra">Pizarra</button><button type="button" data-d="botones">Botones: actual</button>';
   document.body.appendChild(bar);
+  var ESTILOS = [['', 'actual'], ['a', 'A · tarjetas'], ['b', 'B · redondos'], ['c', 'C · FIFA']], estiloI = 0;
+  try{ var guardado = localStorage.getItem('arenaBtnEstilo') || ''; ESTILOS.forEach(function(e, i){ if(e[0]===guardado) estiloI = i; }); }catch(e){}
+  function pintarEstilo(){ aplicarEstiloBotones(ESTILOS[estiloI][0]); bar.querySelector('[data-d="botones"]').textContent = 'Botones: ' + ESTILOS[estiloI][1]; }
+  pintarEstilo();
   function jugador(){ var l = categoryPlayers(); return l.length ? l[Math.min(2, l.length-1)] : null; }
   bar.onclick = function(e){
     var b = e.target.closest('[data-d]'); if(!b) return;
+    if(b.dataset.d==='botones'){
+      estiloI = (estiloI + 1) % ESTILOS.length; pintarEstilo();
+      ntAviso('<div><b>Estilo de botones: ' + ESTILOS[estiloI][1] + '</b><br>Míralo en Entrenamiento: lo que se trabajó hoy, la nota del 1 al 10 y Asistió.</div>', 'Ok', null);
+      return;
+    }
+    if(b.dataset.d==='pizarra'){
+      var cat = activeCategoria();
+      PZ.abrir(PZ.desdePlantilla('vacia'), {kick:'Demo · ' + cat, jugadores:function(){ return pzJugadores(cat); }, deporte:function(){ return sportOf(cat); },
+        cambio:function(){ setTimeout(function(){ PZ.estado('guardado'); }, 300); }});
+      return;
+    }
     var p = jugador(); if(!p) return;
     if(b.dataset.d==='sobre'){ f2Sobre(p, Math.max(40, p.valoracion - 6), null); return; }
     // cada toque muestra un paso: meta nueva, avance y, al completar, la celebración
@@ -5221,12 +5360,13 @@ function f2Sobre(p, desde, alCerrar){
     '<div class="floor"></div><div class="halo"></div><div class="pillar"></div><div class="vig"></div><div class="orb"></div><div class="burst"><i class="rays"></i><i class="ring"></i><i class="ring r2"></i></div><canvas></canvas>' +
     '<div class="ttl"><b>¡La carta de ' + escHtml(f2Nombre1(p)) + ' subió!</b><span>Abre el sobre para verla</span></div>' +
     '<div class="hold"><div class="flip"><div class="face fr">' + f2Card(p, tA.id, {ovr:desde}) + '</div>' +
-      '<div class="face bk"><div class="cb"><img src="' + ARENA_LOGO_SRC + '" alt=""></div></div></div><div class="delta">+' + (hasta-desde) + '</div></div>' +
+      '<div class="face bk"><div class="cb"><img src="' + escHtml(clubLogo(club)) + '" alt=""></div></div></div><div class="delta">+' + (hasta-desde) + '</div></div>' +
     '<div class="pk3" role="button" tabindex="0" aria-label="Abrir sobre"><div class="sway"><div class="pk ' + tB.id + '"><div class="edge l"></div><div class="edge r"></div><div class="rip"></div>' +
-      '<div class="foil"><div class="stripe"></div><div class="pt">PERFIL DE JUGADOR</div><div class="badge"><img src="' + ARENA_LOGO_SRC + '" alt="Arena Sports"></div>' +
-        '<div class="ed"><b>' + tB.label + '</b><span>1 CARTA</span></div></div>' +
+      '<div class="foil"><div class="stripe"></div><div class="pt">PERFIL DE JUGADOR</div><div class="badge"><img src="' + escHtml(clubLogo(club)) + '" alt="' + escHtml(club.nombre || 'Escudo del club') + '"></div>' +
+        '<div class="cn">' + escHtml(club.nombre || '') + '</div><div class="ed"><b>' + tB.label + '</b><span>1 CARTA</span></div></div><div class="glare"></div>' +
+      '<div class="bkf"><div class="badge"><img src="' + escHtml(clubLogo(club)) + '" alt=""></div><div class="pt">PERFIL DE JUGADOR</div><div class="cn">' + escHtml(club.nombre || '') + '</div></div>' +
       '<div class="spill"></div><div class="crimp b"></div><div class="top"><div class="crimp"></div><div class="tsb"></div></div></div></div></div>' +
-    '<div class="hint">Toca el sobre</div><div class="walk"></div>' +
+    '<div class="hint">Toca el sobre o desliza el dedo por arriba para rasgarlo</div><div class="walk"></div>' +
     '<div class="rv"><div><b>' + escHtml(f2Nombre1(p)) + ' subió a ' + hasta + '</b><span>' + escHtml(sub) + '</span><span class="up">' + (sube ? tA.label + '  →  ' + tB.label : '') + '</span></div>' +
       '<div class="bt"><button class="f2-btn" data-a="share">Compartir carta' + F2_SHARE_SVG + '</button><button class="f2-btn gh" data-a="ok">Seguir</button></div></div>' +
     '<div class="flash"></div><button class="x" data-a="ok" aria-label="Cerrar">✕</button>';
@@ -5283,19 +5423,22 @@ function f2Sobre(p, desde, alCerrar){
       later(function(){ c.className = 'f2-card ' + tB.id + (tB.id==='elite' ? ' dk' : '') + ' f2-morph'; c.querySelector('.tg').textContent = tB.label; }, 220);
     }, t0+3100);
   }
+  var conDedo = false;
   function abrir(){
     if(busy) return; busy = true; abrirEn = Date.now();
     sonido('abrir');
     if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(function(){ saltar(); confeti(0); }, 200); }
     ov.querySelector('.hint').hidden = true;
-    pk3.classList.add('s1'); ov.classList.add('focus');
-    later(function(){ pk3.classList.add('rip'); }, 420);
-    later(function(){ pk3.classList.add('s2'); ov.classList.add('lit','opening','beam'); rise(40, .45, .35); }, 1000);
+    var D = conDedo ? 0 : 520;
+    pk3.classList.remove('man','tearing'); pk3.classList.add('s1'); if(conDedo) pk3.classList.add('dedo'); ov.classList.add('focus');
+    later(function(){ pk3.classList.add('rip'); sonido('rasgar'); }, conDedo ? 0 : 420 + D);
+    later(function(){ pk3.classList.add('s2'); ov.classList.add('lit','opening','beam'); rise(40, .45, .35); }, (conDedo ? 380 : 1000) + D);
     // la esfera de luz sube de color hasta el nivel de la carta, como el destello de un sobre bueno
     var orb = ov.querySelector('.orb'), escala = ['bronce','plata','oro','elite'], hastaI = Math.max(0, escala.indexOf(tB.id));
-    later(function(){ ov.classList.add('tease'); orb.style.setProperty('--orb', RGB.bronce); }, 1500);
-    for(var oi=1; oi<=hastaI; oi++) (function(k){ later(function(){ orb.style.setProperty('--orb', RGB[escala[k]]); retrig(orb); rise(18, .42, .2); sonido('nivel'); }, 1500 + k*520); })(oi);
-    var tTease = 1500 + hastaI*520 + 700;
+    var T0 = (conDedo ? 900 : 1500) + D;
+    later(function(){ ov.classList.add('tease'); orb.style.setProperty('--orb', RGB.bronce); }, T0);
+    for(var oi=1; oi<=hastaI; oi++) (function(k){ later(function(){ orb.style.setProperty('--orb', RGB[escala[k]]); retrig(orb); rise(18, .42, .2); sonido('nivel'); }, T0 + k*520); })(oi);
+    var tTease = T0 + hastaI*520 + 700;
     later(function(){ ov.classList.remove('tease'); }, tTease);
     var cA = (club.colores && club.colores.acento) || '#f65334', cBase = (club.colores && club.colores.base) || '#0e1736';
     var pistas = ['<div class="clue"><span class="flag" style="--fa:' + escHtml(cA) + ';--fb:' + escHtml(cBase) + '"><img src="' + escHtml(clubLogo(club)) + '" alt=""></span><span class="cp">' + escHtml(club.nombre || '') + '</span></div>',
@@ -5328,7 +5471,33 @@ function f2Sobre(p, desde, alCerrar){
   }
   function tecla(e){ if(e.key==='Escape') cerrar(); }
   document.addEventListener('keydown', tecla);
-  pk3.onclick = abrir;
+  // inclinar el sobre en 3D con el dedo o el mouse, y rasgarlo deslizando por la parte de arriba
+  var tira = null, movio = false;
+  ov.addEventListener('pointermove', function(e){
+    if(busy) return;
+    var r = pk3.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    if(tira){
+      var k = Math.max(0, Math.min(1, (e.clientX - tira.x) / (r.width * .75)));
+      if(Math.abs(e.clientX - tira.x) > 8) movio = true;
+      pk3.classList.add('tearing'); pk3.style.setProperty('--tear', k);
+      if(k >= 1){ tira = null; conDedo = true; pk3.style.setProperty('--tear', 1); abrir(); }
+      return;
+    }
+    pk3.classList.add('man');
+    pk3.style.setProperty('--ry', Math.max(-1, Math.min(1, x)) * 30 + 'deg');
+    pk3.style.setProperty('--rx', Math.max(-1, Math.min(1, y)) * -22 + 'deg');
+    pk3.style.setProperty('--gx', (x + .5) * 100 + '%'); pk3.style.setProperty('--gy', (y + .5) * 100 + '%');
+  });
+  ov.addEventListener('pointerleave', function(){ if(!busy) pk3.classList.remove('man'); });
+  pk3.addEventListener('pointerdown', function(e){
+    if(busy) return;
+    var r = pk3.getBoundingClientRect();
+    if(e.clientY - r.top < r.height * .3){ tira = {x:e.clientX}; movio = false; try{ pk3.setPointerCapture(e.pointerId); }catch(er){} }
+  });
+  pk3.addEventListener('pointerup', function(){
+    if(tira){ tira = null; pk3.classList.remove('tearing'); pk3.style.setProperty('--tear', 0); }
+  });
+  pk3.onclick = function(){ if(movio){ movio = false; return; } abrir(); };
   pk3.onkeydown = function(e){ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); abrir(); } };
   ov.querySelectorAll('[data-a]').forEach(function(b){
     b.onclick = function(){ if(b.dataset.a==='share') cerrar(function(){ f2Compartir(p); }); else cerrar(); };
