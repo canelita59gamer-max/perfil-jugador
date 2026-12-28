@@ -8890,10 +8890,16 @@ var GEN_GLOSARIO = [
     claves:'Primeros pasos cortos y rápidos\nBrazos activos\nReaccionar a la señal, no adivinar'},
   {id:'resistencia', n:'Circuito de resistencia', p:['resistencia','fondo','circuito','aerobico','fisico','preparacion fisica','trote','intervalos','cardio'],
     claves:'Ritmo constante, sin parar\nRespirar por la nariz al trotar\nHidratarse entre series'},
+  {id:'tirolibre', n:'Tiro libre con barrera', p:['tiro libre','tiros libres','barrera','tiro libre directo','tiro libre indirecto','falta al borde del area','cobro de falta','pelota parada frontal','balon parado directo','cobrar faltas'],
+    claves:'Mirar al portero antes de patear\nPasar la pelota por encima de la barrera\nLa barrera no se mueve hasta el golpe'},
+  {id:'penales', n:'Penales', p:['penales','penal','penaltis','penalti','serie de penales','tanda de penales','cobro de penal','desde el punto penal','tiro penal'],
+    claves:'Escoger el palo antes de arrancar\nNo cambiar de idea en la carrera\nEl portero espera hasta el último momento'},
+  {id:'defensa', n:'Defensa en línea', p:['linea de 4','linea de cuatro','linea defensiva','basculacion','bascular','defensa en zona','repliegue','replegarse','achique','achicar','cobertura','coberturas','permuta','vigilancia','marcaje','marcar en zona','fuera de lugar','trampa del fuera de lugar','temporizar','temporizacion','defender en bloque','bloque bajo','bloque medio','orden defensivo','defensa escalonada'],
+    claves:'La línea se mueve junta hacia el balón\nEl más cercano sale, los demás cubren\nHablar todo el tiempo'},
   {id:'banda', n:'Saque de banda', p:['saque de banda','lateral ensayado','saque lateral','saque de mano'], plantilla:'banda'},
   {id:'esquina', n:'Tiro de esquina', p:['tiro de esquina','corner','corner ensayado','saque de esquina','balon parado'], plantilla:'esquina'}
 ];
-var GEN_FUERTES = ['rondo','cabeceo','portero','centros','esquina','banda','pared','unoxuno'];
+var GEN_FUERTES = ['tirolibre','penales','defensa','rondo','cabeceo','portero','centros','esquina','banda','pared','unoxuno'];
 var GEN_MOD = [
   {k:'un toque', p:['un toque','1 toque','primer toque','de primera'], t:'A un toque.'},
   {k:'dos toques', p:['dos toques','2 toques'], t:'Máximo dos toques.'},
@@ -8948,7 +8954,29 @@ function genArmar(r){
     var base = PZ.plantillas.filter(function(x){ return x.id===c.plantilla; })[0];
     T = JSON.parse(JSON.stringify(base)); T.id = 'gen_tmp'; if(r.min) T.min = r.min; return T;
   }
-  if(id==='rondo'){
+  if(id==='tirolibre'){
+    T.cancha = 'media'; it(['arco','arco',34,0.6]); it(['g','portero',34,3,1]);
+    for(var bw=0;bw<4;bw++) it(['w'+bw,'rival',30+bw*2,16]);
+    it(['k','equipo',33,25,10]); it(['k2','equipo',40,25,8]); it(['b','balon',34,24]);
+    paso('Falta frente al área. La barrera de 4 se para a 9 pasos. ' + mod, [['carrera',40,25,38,15]]);
+    paso('El 10 le pega por encima de la barrera.', [['tiro',34,24,38.5,0.8]], {k2:[38,15]});
+    paso('El 8 queda atento al rebote.', null, {b:[38.4,1.2]});
+    T.como = 'Media cancha. Barrera de 4, cobrador y un compañero para el rebote.'; T.facil = 'Sin barrera'; T.dificil = 'Barrera que salta y portero que adivina';
+  } else if(id==='penales'){
+    T.cancha = 'area'; it(['arco','arco',22,0.6]); it(['g','portero',22,3,1]); it(['k','equipo',22,14,9]); it(['f1','equipo',18,24,7]); it(['f2','equipo',22,24,10]); it(['f3','equipo',26,24,11]); it(['b','balon',22,11]);
+    paso('El 9 toma carrera desde el punto penal. ' + mod, [['carrera',22,14,22,12]]);
+    paso('Patea a un palo. El portero espera hasta el golpe.', [['tiro',22,11,26,0.8]], {k:[22,12]});
+    paso('El siguiente de la fila pasa al punto penal.', [['carrera',18,24,22,14]], {b:[25.6,1.2]});
+    T.como = 'Área. Fila detrás del punto penal y un portero. Gana el que más mete en 5.'; T.facil = 'Sin portero, apuntar a conos en las esquinas'; T.dificil = 'Tanda de 5 contra otro equipo';
+  } else if(id==='defensa'){
+    T.cancha = 'media'; it(['arco','arco',34,0.6]); it(['g','portero',34,3,1]);
+    [14,27,41,54].forEach(function(x,i){ it(['d'+i,'equipo',x,16,[3,4,6,2][i]]); });
+    it(['r1','rival',10,30]); it(['r2','rival',34,32]); it(['r3','rival',58,30]); it(['b','balon',58,29]);
+    paso('El balón está en la banda derecha: la línea de 4 bascula hacia ese lado. ' + mod, [['carrera',14,16,22,16],['carrera',27,16,33,16],['carrera',41,16,46,16],['carrera',54,16,57,19]]);
+    paso('Cambio de frente: la línea vuelve junta al otro lado.', [['pase',58,29,10,30]], {d0:[22,16], d1:[33,16], d2:[46,16], d3:[57,19]});
+    paso('El lateral izquierdo sale a presionar y los demás cubren.', [['carrera',22,16,13,26],['carrera',33,16,25,17],['carrera',46,16,38,17],['carrera',57,19,50,17]], {b:[10.8,29.4]});
+    T.como = 'Media cancha. Cuatro defensores contra tres atacantes que se pasan el balón de banda a banda.'; T.facil = 'Atacantes caminando'; T.dificil = 'Los atacantes pueden avanzar y rematar';
+  } else if(id==='rondo'){
     var A = Math.max(3, Math.min(8, r.a || 4)), D = Math.max(1, Math.min(3, r.d || 1)), cx = 15, cy = 15, R = 8;
     T.cancha = 'cuadrado'; T.n = 'Rondo ' + A + ' contra ' + D;
     it(['z','zona',cx,cy,0,0,R*2+6,R*2+6]);
@@ -9063,8 +9091,258 @@ function genArmar(r){
   if(!T.pasos.length) T.pasos.push({t:'Arma el ejercicio aquí.'});
   return T;
 }
+/* ---------- jugadas encadenadas: "el 8 se la pasa al 9 fuera del área, corre al área chica y remata" ---------- */
+// Léxico de cancha: verbos con sus formas, zonas con su lugar en media cancha (68 x 52,5 m, arco arriba), jugadores y direcciones.
+function genFormas(raices){ // cada verbo: [3a persona, infinitivo, pasado, sustantivo...] y se le suman "la", "se la", "le"
+  var out = [];
+  raices.forEach(function(r){ r.forEach(function(f){ out.push(f); if(/^(pasa|toca|entrega|devuelve|filtra|juega|mete|tira|cede|abre|cambia|lanza|pone|deja|cuelga|centra|manda|envia|habilita|baja|bota|levanta|eleva|lleva|conduce|empuja|patea|pega|remata|define|cabecea|controla|recibe|amortigua|para|aguanta|protege)$/.test(f)){ out.push('la ' + f, 'se la ' + f, 'le ' + f, 'se lo ' + f); } }); });
+  return out;
+}
+var JG_ACC = {
+  pase: genFormas([['pasa','pasar','paso','pase','pases','pasarla','pasandola','pasando'],['toca','tocar','toco','toque al'],['entrega','entregar','entrego'],['habilita','habilitar','habilito','habilitacion'],
+    ['filtra','filtrar','filtro','pase filtrado','pase al espacio','balon al espacio','pelota al espacio','mete un pase','mete el pase'],['juega','juega con','jugar con','la juega'],['saca','sacar','saco','sale jugando','saca jugando','inicia','inicia la jugada'],['cede','ceder','cedio'],
+    ['abre','abre a','abrir','abrio','abre el juego','abre para'],['cambia de frente','cambio de frente','cambio de orientacion','cambia de lado'],['descarga','descargar','descargo','descarga para'],
+    ['lanza','lanzar','lanzo','lanzamiento','pase largo','pelotazo','balon largo','pase en largo'],['deja','dejar','dejo','la deja de cara'],['asiste','asistir','asistio','asistencia'],['manda','mandar','mando','envia','enviar','envio'],
+    ['pasan','tocan','se la pasan','se pasan','se tocan','juegan','abren','descargan','filtran','lanzan','entregan','habilitan','pasamos','tocamos','pasen','toquen','pase de primera','pase a un toque','toque corto','toque largo','pase picado','pase bombeado','pase rasante','pase tenso','pase cruzado','balon filtrado','pelota filtrada','meter el balon','meter la pelota','pase entre lineas','pase al hueco','pase al vacio','pase a la carrera','pase en carrera','pase de pierna mala','pase con la izquierda','pase con la derecha'],['pase corto','pase raso','pase al pie','pase atras','pase hacia atras','pase de seguridad','pase vertical','pase horizontal','pase diagonal','pase en diagonal','pase en profundidad','pase profundo','pase a la espalda','pase interior','pase exterior','pase con el exterior','pase de taco','taconazo']]),
+  devolucion: genFormas([['devuelve','devolver','devolvio','devolucion','la devuelve','se la devuelve','hace la pared','hacen la pared','hacer la pared','pared','tira la pared','tiran la pared','uno dos','1-2','tocan y devuelven','toque y devuelta','la regresa','regresa el balon']]),
+  centro: genFormas([['centra','centrar','centro','centro al area','tira un centro al area','mete un centro al area','pone un centro al area','centros','tira un centro','mete un centro','pone un centro','manda un centro','cuelga','colgar','colgo','balon al area','pelota al area','envia al area','centro atras','pase atras al area','centro rasante','centro raso','centro pasado','centro al segundo palo','centro al primer palo','centro bombeado','centro tenso','servicio al area']]),
+  carrera: genFormas([['corre','correr','corrio','corriendo','carrera','sale corriendo','se va corriendo'],['arranca','arrancar','arranco','arrancada','sale','salir','salio','sale disparado'],
+    ['se desmarca','desmarcarse','desmarque','desmarca','se suelta','se libera','se escapa','pierde la marca'],['pica','picar','pico','picada','pique'],['se proyecta','proyectarse','proyeccion','sube','subir','subio','sube por la banda','se suma al ataque'],
+    ['ataca el espacio','atacar el espacio','busca el espacio','va al espacio','se mete','se mete al area','entra','entrar','entro','llega','llegar','llego','llega al area','aparece','aparece en el area','irrumpe'],
+    ['corren','arrancan','se desmarcan','suben','entran','llegan','pican','se mueven','se abren','se cierran','cruzan','rompen','atacan el espacio','corremos','arrancamos','ataca la espalda','atacar la espalda','va a buscar','va a recibir','sale a recibir','se cuelga','se planta','espera en','se ubica en','se posiciona en','se para en','queda en','se queda en'],['se cierra','cerrarse','se abre','abrirse','se mueve','moverse','se desplaza','desplazarse','se ofrece','ofrecerse','se acerca','va hacia','se va hacia','va a','se va a','camina','trota','vuelve','retrocede','repliega','se cruza','cruza','diagonal','hace la diagonal','se va en diagonal','rompe al espacio','rompe la linea','ruptura','ataca el primer palo','ataca el segundo palo','cierra al segundo palo','va al primer palo','va al segundo palo','sigue la jugada','acompana','acompana la jugada','da apoyo','apoya','hace el apoyo']]),
+  conduccion: genFormas([['conduce','conducir','condujo','conduccion','conduciendo'],['lleva','lleva la pelota','lleva el balon','llevar','avanza','avanzar','avanzo','avanza con balon','avanza con la pelota','progresa','progresar'],
+    ['conducen','avanzan','encaran','regatean','gambetean','conducimos','sale conduciendo','sale con la pelota','sale con el balon','arrastra','arrastra la marca','se lleva al defensor','se lleva la marca','pisa la pelota','hace la croqueta','croqueta','sombrero','cano','tunel'],['encara','encarar','encaro','regatea','regatear','regateo','regate','gambetea','gambetear','gambeta','dribla','driblar','dribling','supera','supera a','superar','elimina a','se saca','se quita','amaga','amague','finta','bicicleta','recorta','recorte','enganche','engancha','se perfila','perfila']]),
+  tiro: genFormas([['remata','rematar','remato','remate','rematando','remate de primera','de primera al arco'],['patea','patear','pateo','tira al arco','tiro al arco','tira a puerta','tiro a puerta','tira','tiro'],
+    ['dispara','disparar','disparo','chuta','chutar','chuto','le pega','pega','le da','define','definir','definio','definicion','finaliza','finalizar','finalizacion'],['rematan','patean','definen','disparan','finalizan','cabecean','rematamos','definimos','pateamos','termina la jugada','termina con remate','cierra la jugada','acaba en gol','al arco','a puerta','fusila','fusilar','la clava','remate cruzado','remate colocado','remate al palo','remate al primer palo','remate al segundo palo','remate rasante','remate de volea','remate de cabeza','tiro cruzado','tiro colocado','tiro rasante','tiro de media distancia','remate de media distancia','tiro lejano','remate de lejos'],['marca','marca gol','hace el gol','hace gol','anota','convierte','empuja','empuja al arco','la empuja','la mete','mete gol'],
+    ['cabecea','cabecear','cabeceo','cabezazo','remate de cabeza','de cabeza','volea','de volea','media vuelta','chilena','tijera','vaselina','picadita','globito']]),
+  control: genFormas([['controlan','reciben','controlamos','recibimos','recibe de espaldas','recibe perfilado','recibe y gira','control y giro','control de pecho','control con el pecho','control con el muslo','control con la planta','control con el empeine','la baja','baja la pelota','baja el balon','la duerme','la mata','la acomoda','se acomoda','controla','controlar','controlo','control','control orientado','recibe','recibir','recibio','recepcion','para la pelota','la para','amortigua','amortiguar','aguanta','aguantar','protege','proteger','protege el balon','se gira','girar','gira','se da vuelta','da la vuelta']])
+};
+var JG_ZONAS = [
+  [['area chica','area pequena','area de meta','el area chica','dentro del area chica','al area chica','la chica'],[34,4.5],'el área chica'],
+  [['punto penal','punto de penal','punto del penal','punto de penalti','el penal','zona de remate','zona de definicion'],[34,11],'el punto penal'],
+  [['primer palo','palo corto','el primer palo'],[29,3.5],'el primer palo'],
+  [['segundo palo','palo largo','el segundo palo'],[40,3.5],'el segundo palo'],
+  [['frente al arco','delante del arco','cara al arco','frente al portero','mano a mano'],[34,8],'frente al arco'],
+  [['fuera del area','afuera del area','por fuera del area','borde del area','al borde del area','frontal del area','frente al area','media luna','medialuna','la media luna','antes del area','entrada del area','a la entrada del area','balcon del area','zona 14'],[34,21],'fuera del área'],
+  [['dentro del area','adentro del area','en el area','area grande','al area','el area','del area','interior del area'],[34,12],'el área'],
+  [['vertice del area','el vertice del area','el vertice','vertice'],[54,17],'el vértice del área'],
+  [['vertice izquierdo','vertice izquierdo del area','esquina izquierda del area','punta izquierda del area'],[14,17],'el vértice izquierdo del área'],
+  [['vertice derecho','vertice derecho del area','esquina derecha del area','punta derecha del area'],[54,17],'el vértice derecho del área'],
+  [['linea de fondo izquierda','fondo por la izquierda','linea final izquierda','fondo izquierdo'],[7,2.5],'la línea de fondo izquierda'],
+  [['linea de fondo derecha','fondo por la derecha','linea final derecha','fondo derecho'],[61,2.5],'la línea de fondo derecha'],
+  [['linea de fondo','linea final','el fondo','hasta el fondo','linea de meta'],[61,2.5],'la línea de fondo'],
+  [['esquina izquierda','corner izquierdo','banderin izquierdo','tiro de esquina izquierdo'],[1.5,1.5],'la esquina izquierda'],
+  [['esquina derecha','corner derecho','banderin derecho','tiro de esquina derecho'],[66.5,1.5],'la esquina derecha'],
+  [['la esquina','el banderin','el corner','banderin','esquina'],[66.5,1.5],'la esquina'],
+  [['banda izquierda','costado izquierdo','por la izquierda','lado izquierdo','carril izquierdo','extremo izquierdo','punta izquierda','orilla izquierda','raya izquierda','perfil izquierdo','sector izquierdo','la izquierda'],[7,22],'la banda izquierda'],
+  [['banda derecha','costado derecho','por la derecha','lado derecho','carril derecho','extremo derecho','punta derecha','orilla derecha','raya derecha','perfil derecho','sector derecho','la derecha'],[61,22],'la banda derecha'],
+  [['la banda','por la banda','el costado','por el costado','la raya','linea lateral','la orilla','por fuera','el carril','por afuera'],[61,24],'la banda'],
+  [['interior izquierdo','entre lineas por la izquierda','media izquierda'],[22,27],'el interior izquierdo'],
+  [['interior derecho','entre lineas por la derecha','media derecha'],[46,27],'el interior derecho'],
+  [['tres cuartos','tres cuartos de cancha','zona de tres cuartos','entre lineas','mediapunta','la zona del 10'],[34,27],'tres cuartos de cancha'],
+  [['carril central','por el centro','por el medio','zona central','el medio','por dentro','centro de la cancha','el eje central'],[34,32],'el carril central'],
+  [['mitad de cancha','medio campo','mediocampo','la mitad','circulo central','centro del campo','linea de mitad','media cancha'],[34,48],'la mitad de cancha'],
+  [['campo propio','nuestro campo','salida','desde atras','desde el fondo','zona defensiva','nuestra area','cerca de nuestra area'],[34,51],'campo propio'],
+  [['espalda de la defensa','a la espalda','detras de la defensa','espalda del defensor','espalda del central','al espacio','el espacio','espacio libre','hueco','el hueco'],null,'al espacio']
+];
+var JG_ACTORES = [
+  [['portero','arquero','golero','guardameta','el 1','numero 1','nuestro portero','nuestro arquero'],1,'el 1'],
+  [['delantero','centrodelantero','el 9','numero 9','punta','ariete','goleador','atacante','el punta'],9,'el 9'],
+  [['extremo izquierdo','puntero izquierdo','el 11','numero 11','extremo zurdo'],11,'el 11'],
+  [['extremo derecho','puntero derecho','el 7','numero 7','extremo','puntero','extremo diestro'],7,'el 7'],
+  [['mediapunta','enganche','el 10','numero 10','creativo','media punta','el diez'],10,'el 10'],
+  [['volante','mediocampista','medio','interior','el 8','numero 8','volante mixto','box to box'],8,'el 8'],
+  [['contencion','volante de contencion','pivote','el 5','numero 5','medio centro','mediocentro'],5,'el 5'],
+  [['lateral izquierdo','carrilero izquierdo','el 3','numero 3'],3,'el 3'],
+  [['lateral derecho','carrilero derecho','el 2','numero 2','lateral','carrilero','lateral volante'],2,'el 2'],
+  [['central','defensa central','zaguero','marcador central','el 4','numero 4','el 6','numero 6','libero','zaguero central','marcador de punta'],4,'el 4']
+];
+var JG_RIVALES = ['defensor','al defensor','el defensor','un defensor','rival','al rival','el rival','un rival','marcador','su marcador','su marca','la marca','defensa rival','el defensa rival','al defensa','al central','al lateral rival','al contrario','contrario','oponente','al oponente','defensores','dos defensores','los defensores','la defensa','el que defiende','el que marca'];
+var JG_GENERICOS = ['jugador','un jugador','el jugador','primer jugador','segundo jugador','otro','el otro','otro jugador','un compañero','el compañero','compañero','su compañero','companero','un companero','el companero','su companero','nino','un nino','el nino','alumno','muchacho','chico','pelado','atacante','otro atacante','el que recibe','el receptor','el que la tiene','el que pasa','el pasador','el comodin','comodin','apoyo','el apoyo','un apoyo'];
+var JG_DIRS = [['en linea recta','recto','derecho al','directo','en recta'],['en diagonal','diagonal','cruzado','en cruz'],['por fuera','por afuera','abriendo','pegado a la banda','hacia afuera','hacia fuera','para afuera','por la raya'],['por dentro','por adentro','cerrando','hacia el centro','hacia adentro','hacia dentro','para adentro','al medio','hacia el medio','recortando'],['hacia adelante','adelante','en profundidad','vertical'],['hacia atras','atras','de espaldas']];
+var JG_CONECT = [' y luego ',' y despues ',' y entonces ',' luego ',' despues ',' entonces ',' y ',' donde ',' para que ',' para ',' mientras ',' cuando ',' hasta que ',' que ',' , ',' ; ',' al final ',' por ultimo ',' finalmente ',' enseguida ',' inmediatamente ',' a continuacion ',' seguido '];
+function jgLexico(){ // cuántas frases y palabras de cancha reconoce la app en total
+  var n = 0, vistas = {};
+  function c(f){ var k = genNorm(f).trim(); if(k && !vistas[k]){ vistas[k] = 1; n++; } }
+  Object.keys(JG_ACC).forEach(function(k){ JG_ACC[k].forEach(c); });
+  JG_ZONAS.forEach(function(z){ z[0].forEach(c); }); JG_ACTORES.forEach(function(a){ a[0].forEach(c); }); JG_GENERICOS.forEach(c); JG_RIVALES.forEach(c); JG_DIRS.forEach(function(d){ d.forEach(c); });
+  GEN_GLOSARIO.forEach(function(g){ g.p.forEach(c); }); GEN_MOD.forEach(function(m){ m.p.forEach(c); });
+  return n;
+}
+function jgBuscar(t, lista){ // devuelve las coincidencias [pos, largo, valor] sin solaparse, las más largas primero
+  var res = [], tomado = [];
+  lista.slice().sort(function(a, b){ return b[0].length - a[0].length; }).forEach(function(e){
+    var f = ' ' + genNorm(e[0]).trim() + ' ', i = t.indexOf(f);
+    while(i >= 0){
+      var ok = true; for(var k=i; k<i+f.length-1; k++){ if(tomado[k]){ ok = false; break; } }
+      if(ok){ for(var q=i+1; q<i+f.length-1; q++) tomado[q] = 1; res.push([i, f.length, e[1], e[2]]); }
+      i = t.indexOf(f, i + 1);
+    }
+  });
+  return res.sort(function(a, b){ return a[0] - b[0]; });
+}
+var JG_LISTAS = null;
+function jgListas(){
+  if(JG_LISTAS) return JG_LISTAS;
+  var acc = []; Object.keys(JG_ACC).forEach(function(k){ JG_ACC[k].forEach(function(f){ acc.push([f, k]); }); });
+  var zon = []; JG_ZONAS.forEach(function(z, i){ z[0].forEach(function(f){ zon.push([f, i]); }); });
+  var act = []; JG_ACTORES.forEach(function(a, i){ a[0].forEach(function(f){ act.push([f, 'n' + i]); var m = f.match(/^el (\d+)$/); if(m){ act.push(['al ' + m[1], 'n' + i], ['del ' + m[1], 'n' + i], ['pal ' + m[1], 'n' + i]); } }); });
+  JG_GENERICOS.forEach(function(f){ act.push([f, /otro|segundo|compa|receptor|recibe|comodin|apoyo/.test(f) ? 'otro' : 'uno']); });
+  var dir = []; JG_DIRS.forEach(function(d, i){ d.forEach(function(f){ dir.push([f, i]); }); });
+  return (JG_LISTAS = {acc:acc, zon:zon, act:act, dir:dir});
+}
+// Lee el texto en orden: quién hace qué, hacia dónde. Devuelve los pasos o null si no hay una jugada clara.
+function jgLeer(texto){
+  var L = jgListas(), t = genNorm(texto).replace(/ al otro lado /g, ' al lado contrario ');
+  var acciones = jgBuscar(t, L.acc);
+  if(acciones.length < 2) return null;
+  var zonas = jgBuscar(t, L.zon), actores = jgBuscar(t, L.act), dirs = jgBuscar(t, L.dir);
+  // dos verbos pegados ("tira un centro"): queda el más largo
+  acciones = acciones.filter(function(a, i){ var b = acciones[i+1], c = acciones[i-1];
+    if(b && b[0] - (a[0] + a[1]) <= 0 && b[1] > a[1]) return false;
+    if(c && a[0] - (c[0] + c[1]) <= 0 && c[1] >= a[1]) return false;
+    if(c && c[2]===a[2] && a[0] - (c[0] + c[1]) <= 4) return false; // "filtra un pase al espacio" es un solo pase
+    return true; });
+  if(acciones.length < 2 && !(acciones.length===1 && acciones[0][2]==='devolucion')) return null;
+  var out = [], usados = {}, ultDest = null;
+  function ultimo(l){ return l.length ? l[l.length-1] : null; }
+  acciones.forEach(function(a, i){
+    var desde = i ? acciones[i-1][0] + acciones[i-1][1] : 0, hasta = i < acciones.length-1 ? acciones[i+1][0] : t.length;
+    function en(lista, ini, fin){ return lista.filter(function(x){ return x[0] >= ini && x[0] < fin; }); }
+    var antes = en(actores, desde, a[0]).filter(function(x){ return !usados[x[0]]; }), despues = en(actores, a[0] + a[1] - 1, hasta);
+    var zAntes = en(zonas, desde, a[0]), zDesp = en(zonas, a[0] + a[1] - 1, hasta);
+    var segTxt = t.slice(a[0], hasta + 1), hayRival = JG_RIVALES.some(function(rv){ return segTxt.indexOf(' ' + genNorm(rv).trim() + ' ') >= 0; });
+    var zPor = ultimo(zDesp) && (/ por( la| el)? $/.test(t.slice(ultimo(zDesp)[0] - 8, ultimo(zDesp)[0] + 1)) || /^ por /.test(t.slice(ultimo(zDesp)[0], ultimo(zDesp)[0] + 5))) && !/ hasta /.test(t.slice(a[0], hasta));
+    var o = {zonaPor:zPor, rival:hayRival, tipo:a[2], sujeto:ultimo(antes) ? ultimo(antes)[2] : null, destino:null, desde:null, zonaSuj:ultimo(zAntes) ? ultimo(zAntes)[2] : null, zona:ultimo(zDesp) ? ultimo(zDesp)[2] : null, dir:(en(dirs, a[0], hasta)[0] || [])[2]};
+    var pre = t.slice(Math.max(0, a[0] + a[1] - 1), despues.length ? despues[0][0] + 1 : a[0] + a[1]);
+    if(a[2]==='pase' || a[2]==='centro'){ // solo es el que recibe si va con "al", "a", "para"…; "donde el 9 cabecea" es el que hace lo siguiente
+      despues.forEach(function(d){
+        if(o.destino) return;
+        var previo = t.slice(Math.max(a[0] + a[1] - 1, d[0] - 14), d[0] + 1), cab = t.slice(d[0], d[0] + 5);
+        if(!o.sujeto && (/ (de|desde) $/.test(previo) || /^ del /.test(cab))){ o.sujeto = d[2]; usados[d[0]] = 1; return; }
+        if(d[0] <= a[0] + a[1] || / (al|a|para|hacia|con|a su|a un|a otro) $/.test(previo) || /^ (al|pal) /.test(cab)){ o.destino = d[2]; usados[d[0]] = 1; }
+      }); }
+    else if(a[2]==='devolucion' && !o.sujeto && despues.length >= 2){ o.tipo = 'pared'; o.sujeto = despues[0][2]; o.destino = despues[1][2]; usados[despues[0][0]] = usados[despues[1][0]] = 1; }
+    else if(a[2]==='control' && despues.length && / (del|de|desde) $/.test(t.slice(0, despues[0][0] + 1).slice(-7))){ o.desde = despues[0][2]; usados[despues[0][0]] = 1; }
+    else if(!o.sujeto && despues.length && !/^ ?(al|a|para|del|de|hacia|con) /.test(t.slice(a[0] + a[1] - 1, despues[0][0] + 1))){ o.sujeto = despues[0][2]; usados[despues[0][0]] = 1; } // "llega el 9", "remata el delantero"
+    if(!o.sujeto && i){ // sin sujeto: "…al otro que llega" es el que recibió; si no, sigue el mismo de antes
+      var hueco = ultDest ? t.slice(ultDest, a[0] + 1).trim() : '';
+      o.sujeto = ultDest && /^(que|quien|el cual|y este|y el|,? que|y ese)$/.test(hueco) ? 'prevDest' : 'prev';
+    }
+    if(o.destino){ var dpos = despues[0]; ultDest = dpos[0] + dpos[1] - 1; } else if(o.tipo!=='pared') ultDest = null;
+    out.push(o);
+  });
+  // el pase sin nombre va al que hace lo siguiente; si ese llega corriendo, el pase va al sitio donde llega
+  out.forEach(function(o, i){
+    var n = out[i+1];
+    if((o.tipo==='pase' || o.tipo==='centro') && !o.destino && n && n.sujeto && n.sujeto!==o.sujeto){ o.destino = n.sujeto; }
+    if((o.tipo==='pase' || o.tipo==='centro') && n && n.tipo==='carrera' && n.sujeto && n.sujeto===o.destino && n.zona==null && o.zona!=null){ o.llega = true; n.omitir = true; }
+  });
+  // "se la pasa al otro fuera del área": la zona que va con el pase dice dónde está el que pasa si aún no tiene sitio
+  return out;
+}
+function jgArmar(pasos, r){
+  var usadosN = {}; pasos.forEach(function(p){ [p.sujeto, p.destino, p.desde].forEach(function(v){ if(v && v.charAt(0)==='n') usadosN[JG_ACTORES[+v.slice(1)][1]] = 1; }); });
+  var W = 68, jug = {}, orden = [], numLibre = [8, 9, 7, 10, 11, 6, 14, 15, 16].filter(function(x){ return !usadosN[x]; }), bal = null, posB = null, flechas = [], T = {id:'gen_tmp', n:'Jugada paso a paso', cancha:'media', items:[], pasos:[], min:r.min || 15, claves:'', como:''};
+  var hayTiro = pasos.some(function(p){ return p.tipo==='tiro'; });
+  function nuevo(clave, num){ var id = 'j' + orden.length, n = num || numLibre.shift() || (orden.length + 1); jug[clave] = {id:id, n:n, pos:null}; orden.push(clave); return jug[clave]; }
+  function actor(v, defecto){
+    if(v && v.charAt(0)==='n'){ var a = JG_ACTORES[+v.slice(1)]; return jug['n' + a[1]] || nuevo('n' + a[1], a[1]); }
+    if(v==='otro'){ var cand = orden.filter(function(x){ return x!==defecto; }); return cand.length ? jug[cand[cand.length-1]] : nuevo('o' + orden.length); }
+    if(v==='uno') return orden.length ? jug[orden[0]] : nuevo('u0');
+    return defecto ? jug[defecto] : (orden.length ? jug[orden[0]] : nuevo('u0'));
+  }
+  function nombre(j){ return 'el ' + j.n; }
+  function aN(j){ return 'al ' + j.n; }
+  function zonaXY(i, base){ var z = JG_ZONAS[i]; if(z[1]) return z[1].slice(); return base ? [base[0], Math.max(6, base[1] - 13)] : [34, 14]; }
+  function lado(p, dx){ return [Math.max(3, Math.min(W-3, p[0] + dx)), p[1]]; }
+  var pasesHechos = 0, rivPuesto = false, cur = null, textos = [], mvs = [], arrs = [], ultSuj = null, ultDestJ = null;
+  var antes = {};
+  pasos.forEach(function(p, i){
+    var suj = p.sujeto==='prev' ? (ultSuj || actor(null)) : p.sujeto==='prevDest' ? (ultDestJ || ultSuj || actor(null)) : p.sujeto ? actor(p.sujeto, cur) : (cur ? jug[cur] : actor(null));
+    ultSuj = suj;
+    if(p.omitir) return;
+    var k = orden.filter(function(x){ return jug[x]===suj; })[0]; cur = k;
+    if(!suj.pos){ var zs = p.zonaSuj!=null ? p.zonaSuj : ((p.tipo==='pase' || p.tipo==='pared') && p.zona!=null && i===0 ? p.zona : null); suj.pos = zs!=null ? zonaXY(zs) : [34, 30]; if(zs!=null && JG_ZONAS[zs][1]) suj.zn = JG_ZONAS[zs][2]; if(p.tipo==='pase' && i===0 && zs!=null && zs===p.zona) p.zona = null; antes[suj.id] = suj.pos.slice(); }
+    if(!bal){ bal = suj; posB = suj.pos.slice(); antes.b = [posB[0] + .9, posB[1] - .9]; }
+    var ar = [], mv = {}, tx = '';
+    function mover(j, a){ mv[j.id] = a.slice(); j.pos = a.slice(); }
+    if(p.tipo==='pase' || p.tipo==='centro' || p.tipo==='devolucion'){
+      var dest;
+      if(p.tipo==='devolucion'){ dest = textos.length ? jug[orden.filter(function(x){ return jug[x]!==suj; })[0]] : null; }
+      if(!dest) dest = p.destino || p.tipo!=='centro' ? actor(p.destino || 'otro', k) : nuevo('o' + orden.length);
+      if(dest===suj) dest = nuevo('o' + orden.length);
+      if(!dest.pos && p.zona!=null && JG_ZONAS[p.zona][1] && !(p.tipo==='pase' && i===0 && p.zonaSuj==null)) dest.zn = JG_ZONAS[p.zona][2];
+      if(!dest.pos){ dest.pos = (p.zona!=null && !(p.tipo==='pase' && i===0 && p.zonaSuj==null)) ? zonaXY(p.zona, suj.pos) : (p.tipo==='centro' ? [34, 9] : lado(suj.pos, suj.pos[0] > 34 ? -14 : 14)); antes[dest.id] = dest.pos.slice(); }
+      if(bal!==suj){ ar.push(['pase', bal.pos[0], bal.pos[1], suj.pos[0], suj.pos[1]]); }
+      ar.push(['pase', suj.pos[0], suj.pos[1], dest.pos[0], dest.pos[1]]);
+      var meta = dest.pos;
+      if(p.llega && p.zona!=null){ meta = zonaXY(p.zona, suj.pos); if(Math.abs(dest.pos[0]-meta[0]) + Math.abs(dest.pos[1]-meta[1]) < 4){ dest.pos = [meta[0] + (meta[0] > 34 ? -6 : 6), meta[1] + 11]; antes[dest.id] = dest.pos.slice(); } ar[ar.length-1] = ['pase', suj.pos[0], suj.pos[1], meta[0], meta[1]]; ar.push(['carrera', dest.pos[0], dest.pos[1], meta[0], meta[1]]); mover(dest, meta); dest.zn = JG_ZONAS[p.zona][2]; }
+      tx = nombre(suj) + (p.tipo==='centro' ? ' mete el centro ' : p.tipo==='devolucion' ? ' se la devuelve ' : ' se la pasa ') + aN(dest) + (p.llega ? ', que llega a ' + JG_ZONAS[p.zona][2] : '') + '.';
+      bal = dest; ultDestJ = dest; mv.b = [meta[0] + .7, meta[1] - .7];
+    } else if(p.tipo==='pared'){
+      var comp = actor(p.destino || 'otro', k); if(comp===suj) comp = nuevo('o' + orden.length);
+      if(!comp.pos){ comp.pos = [suj.pos[0] + (suj.pos[0] > 34 ? -9 : 9), suj.pos[1] - 6]; antes[comp.id] = comp.pos.slice(); }
+      var hueco = [suj.pos[0] + (comp.pos[0] - suj.pos[0]) * 1.3, Math.max(7, comp.pos[1] - 7)];
+      if(bal!==suj){ ar.push(['pase', bal.pos[0], bal.pos[1], suj.pos[0], suj.pos[1]]); }
+      ar.push(['pase', suj.pos[0], suj.pos[1], comp.pos[0], comp.pos[1]]); ar.push(['carrera', suj.pos[0], suj.pos[1], hueco[0], hueco[1]]);
+      textos.push((nombre(suj) + ' se la pasa ' + aN(comp) + ' y arranca.').replace(/^e/, 'E')); arrs.push(ar); mvs.push({b:[comp.pos[0] + .7, comp.pos[1] - .7]});
+      mover(suj, hueco); ar = [['pase', comp.pos[0], comp.pos[1], hueco[0], hueco[1]]]; mv = {b:[hueco[0] + .7, hueco[1] - .7]}; mv[suj.id] = hueco.slice();
+      tx = nombre(comp) + ' se la devuelve de primera ' + aN(suj) + ' al espacio.'; bal = suj;
+    } else if(p.tipo==='carrera' || p.tipo==='conduccion'){
+      if(p.zonaPor && p.zona!=null && JG_ZONAS[p.zona][1] && !textos.length){ var zp = zonaXY(p.zona); suj.pos = [zp[0], Math.min(50, zp[1] + 10)]; antes[suj.id] = suj.pos.slice(); antes.b = [suj.pos[0] + .9, suj.pos[1] - .9]; }
+      var to = p.zona!=null ? zonaXY(p.zona, suj.pos) : p.dir===3 ? [suj.pos[0] + (34 - suj.pos[0]) * .6, Math.max(8, suj.pos[1] - 5)] : p.dir===2 ? [suj.pos[0] > 34 ? 61 : 7, Math.max(8, suj.pos[1] - 8)] : [suj.pos[0], Math.max(6, suj.pos[1] - 12)];
+      if(p.rival && p.tipo==='conduccion' && !rivPuesto){ rivPuesto = true; var rv = [(suj.pos[0] + to[0]) / 2 + 2, (suj.pos[1] + to[1]) / 2]; T.items.push(['rv', 'rival', rv[0], rv[1], 4]); }
+      var conBal = p.tipo==='conduccion' || (bal===suj && p.tipo==='conduccion');
+      ar.push([p.tipo==='conduccion' ? 'conduccion' : 'carrera', suj.pos[0], suj.pos[1], to[0], to[1]]);
+      tx = nombre(suj) + (p.tipo==='conduccion' ? (p.rival ? ' encara y supera al defensor' : ' conduce') : ' corre') + (p.dir===0 ? ' en línea recta' : p.dir===1 ? ' en diagonal' : p.dir===3 ? ' hacia adentro' : p.dir===2 ? ' por fuera' : '') + (p.zona!=null ? (p.zonaPor ? ' por ' : ' hasta ') + JG_ZONAS[p.zona][2].replace(/^(el|la) /, p.zonaPor ? '$1 ' : '$1 ') : (p.dir===3 || p.dir===2 || p.rival) ? '' : ' al espacio') + '.';
+      if(p.tipo==='conduccion' && bal!==suj){ ar.unshift(['pase', bal.pos[0], bal.pos[1], suj.pos[0], suj.pos[1]]); bal = suj; }
+      mover(suj, to); if(p.zona!=null) suj.zn = JG_ZONAS[p.zona][2]; if(bal===suj) mv.b = [to[0] + .8, to[1] - .8];
+    } else if(p.tipo==='control'){
+      if(p.desde){ var dd = actor(p.desde, k);
+        if(dd!==suj){ if(!dd.pos){ dd.pos = lado(suj.pos, suj.pos[0] > 34 ? -14 : 14); dd.pos[1] = Math.min(50, dd.pos[1] + 8); antes[dd.id] = dd.pos.slice(); }
+          if(!pasesHechos){ antes.b = [dd.pos[0] + .9, dd.pos[1] - .9]; } bal = dd; } }
+      var deQuien = null;
+      if(bal!==suj){ deQuien = bal; ar.push(['pase', bal.pos[0], bal.pos[1], suj.pos[0], suj.pos[1]]); bal = suj; mv.b = [suj.pos[0] + .7, suj.pos[1] - .7]; }
+      tx = nombre(suj) + (deQuien ? ' recibe del ' + deQuien.n + ' y se perfila.' : ' controla y se perfila.');
+    } else if(p.tipo==='tiro'){
+      var apunta = p.zona!=null && /palo/.test(JG_ZONAS[p.zona][2]);
+      if(!apunta && p.zona!=null && JG_ZONAS[p.zona][1] && JG_ZONAS[p.zona][1][1] < 25 && Math.abs(suj.pos[1] - JG_ZONAS[p.zona][1][1]) > 3){ var dz = zonaXY(p.zona); ar.push(['carrera', suj.pos[0], suj.pos[1], dz[0], dz[1]]); mover(suj, dz); suj.zn = JG_ZONAS[p.zona][2]; }
+      if(bal!==suj){ // le tiene que llegar el balón: lo pone el que la tiene
+        var dev = [suj.pos[0] + (bal.pos[0] < suj.pos[0] ? -1 : 1), suj.pos[1]];
+        var t0 = nombre(bal) + ' se la pone ' + aN(suj) + '.';
+        textos.push(t0.charAt(0).toUpperCase() + t0.slice(1)); arrs.push(ar.concat([['pase', bal.pos[0], bal.pos[1], suj.pos[0], suj.pos[1]]])); mvs.push(Object.keys(mv).length ? mv : null);
+        ar = []; mv = {b:dev}; bal = suj;
+      }
+      var palo = apunta ? (/segundo/.test(JG_ZONAS[p.zona][2]) ? (suj.pos[0] > 34 ? 30.5 : 37.5) : (suj.pos[0] > 34 ? 37.5 : 30.5)) : (suj.pos[0] <= 34 ? 38 : 30);
+      ar.push(['tiro', suj.pos[0], suj.pos[1], palo, 0.8]);
+      tx = nombre(suj) + ' remata' + (apunta ? ' al ' + JG_ZONAS[p.zona][2].replace(/^el /, '') : ' al arco') + (suj.zn && !apunta ? ' desde ' + suj.zn : '') + '.';
+      mv.b = mv.b || [suj.pos[0] + .6, suj.pos[1] - .6];
+    }
+    tx = tx.replace(/ a el /g, ' al ').replace(/ de el /g, ' del ');
+    if(ar.some(function(x){ return x[0]==='pase'; })) pasesHechos++;
+    textos.push(tx.charAt(0).toUpperCase() + tx.slice(1)); arrs.push(ar); mvs.push(Object.keys(mv).length ? mv : null);
+  });
+  // la posición que se da tras cada paso se aplica al empezar el siguiente
+  orden.forEach(function(kk){ var j = jug[kk]; T.items.push([j.id, j.n===1 ? 'portero' : 'equipo', antes[j.id][0], antes[j.id][1], j.n]); });
+  T.items.push(['b', 'balon', antes.b[0], antes.b[1]]);
+  if(hayTiro){ T.items.unshift(['g', 'portero', 34, 3, 1]); T.items.unshift(['arco', 'arco', 34, 0.6]); }
+  var acumulado = {};
+  textos.forEach(function(txt, i){ var p = {t:txt}; if(arrs[i] && arrs[i].length) p.ar = arrs[i]; if(i && Object.keys(acumulado).length){ p.mv = acumulado; acumulado = {}; } T.pasos.push(p); if(mvs[i]) Object.keys(mvs[i]).forEach(function(kk){ acumulado[kk] = mvs[i][kk]; }); });
+  if(hayTiro && Object.keys(acumulado).length) T.pasos.push({t:'Gol. Vuelven a su sitio y sale la siguiente pareja.', mv:acumulado});
+  T.como = 'Jugada armada con lo que escribiste: ' + orden.length + ' jugador' + (orden.length>1 ? 'es' : '') + ', en media cancha.';
+  T.claves = 'Pase firme y al pie\nArrancar en el momento justo\n' + (hayTiro ? 'Definir rápido, abajo y a un palo' : 'Mirar antes de recibir');
+  T.facil = 'Sin defensor, a ritmo suave'; T.dificil = 'Con un defensor que presiona';
+  return T;
+}
+
 function genEjercicio(texto){
-  var r = genEntender(texto), T = genArmar(r);
+  var r = genEntender(texto), T = null;
+  // si el profe describe la jugada paso a paso (pasa, corre, remata…), se arma tal cual; si nombra un ejercicio conocido, se usa ese
+  var estructura = /\b(rondo|bobito|loco|reducido|partidito|minipartido|circuito|piques|escalera|barrera|penales|tiro de esquina|saque de banda|linea de 4|linea de cuatro)\b/.test(genNorm(texto));
+  var jp = estructura ? null : jgLeer(texto);
+  if(jp){ T = jgArmar(jp, r); r.jugada = jp.length; r.seguro = true; r.concepto = {id:'jugada', n:'Jugada paso a paso'}; }
+  else T = genArmar(r);
   var vieja = PZ.plantillas.filter(function(x){ return x.id==='gen_tmp'; })[0]; if(vieja) PZ.plantillas.splice(PZ.plantillas.indexOf(vieja), 1);
   PZ.plantillas.push(T);
   var S = PZ.desdePlantilla('gen_tmp');
@@ -9085,6 +9363,7 @@ function genAbrir(cat){
   b.querySelector('#genGo').onclick = function(){
     if(!tx.value.trim()){ tx.focus(); return; }
     var g = genEjercicio(tx.value), r = g.r, chips = [r.concepto.n];
+    if(r.jugada) chips.push(r.jugada + ' acciones');
     if(r.a) chips.push(r.a + ' contra ' + r.d);
     chips.push(PZ.canchas[g.S.cancha] ? PZ.canchas[g.S.cancha].nombre : g.S.cancha);
     if(r.min) chips.push(r.min + ' min');
