@@ -2019,10 +2019,6 @@
 .bs-a #focusChips .focus-chip.on::after{content:"✓";display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;background:var(--orange-500);border-color:var(--orange-500)}
 .bs-a #focusChips .focus-chip.on{animation:fcPop .35s var(--ease-spring)}
 @keyframes fcPop{50%{transform:scale(1.06)}}
-.bs-a #focusChips .focus-chip.fc-add{border-style:dashed;background:transparent;color:rgba(255,255,255,.6)}
-.bs-a #focusChips .focus-chip.fc-add::after{display:none}
-.bs-a #focusChips .focus-chip.fc-add .fc-ic{filter:none;opacity:.8}
-.fc-add{border-style:dashed!important}
 .fc-cnt{margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--orange-500);color:#fff;font-size:10px;letter-spacing:.08em}
 .ae h2{margin:0 0 4px}
 .ae-form{display:flex;gap:12px;align-items:center;margin:14px 0 10px}
@@ -2038,6 +2034,13 @@
 .ae-ed{flex:1;display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ae-ed i{font-style:normal;font-size:20px}.ae-ed b{flex:1;font-size:14px}.ae-ed small{font-size:11px;opacity:.6}
 .ae-x{border:1px solid rgba(239,106,106,.4);background:transparent;color:#ef6a6a;border-radius:12px;padding:0 12px;min-height:46px;cursor:pointer;font:inherit}
+.attr-emo{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:8px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);font-size:16px;vertical-align:middle;padding:0;cursor:pointer;line-height:1}
+span.attr-emo{cursor:default}
+.attr-add .attr-emo{width:42px;height:42px;flex:none;font-size:20px;border-style:dashed}
+.attr-add .attr-emo.ok{border-style:solid;border-color:var(--orange-500)}
+.attr-add .attr-emo.falta{border-color:#ef6a6a;animation:fcPop .35s}
+.attr-row .ae-ics,.attr-add-ics .ae-ics{margin:8px 0 10px}
+.attr-ics-t{font-size:12px;opacity:.7;margin:8px 0 0}
 /* B · app redondeada, grande y con color por nota */
 .bs-b .focus-chip{display:inline-flex;align-items:center;gap:8px;padding:11px 16px 11px 12px;border-radius:16px;font-size:13.5px;background:rgba(255,255,255,.06);border-color:transparent}
 .bs-b .focus-chip .fc-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px}
@@ -2690,53 +2693,9 @@ var RATING_MAX = 10;
 // íconos de lo que se trabajó (solo se ven en los estilos de botones nuevos)
 var FC_ICONOS = {resistencia:'🔋', pase:'🤝', tiro:'🥅', recuperacion:'🧲', defensa:'🛡️', atajadas:'🧤', actitud:'🔥', velocidad:'⚡',
   saque:'🏐', recepcion:'🙌', armado:'🎯', ataque:'💥', bloqueo:'🧱', defcampo:'🤸', salto:'🦘'};
-// El profe crea sus propios atributos (nombre e ícono) o cambia el ícono y el nombre de los que ya hay, solo en su categoría
+// Íconos que el profe puede escoger para sus atributos (en Perfil de exigencia)
 var ATTR_ICONOS = ['⚽','🥅','🤝','🎯','⚡','🔋','🛡️','🧲','🧤','🔥','🧠','👀','🦶','🦵','💪','🏃','🤸','🧱','💥','🪂','🎩','🗣️','📣','🧭','⏱️','🎽','🌀','🔄','🧩','⭐','🦅','🐆'];
-function atributosEditor(cat, alCerrar){
-  state.categoryAttrs = state.categoryAttrs || {};
-  var st = state.categoryAttrs[cat] = state.categoryAttrs[cat] || {extra:[], labels:{}};
-  st.extra = st.extra || []; st.labels = st.labels || {}; st.icons = st.icons || {};
-  var ed = null, ic = '⭐';
-  function pintar(){
-    var lista = attrsFor(cat);
-    var m = f2Modal('<div class="ae"><h2>Atributos de ' + escHtml(cat) + '</h2><p class="f2-mute">Ponles el nombre y el ícono que quieras. Salen en el entreno y en la nota rápida.</p>' +
-      '<div class="ae-form"><div class="ae-prev focus-chip on"><i class="fc-ic">' + escHtml(ic) + '</i><span>' + escHtml(ed ? ed.label : 'Nuevo') + '</span></div>' +
-        '<div class="ae-in"><label>' + (ed ? 'Editar «' + escHtml(ed.label) + '»' : 'Nuevo atributo') + '</label><input id="aeNom" maxlength="30" placeholder="Ej: Juego aéreo" value="' + escHtml(ed ? ed.label : '') + '"></div></div>' +
-      '<div class="ae-ics">' + ATTR_ICONOS.map(function(e){ return '<button type="button" data-ic="' + e + '"' + (e===ic ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>' +
-      '<div class="f2-act"><button type="button" class="f2-btn" id="aeOk">' + (ed ? 'Guardar cambios' : '+ Agregar atributo') + '</button>' + (ed ? '<button type="button" class="f2-btn gh" id="aeNo">Cancelar</button>' : '') + '</div>' +
-      '<h4 class="pp-h">Los de esta categoría · toca uno para editarlo</h4><div class="ae-l">' + lista.map(function(a){
-        return '<div class="ae-it' + (ed && ed.key===a.key ? ' on' : '') + '"><button type="button" class="ae-ed" data-k="' + escHtml(a.key) + '"><i>' + escHtml(a.ic) + '</i><b>' + escHtml(a.label) + '</b>' + (a.origen==='base' ? '' : '<small>' + (a.origen==='club' ? 'del club' : 'propio') + '</small>') + '</button>' +
-          (a.origen==='categoria' ? '<button type="button" class="ae-x" data-x="' + escHtml(a.key) + '" aria-label="Quitar ' + escHtml(a.label) + '">✕</button>' : '') + '</div>'; }).join('') + '</div></div>');
-    var b = m.body, nom = b.querySelector('#aeNom');
-    m.body.parentNode.onclick = null;
-    var cerrarViejo = m.cerrar; var cerrado = false;
-    function fin(){ if(cerrado) return; cerrado = true; cerrarViejo(); if(alCerrar) alCerrar(); }
-    b.querySelector('#closeModal').onclick = fin;
-    document.getElementById('modalOverlay').onclick = function(e){ if(e.target.id==='modalOverlay') fin(); };
-    nom.oninput = function(){ b.querySelector('.ae-prev span').textContent = nom.value || 'Nuevo'; };
-    b.querySelectorAll('[data-ic]').forEach(function(x){ x.onclick = function(){ ic = x.dataset.ic; b.querySelectorAll('[data-ic]').forEach(function(y){ y.classList.toggle('on', y===x); }); b.querySelector('.ae-prev i').textContent = ic; }; });
-    b.querySelector('#aeOk').onclick = function(){
-      var lbl = cleanLabel(nom.value);
-      if(!lbl){ nom.focus(); nom.placeholder = 'Escribe el nombre'; return; }
-      if(ed){
-        if(lbl!==ed.label) st.labels[ed.key] = lbl;
-        st.icons[ed.key] = ic;
-      } else {
-        if(lista.some(function(x){ return x.label.toLowerCase()===lbl.toLowerCase(); })){ nom.value = ''; nom.placeholder = 'Ya existe «' + lbl + '»'; return; }
-        var key = 'c_' + lbl.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').slice(0,20) + '_' + Date.now().toString(36).slice(-4);
-        st.extra.push({key:key, label:lbl, ic:ic});
-      }
-      persist(); ed = null; ic = '⭐'; pintar();
-    };
-    var no = b.querySelector('#aeNo'); if(no) no.onclick = function(){ ed = null; ic = '⭐'; pintar(); };
-    b.querySelectorAll('[data-k]').forEach(function(x){ x.onclick = function(){ ed = lista.filter(function(a){ return a.key===x.dataset.k; })[0]; ic = ed.ic; pintar(); }; });
-    b.querySelectorAll('[data-x]').forEach(function(x){ x.onclick = function(){
-      if(x.dataset.ok!=='1'){ x.dataset.ok = '1'; x.textContent = '¿Quitar?'; return; }
-      st.extra = st.extra.filter(function(a){ return a.key!==x.dataset.x; }); delete st.labels[x.dataset.x]; delete st.icons[x.dataset.x];
-      persist(); ed = null; pintar(); }; });
-  }
-  pintar();
-}
+function iconosHtml(sel){ return '<div class="ae-ics">' + ATTR_ICONOS.map(function(e){ return '<button type="button" data-ic="' + e + '"' + (e===sel ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>'; }
 // estilo de botones a prueba: '', 'a', 'b' o 'c' (solo se cambia desde la demo por ahora)
 function aplicarEstiloBotones(k){
   document.body.classList.remove('bs-a','bs-b','bs-c');
@@ -3767,11 +3726,6 @@ function renderEntrenamiento(){
       chip.dataset.k = a.key;
       chipsWrap.appendChild(chip);
     });
-    var nuevo = document.createElement('button');
-    nuevo.className = 'focus-chip fc-add'; nuevo.type = 'button';
-    nuevo.innerHTML = '<i class="fc-ic">＋</i><span>Atributo</span>';
-    nuevo.onclick = function(){ atributosEditor(activeCategoria(), render); };
-    chipsWrap.appendChild(nuevo);
     var nOn = Object.keys(day.focus || {}).filter(function(k){ return day.focus[k]; }).length;
     if(nOn) focusBox.querySelector('.focus-title').insertAdjacentHTML('beforeend', ' <b class="fc-cnt">' + nOn + ' hoy</b>');
 
@@ -6234,7 +6188,7 @@ function renderPerfil(){
       var v = pw(profile, a.key);
       var del = canEditAttrs && a.origen===mine;
       row.innerHTML =
-        '<div class="attr-row-top"><span class="name">' + escHtml(a.label) +
+        '<div class="attr-row-top"><span class="name">' + (canEditAttrs ? '<button class="attr-emo" data-act="ic" title="Cambiar ícono">' + escHtml(a.ic) + '</button>' : '<span class="attr-emo">' + escHtml(a.ic) + '</span>') + escHtml(a.label) +
           (canEditAttrs ? ' <button class="attr-ic" data-act="ren" title="Cambiar nombre">✎</button>' : '') +
           (del ? '<button class="attr-ic" data-act="del" title="Quitar característica">✕</button>' : '') +
           (a.origen!=='base' ? '<em class="attr-new">' + (a.origen==='club' ? 'del club' : 'propia') + '</em>' : '') +
@@ -6251,6 +6205,13 @@ function renderPerfil(){
         eff.innerHTML = effTxt(nv);
         persist();
         updateSummary();
+      };
+      var icb = row.querySelector('[data-act=ic]');
+      if(icb) icb.onclick = function(){
+        var abierto = row.querySelector('.ae-ics'); if(abierto){ abierto.remove(); return; }
+        row.querySelector('.attr-row-top').insertAdjacentHTML('afterend', iconosHtml(a.ic));
+        row.querySelectorAll('[data-ic]').forEach(function(x){ x.onclick = function(){
+          var st = attrStore(); st.icons = st.icons || {}; st.icons[a.key] = x.dataset.ic; persist(); renderPerfilPanel(); }; });
       };
       var ren = row.querySelector('[data-act=ren]');
       if(ren) ren.onclick = function(){
@@ -6278,24 +6239,33 @@ function renderPerfil(){
     if(canEditAttrs){
       var addRow = document.createElement('div');
       addRow.className = 'attr-add';
-      addRow.innerHTML = '<input maxlength="40" placeholder="Nueva característica (ej: Juego aéreo)" /><button class="pl-btn small">+ Agregar</button>';
-      var ain = addRow.querySelector('input');
+      addRow.innerHTML = '<button type="button" class="attr-emo pick" title="Escoger ícono">＋</button><input maxlength="40" placeholder="Nueva característica (ej: Juego aéreo)" /><button class="pl-btn small" data-add>+ Agregar</button>';
+      var ain = addRow.querySelector('input'), nuevoIc = null, pick = addRow.querySelector('.pick');
+      function abrirIconos(){
+        var ya = panel.querySelector('.attr-add-ics'); if(ya){ ya.remove(); return; }
+        addRow.insertAdjacentHTML('afterend', '<div class="attr-add-ics"><div class="attr-ics-t">Escoge el ícono de la nueva característica</div>' + iconosHtml(nuevoIc) + '</div>');
+        panel.querySelectorAll('.attr-add-ics [data-ic]').forEach(function(x){ x.onclick = function(){
+          nuevoIc = x.dataset.ic; pick.textContent = nuevoIc; pick.classList.add('ok');
+          panel.querySelectorAll('.attr-add-ics [data-ic]').forEach(function(y){ y.classList.toggle('on', y===x); }); }; });
+      }
+      pick.onclick = abrirIconos;
       function add(){
         var lbl = cleanLabel(ain.value);
         if(!lbl) return;
+        if(!nuevoIc){ if(!panel.querySelector('.attr-add-ics')) abrirIconos(); pick.classList.add('falta'); return; }
         if(attrsFor(scope, dep).some(function(x){ return x.label.toLowerCase()===lbl.toLowerCase(); })){ ain.value=''; ain.placeholder = 'Ya existe "' + lbl + '"'; return; }
         var key = 'c_' + lbl.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').slice(0,20) + '_' + Date.now().toString(36).slice(-4);
-        attrStore().extra.push({key:key, label:lbl});
+        attrStore().extra.push({key:key, label:lbl, ic:nuevoIc});
         persist(); renderPerfilPanel();
       }
-      addRow.querySelector('button').onclick = add;
+      addRow.querySelector('[data-add]').onclick = add;
       ain.onkeydown = function(e){ if(e.key==='Enter') add(); };
       panel.appendChild(addRow);
       var note = document.createElement('div');
       note.className = 'attr-note';
       note.textContent = scope==='club'
-        ? 'Las que agregues aquí le aparecen a todas las categorías del club. Arrancan en 5/10 en cada posición: ajústalas posición por posición.'
-        : 'Las que agregues solo aparecen en ' + scope + '. Arrancan en 5/10 en cada posición: ajústalas posición por posición.';
+        ? 'Las que agregues aquí, con su ícono, le aparecen a todas las categorías del club en el entreno. Arrancan en 5/10 en cada posición: ajústalas posición por posición.'
+        : 'Las que agregues, con su ícono, solo aparecen en el entreno de ' + scope + '. Arrancan en 5/10 en cada posición: ajústalas posición por posición.';
       panel.appendChild(note);
     }
     var summary = document.createElement('div');
