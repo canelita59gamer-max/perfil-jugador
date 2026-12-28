@@ -1409,6 +1409,10 @@
 .cerrado .campo .ayuda{font-size:12.5px;color:#5d6782;margin-top:7px;line-height:1.5}
 .cerrado .err{color:#ff8f7a;font-size:13.5px;min-height:19px;margin-top:8px;text-align:left}
 .cerrado .oculto{display:none}
+.cerrado .acc a.g{display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;padding:18px}
+.cerrado .acc a.g svg{width:20px;height:20px;background:#fff;border-radius:50%;padding:2px;flex:0 0 auto}
+.cerrado .acc a.mini{padding:8px;font-family:inherit;font-style:normal;font-weight:600;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.cerrado .hint a{color:var(--muted)}
 .pl-cod{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;letter-spacing:1px;padding:6px 10px;border-radius:9px;
   border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);cursor:pointer;white-space:nowrap;transition:border-color .25s,color .25s,background .25s}
 .pl-cod:hover{border-color:#c1f807;color:#c1f807}
@@ -3285,7 +3289,9 @@ function renderChrome(){
 
   // --- acceso staff (login / usuario actual) ---
   var staffHtml =
-    (currentUser
+    (currentUser && !currentUser.role && miJugador()
+      ? (famCampanaHtml() + '<button class="staff-link" data-act="logout">Cerrar sesión</button>')
+      : currentUser
       ? ('<span class="staff-email" title="' + escHtml(currentUser.email) + '">' + escHtml(currentUser.email) + '</span>' +
          '<span class="staff-role">' + (currentUser.role ? ROLE_LABELS[currentUser.role] + (clubRole() || isCreador() ? '' : ' (de otro club)') : 'Sin permisos asignados') + '</span>' +
          (clubRole()==='admin' ? '<button class="staff-link" data-act="panel">Administradores</button>' : '') +
@@ -5952,6 +5958,14 @@ function routeFromHash(){
   else if(!id && sessionEnteredClub) goToLanding();
 }
 window.addEventListener('hashchange', routeFromHash);
+// Dirección corta de cada club: tusitio/olympic o olympic.perfildejugador.com abren el club como #/olympic
+(function(){
+  if(location.hash) return;
+  var m = location.pathname.match(/^\/([a-z0-9][a-z0-9\-]{1,39})\/?$/), id = m && m[1] !== 'index' ? m[1] : null;
+  var h = location.hostname.match(/^([a-z0-9][a-z0-9\-]{1,39})\.perfildejugador\.com$/);
+  if(!id && h && h[1] !== 'www') id = h[1];
+  if(id) history.replaceState(null, '', '/' + location.search + '#/' + id);
+})();
 
 /* ---------- colores y escudo de cada club ---------- */
 function shadeHex(hex, f){ // f negativo oscurece, positivo aclara
@@ -5984,69 +5998,157 @@ function clubAbierto(id){
 function abrirClub(id){
   try{ localStorage.setItem('arena_club_' + id, '1'); }catch(e){}
 }
+// ---- Entrada al club: un solo enlace por club. "Continuar con Google" y, la primera vez, "Tengo un código". ----
+// El código amarra la cuenta de Google al club: el de una familia (accesos/) la deja ver a su jugador,
+// el de un profe o administrador (invitaciones/) le crea su acceso. Después entra solo con Google.
+var entradaPaso = null; // {club, cod, tipo:'familia'|'staff', inv} mientras falta conectar Google
+var recuperando = {};   // clubs donde ya se buscó el pase de esta cuenta
+function cuentaGoogle(){ var u = window.auth && auth.currentUser; return u && !u.isAnonymous && u.email ? u : null; }
+function guardarPendiente(p){ try{ if(p) sessionStorage.setItem('arena_pend', JSON.stringify(p)); else sessionStorage.removeItem('arena_pend'); }catch(e){} }
+function leerPendiente(){ try{ return JSON.parse(sessionStorage.getItem('arena_pend') || 'null'); }catch(e){ return null; } }
+function entrarConGoogle(err){
+  var prov = new firebase.auth.GoogleAuthProvider();
+  prov.setCustomParameters({prompt:'select_account'});
+  if(esIOS() || yaInstalada()){ auth.signInWithRedirect(prov).catch(function(e){ if(err) err.textContent = staffErr(e); }); return; }
+  auth.signInWithPopup(prov).catch(function(e){
+    var c = String((e && e.code) || '');
+    if(/popup-blocked|operation-not-supported|cancelled-popup-request/.test(c)){ auth.signInWithRedirect(prov).catch(function(e2){ if(err) err.textContent = staffErr(e2); }); return; }
+    if(!/popup-closed-by-user/.test(c) && err) err.textContent = staffErr(e);
+  });
+}
+// La familia: queda guardado su jugador en este celular y el pase queda a nombre de la cuenta (anónima o de Google).
+function abrirComoFamilia(clubId, cod, dat){
+  abrirClub(clubId);
+  try{
+    localStorage.setItem('arena_jug_' + clubId, dat.jugador || '');
+    localStorage.setItem('arena_fam_club', clubId);
+    localStorage.setItem('arena_cat_' + clubId, dat.categoria || '');
+    localStorage.setItem('arena_cod_' + clubId, cod);
+  }catch(e){}
+  if(dat.categoria) visitorCategoria = dat.categoria;
+  currentView = 'mio';
+  attachClub();
+  render();
+}
+// Con Google y sin código en este celular: si la cuenta ya tiene pase en este club, entra sola.
+function recuperarPase(club){
+  var u = cuentaGoogle();
+  if(!u || recuperando[club.id] || !window.db) return false;
+  recuperando[club.id] = true;
+  db.doc('clubes/' + club.id + '/pases/' + u.uid).get().then(function(d){
+    if(!d.exists || !d.data().codigo) return null;
+    var cod = d.data().codigo;
+    return db.doc('clubes/' + club.id + '/accesos/' + cod).get().then(function(a){ if(a.exists) abrirComoFamilia(club.id, cod, a.data() || {}); else render(); });
+  }).catch(function(){ render(); });
+  return true;
+}
+// El profe o administrador con código: se crea su acceso con su cuenta de Google y el código se gasta.
+function reclamarInvitacion(clubId, cod, inv, err){
+  var u = cuentaGoogle();
+  if(!u) return Promise.resolve(false);
+  var email = u.email.toLowerCase();
+  var doc = {role: inv.rol, club: clubId, modo:'google.com', inv: cod};
+  if(inv.rol==='profesor') doc.categoria = inv.categoria || '';
+  var b = db.batch();
+  b.set(db.doc('staff/' + email), doc);
+  b.delete(db.doc('clubes/' + clubId + '/invitaciones/' + cod));
+  return b.commit().then(function(){
+    guardarPendiente(null); entradaPaso = null;
+    currentUser = {email:u.email, role:doc.role, categoria:doc.categoria || null, club:clubId};
+    pwaGuardar('arena_staff', '1');
+    sessionEnteredClub = null; enterClub(clubId);
+    if(doc.role==='profesor'){ currentView = 'entrenamiento'; render(); }
+    return true;
+  }).catch(function(e){
+    console.error('No se pudo usar el código', e);
+    if(err) err.textContent = e && e.code==='permission-denied'
+      ? 'Ese código ya se usó o esta cuenta ya tiene acceso a otro club. Pídele uno nuevo al administrador.'
+      : 'No se pudo usar el código. Mira tu conexión e intenta otra vez.';
+    return false;
+  });
+}
+// Después de entrar con Google: termina lo que quedó a medias (código de familia o de profe).
+function procesarPendiente(){
+  var p = leerPendiente(), u = cuentaGoogle();
+  if(!p || !u) return;
+  if(p.tipo==='familia'){
+    guardarPendiente(null);
+    db.doc('clubes/' + p.club + '/accesos/' + p.cod).get().then(function(a){ if(a.exists){ sessionEnteredClub = p.club; abrirComoFamilia(p.club, p.cod, a.data() || {}); } });
+  } else if(p.tipo==='staff'){
+    db.doc('clubes/' + p.club + '/invitaciones/' + p.cod).get().then(function(d){
+      if(d.exists) reclamarInvitacion(p.club, p.cod, d.data() || {}, null); else guardarPendiente(null);
+    }).catch(function(){ guardarPendiente(null); });
+  }
+}
 function renderClubCerrado(club){
   var root = document.getElementById('landingRoot');
-  var tieneCodigo = true;
+  var u = cuentaGoogle();
+  if(u && !entradaPaso && recuperarPase(club)){ root.innerHTML = '<div class="lp lp-ready"><div class="cerrado"><div class="in"><p class="sub">Entrando…</p></div></div></div>'; return; }
+  var paso = entradaPaso && entradaPaso.club===club.id ? entradaPaso : null;
+  var cuerpo;
+  if(paso){
+    cuerpo = '<p class="sub">' + (paso.tipo==='staff'
+      ? '¡Código correcto! Eres <b>' + escHtml(paso.inv.rol==='admin' ? 'administrador' : 'profesor de ' + (paso.inv.categoria || '')) + '</b>. Conecta tu cuenta de Google y desde ahora entras solo con ella.'
+      : '¡Código correcto! Conecta tu cuenta de Google y desde ahora entras sin código, en cualquier celular.') + '</p>' +
+      '<div class="acc"><a class="p g" href="#" id="ccGoogle">' + GOOGLE_ICON_SVG + 'Continuar con Google</a></div>' +
+      '<div class="err" id="ccErr"></div>' +
+      (paso.tipo==='familia' ? '<div class="acc" style="margin-top:6px"><a class="s" href="#" id="ccSolo">Entrar solo en este celular</a></div>' : '') +
+      '<div class="acc" style="margin-top:6px"><a class="mini" href="#" id="ccVolver">Usar otro código</a></div>';
+  } else {
+    cuerpo = (u ? '<p class="sub">Entraste como <b>' + escHtml(u.email) + '</b>, pero esta cuenta todavía no tiene acceso a este club. Si te dieron un código, escríbelo abajo.</p>' : '') +
+      '<div class="acc"><a class="p g" href="#" id="ccGoogle">' + GOOGLE_ICON_SVG + (u ? 'Usar otra cuenta de Google' : 'Continuar con Google') + '</a></div>' +
+      '<div class="err" id="ccErr"></div>' +
+      '<div class="acc" style="margin-top:6px"><a class="mini" href="#" id="ccTengo">Tengo un código</a></div>' +
+      '<div id="ccCodigo" class="oculto">' +
+        '<div class="campo"><label for="ccCod">Código</label><input id="ccCod" maxlength="12" placeholder="Escríbelo aquí" autocomplete="off" />' +
+        '<div class="ayuda">Te lo da el club la primera vez. Después entras solo con Google.</div></div>' +
+        '<div class="acc"><a class="s" href="#" id="ccEntrar">Seguir</a></div>' +
+      '</div>' +
+      '<p class="hint"><a href="#/staff">Entrar con correo y contraseña</a></p>';
+  }
   root.innerHTML =
     '<div class="lp lp-ready"><div class="cerrado"><div class="in">' +
       '<div class="crest"><img src="' + clubLogo(club) + '" alt="Escudo de ' + escHtml(club.nombre) + '" /></div>' +
       '<p class="lp-kick"><b>' + LOCK_SVG + '</b>Club privado</p>' +
       '<h2><span class="lp-X">' + escHtml(club.nombre) + '</span></h2>' +
-      '<p class="sub">Los jugadores de este club solo los ven sus familias y su cuerpo técnico.</p>' +
-      '<div class="quien">' +
-        '<button type="button" data-q="familia" class="on"><b>Soy la familia</b><span>Tengo el código de mi hijo</span></button>' +
-        '<button type="button" data-q="staff"><b>Soy del cuerpo técnico</b><span>Entro con mi cuenta</span></button>' +
-      '</div>' +
-      '<div id="ccFamilia">' +
-        (tieneCodigo
-          ? '<div class="campo"><label for="ccCod">Código de acceso</label>' +
-              '<input id="ccCod" maxlength="12" placeholder="Escríbelo aquí" autocomplete="off" />' +
-              '<div class="ayuda">Cada jugador tiene el suyo. Te lo entrega el profesor de la categoría de tu hijo.</div></div>' +
-            '<div class="err" id="ccErr"></div>' +
-            '<div class="acc"><a class="p" href="#" id="ccEntrar">Entrar al club</a></div>'
-          : '<p class="sub">Este club todavía no tiene código de acceso. Pídeselo a Arena Sports.</p>') +
-      '</div>' +
-      '<div id="ccStaff" class="oculto">' +
-        '<div class="acc"><a class="p" href="#/staff">Entrar con mi cuenta</a></div>' +
-        '<p class="hint">Entras con tu correo y tu contraseña, y caes directo en tu categoría.<br>Los códigos de los jugadores los ves en el plantel, para repartirlos.</p>' +
-      '</div>' +
+      (paso ? '' : '<p class="sub">Los jugadores de este club solo los ven sus familias y su cuerpo técnico.</p>') +
+      cuerpo +
       '<div class="acc" style="margin-top:14px"><a class="s" href="#" data-act="home">Ver los clubes</a></div>' +
     '</div></div></div>';
-
-  root.querySelector('[data-act="home"]').onclick = function(e){ e.preventDefault(); goToLanding(); };
-  var fam = root.querySelector('#ccFamilia'), stf = root.querySelector('#ccStaff');
-  [].slice.call(root.querySelectorAll('.quien button')).forEach(function(b){
-    b.onclick = function(){
-      [].slice.call(root.querySelectorAll('.quien button')).forEach(function(z){ z.classList.remove('on'); });
-      b.classList.add('on');
-      var esFam = b.dataset.q === 'familia';
-      fam.classList.toggle('oculto', !esFam);
-      stf.classList.toggle('oculto', esFam);
-    };
-  });
-  var inp = root.querySelector('#ccCod'), btn = root.querySelector('#ccEntrar'), err = root.querySelector('#ccErr');
-  if(!btn) return;
+  root.querySelector('[data-act="home"]').onclick = function(e){ e.preventDefault(); entradaPaso = null; goToLanding(); };
+  var err = root.querySelector('#ccErr');
+  root.querySelector('#ccGoogle').onclick = function(e){
+    e.preventDefault(); err.textContent = '';
+    if(paso) guardarPendiente({club:paso.club, cod:paso.cod, tipo:paso.tipo});
+    if(u && !paso){ auth.signOut().then(function(){ entrarConGoogle(err); }); return; }
+    if(u && paso){ procesarPendiente(); return; }
+    entrarConGoogle(err);
+  };
+  if(paso){
+    var solo = root.querySelector('#ccSolo');
+    if(solo) solo.onclick = function(e){ e.preventDefault(); var p = paso; entradaPaso = null; guardarPendiente(null); abrirComoFamilia(p.club, p.cod, p.dat || {}); };
+    root.querySelector('#ccVolver').onclick = function(e){ e.preventDefault(); entradaPaso = null; guardarPendiente(null); renderClubCerrado(club); };
+    return;
+  }
+  var caja = root.querySelector('#ccCodigo'), inp = root.querySelector('#ccCod'), btn = root.querySelector('#ccEntrar');
+  root.querySelector('#ccTengo').onclick = function(e){ e.preventDefault(); caja.classList.remove('oculto'); this.style.display = 'none'; setTimeout(function(){ try{ inp.focus(); }catch(x){} }, 60); };
   function intentar(){
     var v = codigoLimpio(inp.value);
-    if(!v){ err.textContent = 'Escribe el código que te dio el profesor.'; return; }
+    if(!v){ err.textContent = 'Escribe el código que te dieron.'; return; }
     if(!window.db){ err.textContent = 'Ese código no sirve para este club.'; return; }
     err.textContent = 'Revisando…'; btn.style.pointerEvents = 'none';
     db.doc('clubes/' + club.id + '/accesos/' + v).get().then(function(d){
+      if(d.exists) return {tipo:'familia', dat:d.data() || {}};
+      return db.doc('clubes/' + club.id + '/invitaciones/' + v).get().then(function(i){ return i.exists ? {tipo:'staff', inv:i.data() || {}} : null; });
+    }).then(function(r){
       btn.style.pointerEvents = '';
-      if(!d.exists){ err.textContent = 'Ese código no sirve para este club. Revísalo con el profesor.'; return; }
+      if(!r){ err.textContent = 'Ese código no sirve para este club. Revísalo con quien te lo dio.'; return; }
       err.textContent = '';
-      abrirClub(club.id);
-      var dat = d.data() || {};
-      try{
-        localStorage.setItem('arena_jug_' + club.id, dat.jugador || '');
-        localStorage.setItem('arena_fam_club', club.id);
-        localStorage.setItem('arena_cat_' + club.id, dat.categoria || '');
-        localStorage.setItem('arena_cod_' + club.id, v);
-      }catch(e){}
-      if(dat.categoria) visitorCategoria = dat.categoria;
-      currentView = 'mio';
-      attachClub(); // saca el pase y, con él, carga el club
-      render();
+      entradaPaso = {club:club.id, cod:v, tipo:r.tipo, dat:r.dat, inv:r.inv};
+      if(cuentaGoogle()){ // ya está con Google: se usa de una
+        guardarPendiente({club:club.id, cod:v, tipo:r.tipo}); procesarPendiente(); return;
+      }
+      renderClubCerrado(club);
     }).catch(function(){
       btn.style.pointerEvents = '';
       err.textContent = 'No se pudo revisar el código. Mira tu conexión e intenta otra vez.';
@@ -6054,10 +6156,10 @@ function renderClubCerrado(club){
   }
   btn.onclick = function(e){ e.preventDefault(); intentar(); };
   inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') intentar(); });
-  if(codigoPendiente && codigoPendiente.club===club.id){ // llegó por el enlace que mandó el profesor: entra solo
-    inp.value = codigoPendiente.cod; codigoPendiente = null; intentar(); return;
+  if(codigoPendiente && codigoPendiente.club===club.id){ // llegó por el enlace que mandó el club: revisa el código solo
+    caja.classList.remove('oculto'); root.querySelector('#ccTengo').style.display = 'none';
+    inp.value = codigoPendiente.cod; codigoPendiente = null; intentar();
   }
-  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 120);
 }
 function clubLogo(c){ return (c && c.escudo) || (c && c.id===DEFAULT_CLUB_ID ? defaultClubLogo() : ARENA_LOGO_SRC); }
 function applyClubTheme(club){
@@ -9272,7 +9374,7 @@ function mensajeFamilia(p){
   var club = currentClub();
   var nombre = String(p.name || '').split(' ')[0] || 'tu hijo';
   return 'Hola, familia de ' + p.name + '. Aquí pueden ver la carta y el progreso de ' + nombre + ' en ' + (club ? club.nombre : 'el club') + ':\n' +
-    enlaceFamilia(p.cod) + '\n\nSi les pide código, es ' + p.cod + '. Es solo para ustedes, no lo compartan.';
+    enlaceFamilia(p.cod) + '\n\nEntren con "Continuar con Google" y, si les pide código, es ' + p.cod + '. Sirve la primera vez; después entran solo con su cuenta. Es solo para ustedes, no lo compartan.';
 }
 function copiarTexto(t, ok){
   var listo = function(){ if(ok) ok(); };
@@ -9859,6 +9961,12 @@ function openBootstrapModal(){
 // ---- Lista del staff del club: ver quién tiene acceso, cambiar su rol o categoría y quitarlo ----
 // Las reglas ya lo permiten: el admin lee, edita y borra los registros de staff de su propio club.
 function staffCategorias(){ return (state && state.categories && state.categories.length) ? state.categories : CATEGORIES; }
+function mensajeInvitacion(d, cod){
+  var club = currentClub();
+  return 'Hola ' + String(d.nombre || '').split(' ')[0] + '. Ya tienes acceso a ' + (club ? club.nombre : 'el club') + ' en Perfil de Jugador como ' +
+    (d.rol==='admin' ? 'administrador' : 'profesor de ' + (d.categoria || '')) + ':\n' + enlaceFamilia(cod) +
+    '\n\nEntra con "Continuar con Google". Si te pide código, es ' + cod + '. Sirve una sola vez; después entras solo con tu cuenta.';
+}
 function staffCreado(body, email){
   ['#staffEmail', '#staffPass'].forEach(function(sel){ var i = body.querySelector(sel); if(i) i.value = ''; });
   drawStaffList(body, 'Listo: ' + email + ' ya puede entrar.');
@@ -9869,6 +9977,29 @@ function drawStaffList(body, aviso){
   msg.textContent = aviso || '';
   if(!window.db || !sessionEnteredClub){ box.innerHTML = '<div class="sl-msg">La lista se ve cuando hay conexión con la base.</div>'; return; }
   var yo = currentUser && currentUser.email ? currentUser.email.toLowerCase() : '';
+  db.collection(clubPath('invitaciones')).get().then(function(s2){
+    var pend = [];
+    s2.forEach(function(d){ pend.push({cod:d.id, d:d.data() || {}}); });
+    var cajaP = body.querySelector('#staffPend');
+    if(!cajaP){ cajaP = document.createElement('div'); cajaP.id = 'staffPend'; box.parentNode.insertBefore(cajaP, box); }
+    if(!pend.length){ cajaP.innerHTML = ''; return; }
+    cajaP.innerHTML = '<div class="rc-warn">Códigos sin usar todavía:</div>' + pend.map(function(x){
+      var msj = mensajeInvitacion(x.d, x.cod);
+      return '<div class="rc-row" data-cod="' + escHtml(x.cod) + '"><div class="sl-who"><b>' + escHtml(x.d.nombre || '') + '</b><span>' +
+        escHtml(x.d.rol==='admin' ? 'Administrador' : 'Profesor de ' + (x.d.categoria || '')) + ' · código ' + escHtml(x.cod) + '</span></div>' +
+        '<a class="pl-btn small" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msj) + '">WhatsApp</a>' +
+        '<button class="pl-btn ghost small" data-f="copy">Copiar</button><button class="pl-btn danger small" data-f="del">Quitar</button></div>';
+    }).join('');
+    [].slice.call(cajaP.querySelectorAll('.rc-row')).forEach(function(row){
+      var x = pend.filter(function(y){ return y.cod===row.getAttribute('data-cod'); })[0];
+      var cb = row.querySelector('[data-f="copy"]');
+      cb.onclick = function(){ copiarTexto(mensajeInvitacion(x.d, x.cod), function(){ cb.textContent = 'Copiado ✓'; }); };
+      row.querySelector('[data-f="del"]').onclick = function(){
+        db.doc(clubPath('invitaciones/' + x.cod)).delete().then(function(){ drawStaffList(body, 'Código quitado.'); })
+          .catch(function(err){ msg.textContent = 'No se pudo quitar: ' + (err && err.message ? err.message : ''); });
+      };
+    });
+  }).catch(function(){});
   db.collection('staff').where('club', '==', sessionEnteredClub).get().then(function(snap){
     var filas = [];
     snap.forEach(function(d){ filas.push({id:d.id, d:d.data() || {}}); });
@@ -9928,7 +10059,16 @@ function openStaffPanel(){
     '<div class="sub">Quién puede entrar a tu club. Cambia la categoría de un profesor o quítale el acceso a quien ya no esté.</div>' +
     '<div class="sl-list" id="staffList"><div class="sl-msg">Cargando…</div></div>' +
     '<div class="sl-msg" id="staffListMsg"></div>' +
-    '<h3 class="sl-h">Crear un acceso nuevo</h3>' +
+    '<h3 class="sl-h">Agregar con código (lo más fácil)</h3>' +
+    '<div class="sub" style="margin-top:4px">Escribe el nombre y la app le crea un código. La primera vez entra con "Continuar con Google" y el código; después, solo con Google.</div>' +
+    '<div class="staff-form">' +
+      '<label>Nombre<input id="invNombre" autocomplete="off" placeholder="Ej. Jordan Pérez" /></label>' +
+      '<label>Rol<select id="invRol"><option value="profesor">Profesor</option><option value="admin">Administrador</option></select></label>' +
+      '<label id="invCatWrap">Categoría<select id="invCat">' + staffCategorias().map(function(c){ return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="staff-error" id="invError" style="display:none;"></div>' +
+      '<button class="staff-submit" id="invCrear">Crear código</button>' +
+    '</div>' +
+    '<h3 class="sl-h">O créale el acceso con su correo</h3>' +
     '<div class="staff-form">' +
       '<label>Correo<input type="email" id="staffEmail" autocomplete="off" /></label>' +
       '<label>Cómo va a entrar' +
@@ -9951,6 +10091,19 @@ function openStaffPanel(){
       '<button class="staff-submit" id="staffSubmit">Crear acceso</button>' +
     '</div>';
   drawStaffList(body);
+  var invRol = body.querySelector('#invRol'), invCatWrap = body.querySelector('#invCatWrap');
+  invRol.onchange = function(){ invCatWrap.style.display = invRol.value==='profesor' ? '' : 'none'; };
+  body.querySelector('#invCrear').onclick = function(){
+    var nombre = toTitleName(body.querySelector('#invNombre').value), eb = body.querySelector('#invError');
+    eb.style.display = 'none';
+    if(!nombre){ eb.textContent = 'Escribe el nombre.'; eb.style.display = 'block'; return; }
+    var cod = codigoJugador(), d = {rol: invRol.value, nombre: nombre.slice(0, 60), creado: Date.now()};
+    if(d.rol==='profesor') d.categoria = body.querySelector('#invCat').value;
+    db.doc(clubPath('invitaciones/' + cod)).set(d).then(function(){
+      body.querySelector('#invNombre').value = '';
+      drawStaffList(body, 'Listo: el código de ' + nombre + ' es ' + cod + '. Mándaselo con el botón de WhatsApp.');
+    }).catch(function(err){ eb.textContent = 'No se pudo crear el código: ' + (err && err.message ? err.message : ''); eb.style.display = 'block'; });
+  };
   var roleSel = body.querySelector('#staffRole');
   var catWrap = body.querySelector('#staffCatWrap');
   function syncCatVisibility(){ catWrap.style.display = roleSel.value==='profesor' ? '' : 'none'; }
@@ -10081,6 +10234,7 @@ if(window.firebase && window.FIREBASE_CONFIG){
       ntAlEntrar();
       if(staffMode && staffRedirect()) return;
       if(isCreador() && clubsLoaded && !CLUBS.some(function(c){ return c.id===DEFAULT_CLUB_ID; })) migrateToMultiClub();
+      recuperando = {}; procesarPendiente(); // terminó de entrar con Google: se usa el código que quedó pendiente
       if(sessionEnteredClub) attachClub(); // cambió quién está conectado: se vuelve a pedir el club con ese permiso
       safeRender();
     }

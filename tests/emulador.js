@@ -39,6 +39,22 @@ async function entrar(email) {
   if (!j.idToken) throw new Error('No se pudo crear la cuenta de prueba: ' + JSON.stringify(j));
   return { token: j.idToken, uid: j.localId };
 }
+// Cuenta de Google de mentira en el emulador (correo verificado). Devuelve {token, uid}.
+async function entrarGoogle(email) {
+  const idToken = JSON.stringify({ sub: 'g-' + email, email, email_verified: true });
+  const cuerpo = { postBody: 'id_token=' + encodeURIComponent(idToken) + '&providerId=google.com', requestUri: 'http://localhost', returnSecureToken: true, returnIdpCredential: true };
+  const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=prueba`, { method: 'POST', headers: cab(), body: JSON.stringify(cuerpo) });
+  const j = await r.json();
+  if (!j.idToken) throw new Error('No se pudo crear la cuenta de Google de prueba: ' + JSON.stringify(j));
+  return { token: j.idToken, uid: j.localId };
+}
+// Varias escrituras juntas (como db.batch()): [{poner: path, datos}] o [{borrar: path}]
+async function lote(ops, token) {
+  const base = `projects/${PROYECTO}/databases/(default)/documents/`;
+  const writes = ops.map((o) => o.borrar ? { delete: base + o.borrar } : { update: { name: base + o.poner, fields: aCampos(o.datos) } });
+  const r = await fetch(`${DOCS}:commit`, { method: 'POST', headers: cab(token), body: JSON.stringify({ writes }) });
+  return r.status;
+}
 async function poner(path, datos, token) {
   const r = await fetch(`${DOCS}/${ruta(path)}`, { method: 'PATCH', headers: cab(token), body: JSON.stringify({ fields: aCampos(datos) }) });
   return r.status;
@@ -65,4 +81,4 @@ async function borrar(path, token) {
   return r.status;
 }
 
-module.exports = { PROYECTO, limpiar, entrar, poner, leer, listar, consultar, borrar, MAESTRA: 'owner' };
+module.exports = { PROYECTO, limpiar, entrar, entrarGoogle, lote, poner, leer, listar, consultar, borrar, MAESTRA: 'owner' };

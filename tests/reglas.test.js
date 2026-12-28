@@ -59,6 +59,28 @@ async function es(esperado, promesa, que) {
   await es(200, E.borrar('staff/salio@jogo.co', admin.token), 'admin: le quita el acceso a un profe que se fue');
   await E.poner('staff/profe11@jogo.co', { role: 'profesor', club: 'jogo', categoria: 'Sub-11', modo: 'password' }, M); // se deja como estaba
 
+  // ---------- 0b. Códigos de primer uso para profes: el admin los crea y la cuenta de Google los reclama una vez ----------
+  await es(200, E.poner('clubes/jogo/invitaciones/INV1', { rol: 'profesor', categoria: 'Sub-13', nombre: 'Profe Nuevo', creado: 1 }, admin.token), 'admin: crea código de profe');
+  await es(403, E.poner('clubes/jogo/invitaciones/INV9', { rol: 'creador', nombre: 'X', creado: 1 }, admin.token), 'admin: no crea códigos de creador');
+  await es(403, E.poner('clubes/otro/invitaciones/INV9', { rol: 'profesor', categoria: 'Sub-11', nombre: 'X', creado: 1 }, admin.token), 'admin: no crea códigos en otro club');
+  await es(403, E.poner('clubes/jogo/invitaciones/INV9', { rol: 'profesor', categoria: 'Sub-11', nombre: 'X', creado: 1 }, profe.token), 'profesor: no crea códigos');
+  await es(200, E.leer('clubes/jogo/invitaciones/INV1'), 'quien tiene el código lo puede abrir');
+  await es(403, E.listar('clubes/jogo/invitaciones', profe.token), 'profesor: no lista códigos');
+  await es(200, E.listar('clubes/jogo/invitaciones', admin.token), 'admin: lista los códigos de su club');
+  const nuevo = await E.entrarGoogle('nuevo@gmail.com');
+  const S = 'staff/nuevo@gmail.com', I = 'clubes/jogo/invitaciones/INV1';
+  await es(403, E.lote([{ poner: S, datos: { role: 'admin', club: 'jogo', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: no puede subirse de rol');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-11', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: no puede cambiar de categoría');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }], nuevo.token), 'reclamo: el código tiene que gastarse');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'NOEXISTE' } }], nuevo.token), 'reclamo: código inventado');
+  await es(403, E.lote([{ poner: 'staff/otro@gmail.com', datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: solo a su propio correo');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], curioso.token), 'reclamo: no con cuenta de clave');
+  await es(200, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: el profe entra con Google y el código');
+  await es(404, E.leer(I, M), 'el código ya no existe después de usarse');
+  await es(200, E.consultar('clubes/jogo', 'jugadores', 'categoria', 'Sub-13', nuevo.token), 'el profe nuevo ve su categoría');
+  await es(403, E.consultar('clubes/jogo', 'jugadores', 'categoria', 'Sub-11', nuevo.token), 'el profe nuevo no ve otra categoría');
+  await E.borrar(S, M);
+
   // ---------- 1. Sin sesión: solo la lista de clubes y abrir un código que ya se conoce ----------
   await es(200, E.listar('clubes'), 'sin sesión: lista de clubes');
   await es(200, E.leer('clubes/jogo/accesos/COD11'), 'sin sesión: abrir un código conocido');
