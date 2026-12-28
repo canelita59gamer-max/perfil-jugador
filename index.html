@@ -202,6 +202,13 @@
   .rc-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-s);background:var(--card-bg);margin-top:8px;}
   .rc-row .sl-who{flex:1 1 160px;}
   .rc-warn{font-size:12.5px;line-height:1.5;color:var(--ink-muted);margin:8px 0 4px;}
+  .pp-card{border-color:var(--lime)!important}
+  .pp-barra{height:6px;border-radius:9px;background:var(--border);overflow:hidden;margin:6px 0 10px}
+  .pp-barra i{display:block;height:100%;background:var(--lime);border-radius:9px;transition:width .5s var(--ease-spring)}
+  .pp-paso{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border)}
+  .pp-paso.ok{opacity:.55}
+  .pp-n{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--font-display);background:var(--card-bg);border:1px solid var(--border)}
+  .pp-paso.ok .pp-n{background:var(--lime);color:#0b1300;border-color:var(--lime)}
   .staff-form label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-muted);font-weight:600;}
   .staff-form input, .staff-form select{
     background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-s);
@@ -9307,6 +9314,47 @@ function openRepartirCodigos(cat){
   overlay.onclick = function(e){ if(e.target===overlay) overlay.classList.remove('show'); };
 }
 
+// ---- Primeros pasos del club: guía para el administrador nuevo, se marca sola y desaparece al terminar ----
+function pasoMarcado(k){ try{ return localStorage.getItem('arena_paso_' + sessionEnteredClub + '_' + k) === '1'; }catch(e){ return false; } }
+function marcarPaso(k){ try{ localStorage.setItem('arena_paso_' + sessionEnteredClub + '_' + k, '1'); }catch(e){} }
+function dibujarPrimerosPasos(box, vista){
+  if(!box) return;
+  var club = currentClub() || {};
+  var reales = state.players.filter(function(p){ return !/^Jugador \d+$/.test(p.name); });
+  var pasos = [
+    {k:'cats', t:'Crea las categorías', d:'Por ejemplo Sub-9, Sub-11 y Sub-13.', ok:(state.categories || []).length > 0, ir:function(){ var c = vista.querySelector('#plNewCat') || vista.querySelector('#plCats'); if(c){ c.scrollIntoView({behavior:'smooth', block:'center'}); if(c.focus) c.focus(); } }},
+    {k:'jug', t:'Carga los jugadores', d:'Pega la lista que mandan los profes por WhatsApp o sube un Excel.', ok:reales.length > 0, ir:function(){ var c = vista.querySelector('#plPaste'); if(c){ c.scrollIntoView({behavior:'smooth', block:'center'}); c.focus(); } }},
+    {k:'staff', t:'Dale acceso a tus profesores', d:'Cada profe entra con su correo y ve solo su categoría.', ok:null, ir:function(){ openStaffPanel(); }},
+    {k:'codigos', t:'Reparte los códigos a las familias', d:'Cada familia recibe un enlace que entra directo a la carta de su hijo.', ok:pasoMarcado('codigos'), ir:function(){ marcarPaso('codigos'); openRepartirCodigos(plantelUi.cat); }}
+  ];
+  if(club.pagos) pasos.push({k:'pagos', t:'Configura cómo te pagan', d:'Número de cuenta o código QR y el valor de la mensualidad.', ok:null, ir:function(){ currentView = 'pagos'; render(); }});
+  function pinta(){
+    var hechos = pasos.filter(function(x){ return x.ok; }).length;
+    if(hechos === pasos.length){ box.innerHTML = ''; return; }
+    box.innerHTML = '<section class="pl-card pp-card"><h3>Primeros pasos del club · ' + hechos + ' de ' + pasos.length + '</h3>' +
+      '<div class="pp-barra"><i style="width:' + Math.round(hechos * 100 / pasos.length) + '%"></i></div>' +
+      pasos.map(function(x, i){
+        return '<div class="pp-paso' + (x.ok ? ' ok' : '') + '"><span class="pp-n">' + (x.ok ? '✓' : (i + 1)) + '</span>' +
+          '<div class="sl-who"><b>' + x.t + '</b><span>' + x.d + '</span></div>' +
+          (x.ok ? '' : '<button class="pl-btn small" data-k="' + x.k + '">Hacerlo</button>') + '</div>';
+      }).join('') + '</section>';
+    [].slice.call(box.querySelectorAll('[data-k]')).forEach(function(b){
+      var x = pasos.filter(function(y){ return y.k === b.getAttribute('data-k'); })[0];
+      b.onclick = function(){ x.ir(); };
+    });
+  }
+  pinta();
+  if(!window.db || !sessionEnteredClub) return;
+  db.collection('staff').where('club', '==', sessionEnteredClub).get().then(function(snap){
+    var n = 0; snap.forEach(function(d){ if((d.data() || {}).role === 'profesor') n++; });
+    pasos[2].ok = n > 0; pinta();
+  }).catch(function(){});
+  if(club.pagos) db.doc(clubPath('datos/pagos')).get().then(function(d){
+    var c = d.exists ? d.data() : {};
+    pasos[pasos.length - 1].ok = !!(c.numero || c.qr); pinta();
+  }).catch(function(){});
+}
+
 function cuposRestantes(){
   var c = currentClub();
   if(!c || !c.cupos || isCreador()) return Infinity;
@@ -9327,6 +9375,7 @@ function renderPlantel(){
     '<div class="view-head"><div><h1>' + (isAdmin ? 'Plantel y categorías' + (variosDeportes() ? ' · ' + DEPORTES[deporteActivo] : '') : 'Plantel · ' + escHtml(plantelUi.cat)) + '</h1>' +
       '<p>' + (isAdmin ? 'Crea las categorías del club, importa la lista de cada profesor y corrige nombres o posiciones.' + (currentClub() && currentClub().cupos ? ' <b>Cupos: ' + state.players.length + ' de ' + currentClub().cupos + ' usados.</b>' : '') : 'Importa o agrega a tus jugadores, corrige nombres y posiciones, sube sus fotos y ajusta la exigencia de tu categoría.') + '</p></div></div>' +
 
+    (isAdmin ? '<div id="plPasos"></div>' : '') +
     '<section class="pl-card"><h3>Importar jugadores</h3>' +
       '<p class="pl-help">Pega la lista tal como llega por WhatsApp — un jugador por línea con la posición entre paréntesis, por ejemplo <code>JUAN ESTEBAN ORTIZ (PT)</code>. Si arriba dice <code>SUB 11</code>, se usa esa categoría. También puedes subir un Excel o CSV con las columnas Nombre, Posición y (opcional) Categoría.</p>' +
       '<textarea id="plPaste" rows="8" placeholder="SUB 11&#10;• JUAN ESTEBAN ORTIZ (PT)&#10;• MATÍAS CACERES (DF)"></textarea>' +
@@ -9583,7 +9632,8 @@ function renderPlantel(){
     state.players.push(makePlayer(nm, pos, plantelUi.cat));
     commitPlantel();
   };
-  el.querySelector('#plRepartir').onclick = function(){ openRepartirCodigos(plantelUi.cat); };
+  el.querySelector('#plRepartir').onclick = function(){ marcarPaso('codigos'); openRepartirCodigos(plantelUi.cat); };
+  if(isAdmin) dibujarPrimerosPasos(el.querySelector('#plPasos'), el);
   var rosterBox = el.querySelector('#plRoster');
   function drawRoster(){
     var list = state.players.filter(function(p){ return p.categoria===plantelUi.cat; })
