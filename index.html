@@ -2896,7 +2896,9 @@ function syncToFirestore(primero){
   Object.keys(docs).forEach(function(path){
     var js = JSON.stringify(docs[path]);
     if(syncedJson[path]===js || !canWriteDoc(path, docs[path].categoria)) return;
-    ops.push({path:path, data:docs[path]}); syncedJson[path] = js;
+    // "cambio" le dice a la tarea de avisos qué jugadores revisar; no entra en la comparación, así no se reescribe en vano
+    var data = /^jugadores\//.test(path) ? Object.assign({}, docs[path], {cambio: Date.now()}) : docs[path];
+    ops.push({path:path, data:data}); syncedJson[path] = js;
   });
   if(clubRole()==='admin' && remote.privReady){
     Object.keys(syncedJson).forEach(function(path){ // categorías borradas o renombradas
