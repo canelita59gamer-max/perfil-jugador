@@ -2001,11 +2001,11 @@
 /* ---------- estilos de botones a prueba (bs-a, bs-b, bs-c) ---------- */
 .fc-ic{display:none;font-style:normal}
 /* A · tarjetas con ícono y barra que se llena */
-.bs-a .focus-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.bs-a .focus-chip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;font-size:12px;text-align:center;line-height:1.15;min-height:84px;justify-content:center}
-.bs-a .focus-chip .fc-ic{display:block;font-size:26px;line-height:1;filter:grayscale(.7);opacity:.75;transition:transform .35s var(--ease-spring),filter .3s}
-.bs-a .focus-chip.on{background:linear-gradient(160deg,rgba(246,83,52,.22),rgba(246,83,52,.06));border-color:var(--orange-500);color:#fff;box-shadow:inset 0 0 0 1px var(--orange-500),0 10px 22px -12px rgba(246,83,52,.9)}
-.bs-a .focus-chip.on .fc-ic{filter:none;opacity:1;transform:scale(1.15)}
+.bs-a #focusChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.bs-a #focusChips .focus-chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;font-size:12px;text-align:center;line-height:1.15;min-height:84px;justify-content:center}
+.bs-a #focusChips .focus-chip .fc-ic{display:block;font-size:26px;line-height:1;filter:grayscale(.7);opacity:.75;transition:transform .35s var(--ease-spring),filter .3s}
+.bs-a #focusChips .focus-chip.on{background:linear-gradient(160deg,rgba(246,83,52,.22),rgba(246,83,52,.06));border-color:var(--orange-500);color:#fff;box-shadow:inset 0 0 0 1px var(--orange-500),0 10px 22px -12px rgba(246,83,52,.9)}
+.bs-a #focusChips .focus-chip.on .fc-ic{filter:none;opacity:1;transform:scale(1.15)}
 .bs-a .rating-scale,.bs-a .quick-attr-scale{gap:3px;flex-wrap:nowrap}
 .bs-a .rating-scale button,.bs-a .quick-attr-scale button{flex:1;min-width:0;width:auto;height:36px;border-radius:5px;padding:0;transform:none!important;box-shadow:none}
 .bs-a .rating-scale button:first-child,.bs-a .quick-attr-scale button:first-child{border-radius:12px 5px 5px 12px}
@@ -2014,6 +2014,30 @@
 .bs-a .rating-scale button.sel,.bs-a .quick-attr-scale button.sel{background:var(--orange-500)}
 .bs-a .rating-scale button.sel ~ button,.bs-a .quick-attr-scale button.sel ~ button{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09);color:rgba(255,255,255,.45)}
 .bs-a .attend-toggle{border-radius:14px}.bs-a .attend-toggle button{border-radius:10px}
+/* A pulido: chulo en la esquina, brillo al marcar, tarjeta para crear */
+.bs-a #focusChips .focus-chip::after{content:"";position:absolute;top:7px;right:7px;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);transition:all .3s var(--ease-spring)}
+.bs-a #focusChips .focus-chip.on::after{content:"✓";display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;background:var(--orange-500);border-color:var(--orange-500)}
+.bs-a #focusChips .focus-chip.on{animation:fcPop .35s var(--ease-spring)}
+@keyframes fcPop{50%{transform:scale(1.06)}}
+.bs-a #focusChips .focus-chip.fc-add{border-style:dashed;background:transparent;color:rgba(255,255,255,.6)}
+.bs-a #focusChips .focus-chip.fc-add::after{display:none}
+.bs-a #focusChips .focus-chip.fc-add .fc-ic{filter:none;opacity:.8}
+.fc-add{border-style:dashed!important}
+.fc-cnt{margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--orange-500);color:#fff;font-size:10px;letter-spacing:.08em}
+.ae h2{margin:0 0 4px}
+.ae-form{display:flex;gap:12px;align-items:center;margin:14px 0 10px}
+.ae-prev{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:96px;min-height:84px;border-radius:16px;flex:none;cursor:default;font-size:12px;text-align:center}
+.ae-prev .fc-ic{display:block!important;font-size:26px}
+.ae-in{flex:1;min-width:0}.ae-in label{display:block;font-size:12px;opacity:.7;margin-bottom:6px}
+.ae-in input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px}
+.ae-ics{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px}
+.ae-ics button{aspect-ratio:1;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:20px;cursor:pointer;padding:0;min-height:36px}
+.ae-ics button.on{border-color:var(--orange-500);background:rgba(246,83,52,.2)}
+.ae-l{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ae-it{display:flex;gap:6px}.ae-it.on .ae-ed{border-color:var(--orange-500)}
+.ae-ed{flex:1;display:flex;align-items:center;gap:10px;padding:9px 12px;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ae-ed i{font-style:normal;font-size:20px}.ae-ed b{flex:1;font-size:14px}.ae-ed small{font-size:11px;opacity:.6}
+.ae-x{border:1px solid rgba(239,106,106,.4);background:transparent;color:#ef6a6a;border-radius:12px;padding:0 12px;min-height:46px;cursor:pointer;font:inherit}
 /* B · app redondeada, grande y con color por nota */
 .bs-b .focus-chip{display:inline-flex;align-items:center;gap:8px;padding:11px 16px 11px 12px;border-radius:16px;font-size:13.5px;background:rgba(255,255,255,.06);border-color:transparent}
 .bs-b .focus-chip .fc-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:rgba(255,255,255,.08);font-size:15px}
@@ -2040,6 +2064,17 @@
 .bs-c .rating-scale button:hover,.bs-c .quick-attr-scale button:hover{transform:skewX(-12deg) translateY(-2px)}
 .bs-c .rating-scale button.sel,.bs-c .quick-attr-scale button.sel{background:linear-gradient(180deg,#fff1b3,#e2b44a 55%,#8a5d12);border-color:#fff1b3;color:#2b1c03;transform:skewX(-12deg) translateY(-2px)}
 .bs-c .attend-toggle{border-radius:4px;transform:skewX(-10deg)}.bs-c .attend-toggle button{border-radius:3px}
+/* crear ejercicio desde texto */
+.gen h2{margin:0 0 4px}
+.gen textarea{width:100%;min-height:96px;margin:12px 0 8px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;resize:vertical}
+.gen-ej{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.gen-ej button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:rgba(255,255,255,.75);border-radius:99px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer;min-height:34px}
+.gen-ok{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.gen-ok h4{margin:0 0 8px;font-size:13px;opacity:.75}
+.gen-ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.gen-ch span{padding:5px 10px;border-radius:99px;background:rgba(193,248,7,.14);color:#c1f807;font-size:12px;font-weight:600}
+.gen-pv{border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25)}.gen-pv svg{display:block;width:100%;height:auto;max-height:260px}
+.gen-warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(245,185,74,.12);border:1px solid rgba(245,185,74,.35);font-size:13px;line-height:1.45;color:#f6d28a}
 /* elegir jugador para una posición */
 .pp h2{margin:0 0 4px}
 .pp-l{display:flex;flex-direction:column;gap:6px;margin:12px 0}
@@ -2639,13 +2674,14 @@ function attrsFor(cat, sport){
   var BASE = baseAttrs(sport || (cat && cat!=='club' ? sportOf(cat) : 'futbol'));
   var club = st.clubAttrs || {}, own = (cat && cat!=='club' && st.categoryAttrs && st.categoryAttrs[cat]) || {};
   var labels = Object.assign({}, club.labels||{}, own.labels||{});
+  var icons = Object.assign({}, club.icons||{}, own.icons||{});
   var seen = {};
   return BASE.concat(club.extra||[], own.extra||[]).filter(function(a){
     if(!a || !a.key || seen[a.key]) return false; seen[a.key] = true; return true;
   }).map(function(a){
     var base = BASE.some(function(b){ return b.key===a.key; });
     var origen = base ? 'base' : ((own.extra||[]).some(function(x){ return x.key===a.key; }) ? 'categoria' : 'club');
-    return {key:a.key, label:cleanLabel(labels[a.key] || a.label) || a.label, origen:origen};
+    return {key:a.key, label:cleanLabel(labels[a.key] || a.label) || a.label, origen:origen, ic:icons[a.key] || a.ic || (typeof FC_ICONOS!=='undefined' && FC_ICONOS[a.key]) || '⭐'};
   });
 }
 // Peso de una característica en el perfil de una posición (las nuevas arrancan en 5)
@@ -2654,12 +2690,61 @@ var RATING_MAX = 10;
 // íconos de lo que se trabajó (solo se ven en los estilos de botones nuevos)
 var FC_ICONOS = {resistencia:'🔋', pase:'🤝', tiro:'🥅', recuperacion:'🧲', defensa:'🛡️', atajadas:'🧤', actitud:'🔥', velocidad:'⚡',
   saque:'🏐', recepcion:'🙌', armado:'🎯', ataque:'💥', bloqueo:'🧱', defcampo:'🤸', salto:'🦘'};
+// El profe crea sus propios atributos (nombre e ícono) o cambia el ícono y el nombre de los que ya hay, solo en su categoría
+var ATTR_ICONOS = ['⚽','🥅','🤝','🎯','⚡','🔋','🛡️','🧲','🧤','🔥','🧠','👀','🦶','🦵','💪','🏃','🤸','🧱','💥','🪂','🎩','🗣️','📣','🧭','⏱️','🎽','🌀','🔄','🧩','⭐','🦅','🐆'];
+function atributosEditor(cat, alCerrar){
+  state.categoryAttrs = state.categoryAttrs || {};
+  var st = state.categoryAttrs[cat] = state.categoryAttrs[cat] || {extra:[], labels:{}};
+  st.extra = st.extra || []; st.labels = st.labels || {}; st.icons = st.icons || {};
+  var ed = null, ic = '⭐';
+  function pintar(){
+    var lista = attrsFor(cat);
+    var m = f2Modal('<div class="ae"><h2>Atributos de ' + escHtml(cat) + '</h2><p class="f2-mute">Ponles el nombre y el ícono que quieras. Salen en el entreno y en la nota rápida.</p>' +
+      '<div class="ae-form"><div class="ae-prev focus-chip on"><i class="fc-ic">' + escHtml(ic) + '</i><span>' + escHtml(ed ? ed.label : 'Nuevo') + '</span></div>' +
+        '<div class="ae-in"><label>' + (ed ? 'Editar «' + escHtml(ed.label) + '»' : 'Nuevo atributo') + '</label><input id="aeNom" maxlength="30" placeholder="Ej: Juego aéreo" value="' + escHtml(ed ? ed.label : '') + '"></div></div>' +
+      '<div class="ae-ics">' + ATTR_ICONOS.map(function(e){ return '<button type="button" data-ic="' + e + '"' + (e===ic ? ' class="on"' : '') + '>' + e + '</button>'; }).join('') + '</div>' +
+      '<div class="f2-act"><button type="button" class="f2-btn" id="aeOk">' + (ed ? 'Guardar cambios' : '+ Agregar atributo') + '</button>' + (ed ? '<button type="button" class="f2-btn gh" id="aeNo">Cancelar</button>' : '') + '</div>' +
+      '<h4 class="pp-h">Los de esta categoría · toca uno para editarlo</h4><div class="ae-l">' + lista.map(function(a){
+        return '<div class="ae-it' + (ed && ed.key===a.key ? ' on' : '') + '"><button type="button" class="ae-ed" data-k="' + escHtml(a.key) + '"><i>' + escHtml(a.ic) + '</i><b>' + escHtml(a.label) + '</b>' + (a.origen==='base' ? '' : '<small>' + (a.origen==='club' ? 'del club' : 'propio') + '</small>') + '</button>' +
+          (a.origen==='categoria' ? '<button type="button" class="ae-x" data-x="' + escHtml(a.key) + '" aria-label="Quitar ' + escHtml(a.label) + '">✕</button>' : '') + '</div>'; }).join('') + '</div></div>');
+    var b = m.body, nom = b.querySelector('#aeNom');
+    m.body.parentNode.onclick = null;
+    var cerrarViejo = m.cerrar; var cerrado = false;
+    function fin(){ if(cerrado) return; cerrado = true; cerrarViejo(); if(alCerrar) alCerrar(); }
+    b.querySelector('#closeModal').onclick = fin;
+    document.getElementById('modalOverlay').onclick = function(e){ if(e.target.id==='modalOverlay') fin(); };
+    nom.oninput = function(){ b.querySelector('.ae-prev span').textContent = nom.value || 'Nuevo'; };
+    b.querySelectorAll('[data-ic]').forEach(function(x){ x.onclick = function(){ ic = x.dataset.ic; b.querySelectorAll('[data-ic]').forEach(function(y){ y.classList.toggle('on', y===x); }); b.querySelector('.ae-prev i').textContent = ic; }; });
+    b.querySelector('#aeOk').onclick = function(){
+      var lbl = cleanLabel(nom.value);
+      if(!lbl){ nom.focus(); nom.placeholder = 'Escribe el nombre'; return; }
+      if(ed){
+        if(lbl!==ed.label) st.labels[ed.key] = lbl;
+        st.icons[ed.key] = ic;
+      } else {
+        if(lista.some(function(x){ return x.label.toLowerCase()===lbl.toLowerCase(); })){ nom.value = ''; nom.placeholder = 'Ya existe «' + lbl + '»'; return; }
+        var key = 'c_' + lbl.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').slice(0,20) + '_' + Date.now().toString(36).slice(-4);
+        st.extra.push({key:key, label:lbl, ic:ic});
+      }
+      persist(); ed = null; ic = '⭐'; pintar();
+    };
+    var no = b.querySelector('#aeNo'); if(no) no.onclick = function(){ ed = null; ic = '⭐'; pintar(); };
+    b.querySelectorAll('[data-k]').forEach(function(x){ x.onclick = function(){ ed = lista.filter(function(a){ return a.key===x.dataset.k; })[0]; ic = ed.ic; pintar(); }; });
+    b.querySelectorAll('[data-x]').forEach(function(x){ x.onclick = function(){
+      if(x.dataset.ok!=='1'){ x.dataset.ok = '1'; x.textContent = '¿Quitar?'; return; }
+      st.extra = st.extra.filter(function(a){ return a.key!==x.dataset.x; }); delete st.labels[x.dataset.x]; delete st.icons[x.dataset.x];
+      persist(); ed = null; pintar(); }; });
+  }
+  pintar();
+}
 // estilo de botones a prueba: '', 'a', 'b' o 'c' (solo se cambia desde la demo por ahora)
 function aplicarEstiloBotones(k){
   document.body.classList.remove('bs-a','bs-b','bs-c');
   if(k) document.body.classList.add('bs-' + k);
   try{ localStorage.setItem('arenaBtnEstilo', k || ''); }catch(e){}
 }
+// el estilo A (tarjetas con ícono) es el escogido: queda por defecto
+(function(){ var k = 'a'; try{ var g = localStorage.getItem('arenaBtnEstilo'); if(g!==null) k = g; }catch(e){} if(document.body) aplicarEstiloBotones(k); })();
 var QUICK_THRESHOLD = 5;
 
 var KEYWORDS = {
@@ -3673,14 +3758,22 @@ function renderEntrenamiento(){
     attrsFor(activeCategoria()).forEach(function(a){
       var chip = document.createElement('button');
       chip.className = 'focus-chip' + (day.focus[a.key] ? ' on':'');
-      chip.innerHTML = '<i class="fc-ic">' + (FC_ICONOS[a.key] || '⚽') + '</i><span>' + escHtml(a.label) + '</span>';
+      chip.innerHTML = '<i class="fc-ic">' + escHtml(a.ic) + '</i><span>' + escHtml(a.label) + '</span>';
       chip.onclick = function(){
         day.focus[a.key] = !day.focus[a.key];
         persist();
         render();
       };
+      chip.dataset.k = a.key;
       chipsWrap.appendChild(chip);
     });
+    var nuevo = document.createElement('button');
+    nuevo.className = 'focus-chip fc-add'; nuevo.type = 'button';
+    nuevo.innerHTML = '<i class="fc-ic">＋</i><span>Atributo</span>';
+    nuevo.onclick = function(){ atributosEditor(activeCategoria(), render); };
+    chipsWrap.appendChild(nuevo);
+    var nOn = Object.keys(day.focus || {}).filter(function(k){ return day.focus[k]; }).length;
+    if(nOn) focusBox.querySelector('.focus-title').insertAdjacentHTML('beforeend', ' <b class="fc-cnt">' + nOn + ' hoy</b>');
 
     var rowsWrap = document.createElement('div');
     el.appendChild(rowsWrap);
@@ -5258,7 +5351,7 @@ function demoBarra(){
   if(typeof DEMO==='undefined' || !DEMO || document.getElementById('demoBar')) return;
   var bar = document.createElement('div');
   bar.id = 'demoBar';
-  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button><button type="button" data-d="pizarra">Pizarra</button><button type="button" data-d="botones">Botones: actual</button>';
+  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button><button type="button" data-d="pizarra">Pizarra</button><button type="button" data-d="gen">✨ Ejercicio desde texto</button><button type="button" data-d="botones">Botones: actual</button>';
   document.body.appendChild(bar);
   var ESTILOS = [['', 'actual'], ['a', 'A · tarjetas'], ['b', 'B · redondos'], ['c', 'C · FIFA']], estiloI = 0;
   try{ var guardado = localStorage.getItem('arenaBtnEstilo') || ''; ESTILOS.forEach(function(e, i){ if(e[0]===guardado) estiloI = i; }); }catch(e){}
@@ -5272,6 +5365,7 @@ function demoBarra(){
       ntAviso('<div><b>Estilo de botones: ' + ESTILOS[estiloI][1] + '</b><br>Míralo en Entrenamiento: lo que se trabajó hoy, la nota del 1 al 10 y Asistió.</div>', 'Ok', null);
       return;
     }
+    if(b.dataset.d==='gen'){ genAbrir(activeCategoria()); return; }
     if(b.dataset.d==='pizarra'){
       var cat = activeCategoria();
       PZ.abrir(PZ.desdePlantilla('vacia'), {kick:'Demo · ' + cat, jugadores:function(){ return pzJugadores(cat); }, deporte:function(){ return sportOf(cat); },
@@ -8793,6 +8887,254 @@ function plSinCur(Sx){ var c = JSON.parse(JSON.stringify(Sx)); delete c.cur; del
 // Lo que ven las familias: sin nombres ni ids de los niños, solo números (son menores)
 function plFam(Sx){ return PZ.publico(plSinCur(Sx)); }
 // Jugadores de la categoría para ponerle nombre a las fichas (solo los ve el cuerpo técnico)
+/* ============ EJERCICIO DESDE TEXTO (sin IA paga: glosario + reglas) ============ */
+// El profe escribe o dicta lo que quiere hacer; la app busca palabras del glosario y arma un ejercicio en la pizarra.
+// Puede equivocarse: siempre se abre para revisarlo y moverlo.
+var GEN_NUM = {un:1, uno:1, una:1, dos:2, tres:3, cuatro:4, cinco:5, seis:6, siete:7, ocho:8, nueve:9, diez:10, once:11, doce:12, quince:15, veinte:20, treinta:30};
+var GEN_GLOSARIO = [
+  {id:'rondo', n:'Rondo', p:['rondo','bobito','el loco','loquito','loco','rueda de posesion','mantener la pelota en circulo','toque y toque en circulo'],
+    claves:'Perfil abierto antes de recibir\nPase al pie contrario del defensor\nMoverse para dar línea de pase'},
+  {id:'superioridad', n:'Ataque en superioridad', p:['superioridad','2 contra 1','3 contra 2','2v1','3v2','4v3','fijar al defensor','fijar y pasar','desequilibrio','ataque contra defensa','ataque vs defensa'],
+    claves:'Fijar al defensor antes de pasar\nEl pase llega delante del compañero\nDefinir rápido'},
+  {id:'unoxuno', n:'Duelo 1 contra 1', p:['1 contra 1','1v1','uno contra uno','duelo','regate','gambeta','encarar','amague','finta','marca individual','marcar al hombre'],
+    claves:'Atacar el espacio a la espalda del defensor\nCambio de ritmo al regatear\nDefensor de perfil, sin tirarse'},
+  {id:'pared', n:'Pared y definición', p:['pared','paredes','1-2','uno dos','tocar y devolver','apoyo y devolucion','combinacion'],
+    claves:'Pase firme al apoyo\nArrancar después de pasar\nDefinir de primera'},
+  {id:'finalizacion', n:'Finalización', p:['finalizacion','definicion','definir','remate','rematar','tiro al arco','disparo','patear al arco','gol','goles','pegada','tirar al arco','tiro a puerta'],
+    claves:'Mirar al portero antes de rematar\nGolpear con el empeine\nRemate abajo y a un palo'},
+  {id:'centros', n:'Centros y remate', p:['centro','centros','centrar','banda y centro','juego por banda','extremo','carrilero','lateral que sube','desborde','cabezazo al arco','segundo palo','primer palo'],
+    claves:'Centro tenso al punto penal\nAtacar el primer y segundo palo\nLlegar en carrera, no esperar'},
+  {id:'conduccion', n:'Conducción entre conos', p:['conduccion','conducir','zigzag','zig zag','slalom','entre conos','manejo de balon','dominio','control orientado','llevar la pelota','dribling','driblin'],
+    claves:'Balón cerca del pie\nMirar arriba entre cono y cono\nUsar las dos piernas'},
+  {id:'parejas', n:'Pases en parejas', p:['parejas','en pareja','pase y control','pase corto','pases cortos','pase largo','pases largos','recepcion','control y pase','precision de pase','pase con borde interno','pase con empeine'],
+    claves:'Pase con el borde interno\nControl hacia el lado libre\nComunicar antes de pasar'},
+  {id:'triangulo', n:'Rueda de pases en triángulo', p:['triangulo','triangulacion','rueda de pases','calentamiento con balon','pasar y seguir','sigue tu pase','circuito de pases'],
+    claves:'Pasa y sigue tu pase\nRecibe perfilado\nRitmo alto sin perder precisión'},
+  {id:'reducido', n:'Partido reducido', p:['partido reducido','reducido','partidito','juego reducido','espacio reducido','minipartido','mini partido','fulbito','futbolito','presion tras perdida','presion alta','pressing','transicion','contraataque','contragolpe','posesion','mantener la posesion','juego de posicion'],
+    claves:'Abrir el campo con el balón\nPresionar al perder, cinco segundos\nHablar: «solo», «vuelve», «cambia»'},
+  {id:'portero', n:'Trabajo de portero', p:['portero','arquero','golero','atajadas','atajar','achique','salida del portero','blocaje','despeje','guardameta','reflejos'],
+    claves:'Posición base: rodillas flexionadas\nManos adelante formando una W\nCaer de lado, nunca de espaldas'},
+  {id:'cabeceo', n:'Cabeceo', p:['cabeceo','cabecear','cabezazo','juego aereo','balon aereo','pelota aerea','salto y cabeceo'],
+    claves:'Ojos abiertos hasta el contacto\nGolpear con la frente\nAtacar el balón, no esperarlo'},
+  {id:'velocidad', n:'Velocidad y reacción', p:['velocidad','reaccion','arranque','arrancada','sprint','pique','piques','aceleracion','carrera de velocidad','salida rapida','coordinacion','escalera','agilidad'],
+    claves:'Primeros pasos cortos y rápidos\nBrazos activos\nReaccionar a la señal, no adivinar'},
+  {id:'resistencia', n:'Circuito de resistencia', p:['resistencia','fondo','circuito','aerobico','fisico','preparacion fisica','trote','intervalos','cardio'],
+    claves:'Ritmo constante, sin parar\nRespirar por la nariz al trotar\nHidratarse entre series'},
+  {id:'banda', n:'Saque de banda', p:['saque de banda','lateral ensayado','saque lateral','saque de mano'], plantilla:'banda'},
+  {id:'esquina', n:'Tiro de esquina', p:['tiro de esquina','corner','corner ensayado','saque de esquina','balon parado'], plantilla:'esquina'}
+];
+var GEN_FUERTES = ['rondo','cabeceo','portero','centros','esquina','banda','pared','unoxuno'];
+var GEN_MOD = [
+  {k:'un toque', p:['un toque','1 toque','primer toque','de primera'], t:'A un toque.'},
+  {k:'dos toques', p:['dos toques','2 toques'], t:'Máximo dos toques.'},
+  {k:'presion', p:['presion','presionar','presionando','pressing'], t:'Los defensores presionan de verdad.'},
+  {k:'comodin', p:['comodin','joker','neutral','apoyo neutral'], t:'Hay un comodín que juega con el que tiene el balón.'},
+  {k:'portero', p:['portero','arquero','golero','con arquero','con portero'], t:''},
+  {k:'pierna mala', p:['pierna mala','pierna debil','perfil malo','la otra pierna','pie no habil','pierna no habil'], t:'Solo con la pierna menos hábil.'},
+  {k:'cabeza arriba', p:['cabeza arriba','mirar arriba','levantar la cabeza'], t:'Cabeza arriba antes de cada pase.'},
+  {k:'competencia', p:['competencia','competir','reto','gana el que','por puntos','apuesta'], t:'Se juega por puntos: el que pierde recoge los balones.'}
+];
+function genNorm(t){
+  t = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!.,;:()"]/g, ' ');
+  Object.keys(GEN_NUM).forEach(function(w){ t = t.replace(new RegExp('\\b' + w + '\\b', 'g'), String(GEN_NUM[w])); });
+  return ' ' + t.replace(/\s+/g, ' ').trim() + ' ';
+}
+function genTiene(t, p){ return t.indexOf(' ' + genNorm(p).trim() + ' ') >= 0 || (p.length > 6 && t.indexOf(genNorm(p).trim()) >= 0); }
+function genEntender(texto){
+  var t = genNorm(texto), r = {texto:texto};
+  var vs = t.match(/ (\d{1,2}) ?(?:contra|vs|v|x|para) ?(\d{1,2}) /);
+  if(vs && +vs[1] <= 11 && +vs[2] <= 11){ r.a = +vs[1]; r.d = +vs[2]; }
+  var mins = t.match(/ (\d{1,3}) ?(?:min|minutos|mins|minuto) /); if(mins) r.min = Math.min(90, +mins[1]);
+  var med = t.match(/ (\d{1,3}) ?(?:x|por) ?(\d{1,3}) ?(?:m|metros|mts)? /); if(med && +med[1] >= 8 && +med[2] >= 8) r.medida = med[1] + ' x ' + med[2] + ' m';
+  var conos = t.match(/ (\d{1,2}) (?:conos|platillos|estacas) /); if(conos) r.conos = Math.min(10, +conos[1]);
+  var jug = t.match(/ (\d{1,2}) (?:jugadores|ninos|chicos|pelados|muchachos) /); if(jug) r.jug = +jug[1];
+  if(/ media cancha /.test(t)) r.cancha = 'media';
+  else if(/ (?:cancha completa|toda la cancha|cancha entera) /.test(t)) r.cancha = 'completa';
+  else if(/ (?:area|el area|area grande) /.test(t)) r.cancha = 'area';
+  else if(r.medida || / (?:cuadrado|espacio reducido|cuadro) /.test(t)) r.cancha = 'cuadrado';
+  var mejor = null, punt = 0;
+  GEN_GLOSARIO.forEach(function(c){
+    var s = 0; c.p.forEach(function(p){ if(genTiene(t, p)) s += p.split(' ').length + 1; });
+    if(s && GEN_FUERTES.indexOf(c.id)>=0) s += 5; // palabras muy propias de un ejercicio pesan más que las generales
+    if(s > punt){ punt = s; mejor = c; }
+  });
+  if(!mejor && r.a){ mejor = GEN_GLOSARIO.filter(function(c){ return c.id===(r.a===1 && r.d===1 ? 'unoxuno' : r.a > r.d ? 'superioridad' : 'reducido'); })[0]; }
+  // "con portero" es un detalle del ejercicio, no un trabajo de portero
+  if(mejor && mejor.id==='portero' && r.a && / con (?:el )?(?:portero|arquero|golero) /.test(t)) mejor = GEN_GLOSARIO.filter(function(c){ return c.id===(r.a===1 && r.d===1 ? 'unoxuno' : r.a > r.d ? 'superioridad' : 'reducido'); })[0];
+  if(mejor && mejor.id==='superioridad' && r.a===1 && r.d===1) mejor = GEN_GLOSARIO.filter(function(c){ return c.id==='unoxuno'; })[0];
+  if(mejor && mejor.id==='rondo' && r.a && r.d > r.a){ var x = r.a; r.a = r.d; r.d = x; }
+  r.concepto = mejor || GEN_GLOSARIO.filter(function(c){ return c.id==='parejas'; })[0];
+  r.seguro = punt > 0 || !!r.a;
+  r.mods = GEN_MOD.filter(function(m){ return m.p.some(function(p){ return genTiene(t, p); }); });
+  return r;
+}
+function genArmar(r){
+  var c = r.concepto, id = c.id, mod = r.mods.map(function(m){ return m.t; }).filter(Boolean).join(' ');
+  var tiene = function(k){ return r.mods.some(function(m){ return m.k===k; }); };
+  var T = {id:'gen_tmp', n:c.n, cancha:r.cancha || 'media', items:[], pasos:[], claves:c.claves || '', min:r.min || 15, como:''};
+  function it(a){ T.items.push(a); }
+  function paso(t, ar, mv){ var p = {t:t}; if(ar) p.ar = ar; if(mv) p.mv = mv; T.pasos.push(p); }
+  if(c.plantilla){
+    var base = PZ.plantillas.filter(function(x){ return x.id===c.plantilla; })[0];
+    T = JSON.parse(JSON.stringify(base)); T.id = 'gen_tmp'; if(r.min) T.min = r.min; return T;
+  }
+  if(id==='rondo'){
+    var A = Math.max(3, Math.min(8, r.a || 4)), D = Math.max(1, Math.min(3, r.d || 1)), cx = 15, cy = 15, R = 8;
+    T.cancha = 'cuadrado'; T.n = 'Rondo ' + A + ' contra ' + D;
+    it(['z','zona',cx,cy,0,0,R*2+6,R*2+6]);
+    var pts = [];
+    for(var i=0;i<A;i++){ var g = -Math.PI/2 + i*2*Math.PI/A; pts.push([+(cx+Math.cos(g)*R).toFixed(1), +(cy+Math.sin(g)*R).toFixed(1)]); it(['p'+i,'equipo',pts[i][0],pts[i][1],i+1]); }
+    for(var j=0;j<D;j++) it(['r'+j,'rival',cx + (j-(D-1)/2)*3, cy,0]);
+    if(tiene('comodin')) it(['cm','comodin',cx, cy-R-3.5]);
+    it(['b','balon',pts[0][0]+.9,pts[0][1]+.8]);
+    paso('El ' + 1 + ' la pasa al ' + 2 + '. Los del medio presionan. ' + mod, [['pase',pts[0][0],pts[0][1],pts[1][0],pts[1][1]]]);
+    paso('El 2 juega rápido lejos del defensor.', [['pase',pts[1][0],pts[1][1],pts[2][0],pts[2][1]]], {b:[pts[1][0]-.8,pts[1][1]+.8], r0:[cx+2,cy-1]});
+    paso('Si el del medio toca el balón, cambia con quien la perdió. 10 pases seguidos valen un punto.', null, {b:[pts[2][0]-.8,pts[2][1]-.6]});
+    T.como = 'Espacio de ' + (r.medida || '12 x 12 m') + '. ' + A + ' por fuera se pasan el balón y ' + D + ' en el medio intentan robarlo.';
+    T.facil = 'Más espacio o un comodín más'; T.dificil = 'Un toque o un defensor más';
+  } else if(id==='superioridad' || id==='unoxuno'){
+    var na = id==='unoxuno' ? 1 : Math.max(2, Math.min(5, r.a || 2)), nd = id==='unoxuno' ? 1 : Math.max(1, Math.min(na-1, r.d || na-1));
+    T.cancha = r.cancha==='area' ? 'area' : 'media'; var W = T.cancha==='area' ? 44 : 68, cx2 = W/2, y0 = T.cancha==='area' ? 26 : 36;
+    T.n = (id==='unoxuno' ? 'Duelo 1 contra 1' : na + ' contra ' + nd) + ' y definición';
+    it(['arco','arco',cx2,0.6]); it(['g','portero',cx2,3,1]);
+    var xs = []; for(var k=0;k<na;k++){ xs.push(+(cx2 + (k-(na-1)/2)*(na>2?11:20)).toFixed(1)); it(['a'+k,'equipo',xs[k],y0,[9,7,11,10,8][k]]); }
+    for(var q=0;q<nd;q++) it(['d'+q,'rival',+(cx2 + (q-(nd-1)/2)*10).toFixed(1), y0-12,[4,2,3,5][q]]);
+    it(['pl1','platillo',cx2-20,y0+4]); it(['pl2','platillo',cx2+20,y0+4]);
+    it(['b','balon',xs[0]+1.2,y0-1.2]);
+    if(id==='unoxuno'){
+      paso('El atacante conduce hacia el defensor. ' + mod, [['conduccion',xs[0],y0,xs[0]+1,y0-9]]);
+      paso('Cambio de ritmo: amague y sale por un lado.', [['conduccion',xs[0]+1,y0-9,xs[0]+8,y0-17]], {a0:[xs[0]+1,y0-9], b:[xs[0]+2,y0-10.2], d0:[xs[0]+1,y0-13]});
+      paso('Define cruzado y abajo.', [['tiro',xs[0]+8,y0-17,cx2-3,0.8]], {a0:[xs[0]+8,y0-17], b:[xs[0]+8.8,y0-18], d0:[xs[0]+5,y0-16]});
+    } else {
+      paso('El ' + 9 + ' conduce hacia un defensor para fijarlo. ' + mod, [['conduccion',xs[0],y0,xs[0]+2,y0-8],['carrera',xs[1],y0,xs[1],y0-16]]);
+      paso('Cuando el defensor sale, pase al compañero libre.', [['pase',xs[0]+2,y0-8,xs[1],y0-16]], {a0:[xs[0]+2,y0-8], b:[xs[0]+3,y0-9.2], a1:[xs[1],y0-16]});
+      paso('Define rápido antes de que llegue la ayuda.', [['tiro',xs[1],y0-16,cx2+3,0.8]], {b:[xs[1]-1,y0-15]});
+    }
+    T.como = (T.cancha==='area' ? 'Área grande' : 'Media cancha') + '. ' + na + ' atacantes contra ' + nd + ' defensor' + (nd>1?'es':'') + ' y el portero. Salen desde los platillos.';
+    T.facil = 'Defensor pasivo (solo camina)'; T.dificil = 'El defensor que recupera contraataca a mini arco';
+  } else if(id==='pared'){
+    T.cancha = 'area'; it(['arco','arco',22,0.6]); it(['g','portero',22,3,1]); it(['a','equipo',14,26,10]); it(['ap','comodin',22,17]); it(['d','rival',17,19,4]); it(['b','balon',15,25]);
+    paso('El 10 conduce y la juega al apoyo. ' + mod, [['pase',14.5,25,21.5,17.5],['carrera',14,26,25,13]]);
+    paso('El apoyo la devuelve de primera al espacio.', [['pase',22,17,25,12.5]], {b:[21.5,17.8], a:[25,13], d:[19,16]});
+    paso('Remate de primera.', [['tiro',25,12.5,19,0.8]], {b:[25.2,12]});
+    T.como = 'Área grande. Atacante, un apoyo de cara y un defensor que acompaña.'; T.facil = 'Sin defensor'; T.dificil = 'El apoyo también tiene marca';
+  } else if(id==='finalizacion'){
+    var base2 = JSON.parse(JSON.stringify(PZ.plantillas.filter(function(x){ return x.id==='fin'; })[0])); base2.id = 'gen_tmp'; base2.min = r.min || base2.min;
+    if(mod) base2.pasos[0].t += ' ' + mod; return base2;
+  } else if(id==='centros'){
+    T.cancha = 'media'; it(['arco','arco',34,0.6]); it(['g','portero',34,3,1]); it(['ex','equipo',60,24,7]); it(['f1','equipo',30,18,9]); it(['f2','equipo',40,20,11]); it(['d1','rival',33,9,4]); it(['c1','cono',60,14]); it(['b','balon',59,23]);
+    paso('El 7 conduce por la banda hasta el cono. ' + mod, [['conduccion',60,24,62,12],['carrera',30,18,31,7],['carrera',40,20,40,8]]);
+    paso('Centro tenso: el 9 ataca el primer palo y el 11 el segundo.', [['pase',62,12,38,7]], {ex:[62,12], b:[61.5,11], f1:[31,7], f2:[40,8]});
+    paso('Remate al arco y vuelven por fuera.', [['tiro',38,7,35,0.8]], {b:[38.5,7.5]});
+    T.como = 'Media cancha. Un extremo por la banda y dos que llegan al área.'; T.facil = 'Sin defensor'; T.dificil = 'Dos defensores y el portero sale';
+  } else if(id==='conduccion'){
+    var nc = Math.max(4, Math.min(8, r.conos || 5)); T.cancha = 'cuadrado'; T.n = 'Conducción entre ' + nc + ' conos';
+    var ar = [], px = 6;
+    for(var n2=0;n2<nc;n2++){ it(['c'+n2,'cono',+(6+n2*(18/(nc-1))).toFixed(1),15]); }
+    it(['j','equipo',2,15,1]); it(['j2','equipo',2,19,2]); it(['b','balon',3,15.6]);
+    for(var z=0;z<nc;z++){ var cx3 = 6+z*(18/(nc-1)), yy = z%2 ? 17.5 : 12.5; ar.push(['conduccion',px,z===0?15:(z%2?12.5:17.5),+cx3.toFixed(1),yy]); px = +cx3.toFixed(1); }
+    paso('Conduce en zigzag pasando cada cono. ' + mod, ar.slice(0, Math.ceil(ar.length/2)));
+    paso('Sigue hasta el final y vuelve conduciendo por fuera. Sale el siguiente.', ar.slice(Math.ceil(ar.length/2)), {j:[ar[Math.ceil(ar.length/2)-1][3], ar[Math.ceil(ar.length/2)-1][4]]});
+    if(/remat|tiro|arco|defin/.test(genNorm(r.texto))) T.pasos.push({t:'Al salir del último cono, remata al arco.'});
+    T.como = nc + ' conos en línea separados 2 metros. Salen en fila de a uno.'; T.facil = 'Conos más separados'; T.dificil = 'Solo con la pierna menos hábil o contra reloj';
+  } else if(id==='parejas'){
+    var np = Math.max(2, Math.min(4, r.jug ? Math.round(r.jug/2) : 3)); T.cancha = 'cuadrado';
+    var ars = [];
+    for(var w=0;w<np;w++){ var yy2 = 6 + w*(18/(np-1||1)); it(['a'+w,'equipo',6,+yy2.toFixed(1),w*2+1]); it(['e'+w,'equipo',24,+yy2.toFixed(1),w*2+2]); it(['b'+w,'balon',7.2,+(yy2+.6).toFixed(1)]); ars.push(['pase',6.5,+yy2.toFixed(1),23.5,+yy2.toFixed(1)]); }
+    T.items = T.items.map(function(x){ if(x[1]==='balon' && x[0]!=='b0') return null; return x; }).filter(Boolean).map(function(x){ if(x[0]==='b0') x[0] = 'b'; return x; });
+    paso('Pase con el borde interno al compañero de enfrente. ' + mod, ars);
+    paso('Control orientado hacia un lado y devuelve el pase.', ars.map(function(a){ return ['pase',a[3],a[4],a[1],a[2]]; }), {b:[23,6.6]});
+    T.como = np + ' parejas a 10 metros. Cada 2 minutos se cambia el tipo de pase.'; T.facil = 'Más cerca y con control libre'; T.dificil = 'Un toque o pase con la otra pierna';
+  } else if(id==='triangulo'){
+    T.cancha = 'cuadrado'; it(['c1','cono',15,5]); it(['c2','cono',25,23]); it(['c3','cono',5,23]); it(['a','equipo',15,5,1]); it(['b2','equipo',25,23,2]); it(['c','equipo',5,23,3]); it(['b','balon',15.8,6]);
+    paso('El 1 la pasa al 2 y corre a su cono. ' + mod, [['pase',15,5,25,23],['carrera',15,5,24,21]]);
+    paso('El 2 la pasa al 3 y sigue su pase.', [['pase',25,23,5,23],['carrera',25,23,6.5,21.5]], {b:[24.3,22.2], a:[24,21]});
+    paso('Sigue la rueda. A la señal, cambian de sentido.', null, {b:[5.8,22.2], b2:[6.5,21.5]});
+    T.como = 'Triángulo de conos a 12 metros. Pasa y sigue tu pase.'; T.facil = 'Dos balones menos, más tiempo'; T.dificil = 'Dos balones a la vez';
+  } else if(id==='reducido'){
+    var a2 = Math.max(2, Math.min(6, r.a || 3)), d2 = Math.max(2, Math.min(6, r.d || a2)); T.cancha = 'cuadrado'; T.n = 'Partido reducido ' + a2 + ' contra ' + d2;
+    it(['m1','miniarco',15,0.8,0,0]); it(['m2','miniarco',15,29.2,0,180]);
+    for(var u=0;u<a2;u++) it(['a'+u,'equipo',+(5 + u*(20/(a2-1||1))).toFixed(1), 21 - (u%2)*3, u+1]);
+    for(var v=0;v<d2;v++) it(['r'+v,'rival',+(5 + v*(20/(d2-1||1))).toFixed(1), 9 + (v%2)*3, 0]);
+    if(tiene('comodin')) it(['c','comodin',1.2,15]);
+    it(['b','balon',6,20.2]);
+    paso(a2 + ' contra ' + d2 + '. Gol en el mini arco del rival. ' + mod, [['pase',5,21,15,18],['carrera',25,21,25,10]]);
+    paso(/presion|perdida|transicion|contra/.test(genNorm(r.texto)) ? 'Al perder el balón, presionan los que estén cerca durante cinco segundos.' : 'Gol solo después de tres pases seguidos.', null, {b:[15.8,17.6]});
+    T.como = 'Espacio de ' + (r.medida || '30 x 30 m') + ' con dos mini arcos. Partidos de 3 minutos y se rota.'; T.facil = 'Comodín dentro del campo'; T.dificil = 'Dos toques y gol solo de primera';
+  } else if(id==='portero'){
+    T.cancha = 'area'; it(['arco','arco',22,0.6]); it(['g','portero',22,3,1]);
+    it(['p1','platillo',12,16]); it(['p2','platillo',22,18]); it(['p3','platillo',32,16]);
+    it(['t1','equipo',12,17,7]); it(['t2','equipo',22,19,9]); it(['t3','equipo',32,17,11]); it(['b','balon',12.8,15.4]);
+    paso('Remate desde la izquierda: el portero se coloca y ataja. ' + mod, [['tiro',12.8,15.4,17,0.8]], {g:[20,3]});
+    paso('Se levanta rápido y se coloca para el del centro.', [['tiro',22,18,25,0.8]], {g:[22,3], b:[22.6,17.4]});
+    paso('Remate desde la derecha. Caer de lado, nunca de espaldas.', [['tiro',32,16,27,0.8]], {g:[24,3], b:[31.4,15.4]});
+    T.como = 'Arco y tres rematadores en abanico a 16 metros. Rematan uno tras otro.'; T.facil = 'Balones a la mano, más lento'; T.dificil = 'Remates seguidos sin pausa';
+  } else if(id==='cabeceo'){
+    T.cancha = 'cuadrado'; var ary = [];
+    for(var h=0;h<3;h++){ var yy3 = 7 + h*8; it(['l'+h,'equipo',8,yy3,h*2+1]); it(['c'+h,'equipo',20,yy3,h*2+2]); ary.push(['pase',8,yy3,19.5,yy3]); }
+    it(['b','balon',8.8,7.6]);
+    paso('El compañero lanza con la mano por arriba. ' + mod, ary);
+    paso('Cabecea con la frente de vuelta a las manos del que lanzó.', ary.map(function(a){ return ['pase',a[3],a[4],a[1]+.5,a[2]]; }), {b:[19.4,7.6]});
+    T.como = 'Parejas a 6 metros. 10 cabezazos y cambian.'; T.facil = 'Sin saltar'; T.dificil = 'Saltando y hacia un lado';
+  } else if(id==='velocidad'){
+    T.cancha = 'cuadrado';
+    for(var e2=0;e2<4;e2++){ it(['s'+e2,'cono',6,5+e2*6.5]); it(['f'+e2,'cono',25,5+e2*6.5]); it(['j'+e2,'equipo',4.5,5+e2*6.5,e2+1]); }
+    paso('A la señal del profe, arrancan hasta el cono del frente. ' + mod, [0,1,2,3].map(function(e3){ return ['carrera',4.5,5+e3*6.5,24.5,5+e3*6.5]; }));
+    paso('Vuelven trotando por fuera. Cambia la posición de salida: sentados, de espaldas, acostados.', null, {j0:[24.5,5], j1:[24.5,11.5], j2:[24.5,18], j3:[24.5,24.5]});
+    T.como = 'Carriles de 20 metros. Series de 6 piques con 30 segundos de pausa.'; T.facil = 'Distancia más corta'; T.dificil = 'Con balón o con una señal de color';
+  } else if(id==='resistencia'){
+    T.cancha = 'cuadrado'; it(['c1','cono',4,4]); it(['c2','cono',26,4]); it(['c3','cono',26,26]); it(['c4','cono',4,26]); it(['j','equipo',4,6,1]); it(['j2','equipo',6,4,2]);
+    paso('Trote suave por el lado de abajo. ' + mod, [['carrera',4,4,26,4]]);
+    paso('Pique por el lado derecho.', [['carrera',26,4,26,26]], {j:[26,4.5]});
+    paso('Trote por arriba y caminando por el último lado. Se repite.', [['carrera',26,26,4,26]], {j:[26,25]});
+    T.como = 'Cuadrado de 20 x 20 m. 4 vueltas por serie, 3 series.'; T.facil = 'Caminar en vez de trotar'; T.dificil = 'Dos lados en pique';
+  }
+  if(tiene('portero') && T.items.every(function(x){ return x[1]!=='portero'; }) && ['media','area'].indexOf(T.cancha)>=0){ T.items.unshift(['g','portero',T.cancha==='area'?22:34,3,1]); }
+  if(!T.pasos.length) T.pasos.push({t:'Arma el ejercicio aquí.'});
+  return T;
+}
+function genEjercicio(texto){
+  var r = genEntender(texto), T = genArmar(r);
+  var vieja = PZ.plantillas.filter(function(x){ return x.id==='gen_tmp'; })[0]; if(vieja) PZ.plantillas.splice(PZ.plantillas.indexOf(vieja), 1);
+  PZ.plantillas.push(T);
+  var S = PZ.desdePlantilla('gen_tmp');
+  PZ.plantillas.splice(PZ.plantillas.indexOf(T), 1);
+  S.plantilla = 'vacia'; S.nombre = T.n; S.generado = true;
+  if(r.mods.length) S.claves = (S.claves ? S.claves + '\n' : '') + r.mods.map(function(m){ return m.t; }).filter(Boolean).join('\n');
+  return {S:S, r:r};
+}
+// Pantalla: el profe escribe o dicta (micrófono del teclado), la app propone, él lo revisa en la pizarra
+function genAbrir(cat){
+  var ej = ['Rondo 5 contra 2 a dos toques', '3 contra 2 con portero en media cancha', 'Conducción en zigzag con 6 conos y remate', 'Partido reducido 4 contra 4 con presión tras pérdida', 'Centros desde la banda y cabezazo', 'Trabajo de arquero con remates'];
+  var m = f2Modal('<div class="gen"><h2>✨ Crear ejercicio desde texto</h2><p class="f2-mute">Escribe lo que quieres hacer, o toca el micrófono del teclado y díctalo. La app lo arma en la pizarra.</p>' +
+    '<textarea id="genTx" maxlength="400" placeholder="Ej: rondo 4 contra 1 a un toque en un cuadrado de 12 por 12"></textarea>' +
+    '<div class="gen-ej">' + ej.map(function(x){ return '<button type="button" data-ej="' + escHtml(x) + '">' + escHtml(x) + '</button>'; }).join('') + '</div>' +
+    '<div class="f2-act"><button type="button" class="f2-btn" id="genGo">Armar ejercicio</button></div><div id="genRes"></div></div>');
+  var b = m.body, tx = b.querySelector('#genTx');
+  b.querySelectorAll('[data-ej]').forEach(function(x){ x.onclick = function(){ tx.value = x.dataset.ej; tx.focus(); }; });
+  b.querySelector('#genGo').onclick = function(){
+    if(!tx.value.trim()){ tx.focus(); return; }
+    var g = genEjercicio(tx.value), r = g.r, chips = [r.concepto.n];
+    if(r.a) chips.push(r.a + ' contra ' + r.d);
+    chips.push(PZ.canchas[g.S.cancha] ? PZ.canchas[g.S.cancha].nombre : g.S.cancha);
+    if(r.min) chips.push(r.min + ' min');
+    if(r.conos) chips.push(r.conos + ' conos');
+    r.mods.forEach(function(x){ chips.push(x.k); });
+    b.querySelector('#genRes').innerHTML = '<div class="gen-ok"><h4>Esto entendí</h4><div class="gen-ch">' + chips.map(function(c){ return '<span>' + escHtml(c) + '</span>'; }).join('') + '</div>' +
+      '<div class="gen-pv"></div>' +
+      '<p class="gen-warn">⚠️ ' + (r.seguro ? 'Lo armó la app con lo que escribiste. Puede cometer errores: revísalo y mueve lo que haga falta en la pizarra.' : 'No reconocí bien el ejercicio, así que armé uno de pases básico. Revísalo o escríbelo con otras palabras.') + '</p>' +
+      '<div class="f2-act"><button type="button" class="f2-btn" id="genAbrir">Abrir en la pizarra</button><button type="button" class="f2-btn gh" id="genOtra">Cambiar texto</button></div></div>';
+    b.querySelector('.gen-pv').appendChild(PZ.miniatura(g.S));
+    b.querySelector('#genOtra').onclick = function(){ b.querySelector('#genRes').innerHTML = ''; tx.focus(); };
+    b.querySelector('#genAbrir').onclick = function(){
+      m.cerrar();
+      PZ.abrir(g.S, {kick:'Generado · revísalo', jugadores:function(){ return pzJugadores(cat); }, deporte:function(){ return sportOf(cat); },
+        cambio:function(){ setTimeout(function(){ PZ.estado('guardado'); }, 300); }});
+    };
+  };
+  setTimeout(function(){ tx.focus(); }, 50);
+}
+
 function pzJugadores(cat){ return state.players.filter(function(p){ return p.categoria===cat; })
   .sort(function(a, b){ return a.name.localeCompare(b.name); })
   .map(function(p){ return {id:p.id, name:p.name, pos:posName(p.pos)}; }); }
