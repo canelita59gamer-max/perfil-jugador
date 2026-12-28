@@ -1910,6 +1910,10 @@
   .f2-goals{grid-template-columns:1fr}
   .f2-emo{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+#demoBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:99px;background:rgba(10,14,26,.94);box-shadow:0 8px 28px rgba(0,0,0,.5);font-size:12px;color:#c9d3e6;white-space:nowrap}
+#demoBar button{border:0;border-radius:99px;padding:9px 12px;min-height:36px;background:#c1f807;color:#0b1020;font:600 12.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+#demoBar button+button{background:#fff}
+@media (min-width:900px){#demoBar{bottom:20px}}
 /* ---------- cartas estilo FIFA en la lista y hitos rápidos ---------- */
 .cards-grid.f2g{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));justify-items:center;align-items:start;gap:18px 14px}
 .f2-cell{position:relative;width:100%;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;contain-intrinsic-size:auto 330px}
@@ -4995,6 +4999,10 @@ function f2HitoCheck(p){
   if(!Array.isArray(vistos)){ anotar(); return; } // primera vez en este celular: solo se anota
   var nuevas = ganadas.filter(function(b){ return vistos.indexOf(b.id)===-1; });
   if(!nuevas.length){ if(ids.length!==vistos.length) anotar(); return; }
+  f2HitoCelebrar(p, nuevas, anotar);
+}
+function f2HitoCelebrar(p, nuevas, anotar){
+  anotar = anotar || function(){};
   var b = nuevas[nuevas.length-1];
   var ov = document.createElement('div');
   ov.id = 'f2Hito'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label', f2Nombre1(p) + ' ganó un hito');
@@ -5007,6 +5015,26 @@ function f2HitoCheck(p){
   function cerrar(despues){ anotar(); ov.classList.remove('on'); setTimeout(function(){ ov.remove(); }, 300); if(despues) despues(); }
   ov.onclick = function(e){ if(e.target===ov) cerrar(); };
   ov.querySelectorAll('[data-a]').forEach(function(x){ x.onclick = function(){ if(x.dataset.a==='share') cerrar(function(){ f2Compartir(p); }); else cerrar(); }; });
+}
+/* ---------- barra del modo demostración ---------- */
+function demoBarra(){
+  if(typeof DEMO==='undefined' || !DEMO || document.getElementById('demoBar')) return;
+  var bar = document.createElement('div');
+  bar.id = 'demoBar';
+  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Hito a la familia</button>';
+  document.body.appendChild(bar);
+  function jugador(){ var l = categoryPlayers(); return l.length ? l[Math.min(2, l.length-1)] : null; }
+  bar.onclick = function(e){
+    var b = e.target.closest('[data-d]'); if(!b) return;
+    var p = jugador(); if(!p) return;
+    if(b.dataset.d==='sobre'){ f2Sobre(p, Math.max(40, p.valoracion - 6), null); return; }
+    var idea = F2_HITOS_IDEAS[0];
+    if(!f2Manuales(p.categoria).some(function(x){ return x.id===idea.id; }))
+      f2GuardarInsignia({id:idea.id, n:idea.n, e:idea.e, t:'propia', c:idea.c, own:idea.own}, false, p.categoria, false);
+    p.dadas = p.dadas || {}; p.dadas[idea.id] = todayStr(); persist(); f2Memo = {};
+    var hb = f2Todas(p.categoria).filter(function(x){ return x.id===idea.id; })[0];
+    ntAviso('<div><b>🏅 ' + escHtml(f2Nombre1(p)) + ' ganó: ' + escHtml(idea.n) + '</b><br>Así le llega la notificación a la familia en el celular.</div>', 'Abrir', function(){ f2HitoCelebrar(p, [hb]); });
+  };
 }
 function f2EditarMetas(){
   var ms = f2Clone(f2Metas());
@@ -7358,6 +7386,7 @@ function revealOnScroll(root){
 
 function render(){
   showCookieNotice();
+  demoBarra();
   if(privMode){
     document.getElementById('appRoot').style.display = 'none';
     document.getElementById('landingRoot').style.display = 'block';
@@ -10320,7 +10349,7 @@ if(!location.hash && yaInstalada()){
 var DEMO = /[?&]demo\b/.test(location.search);
 if(DEMO){
   STORAGE_KEY = 'arena_demo_v1';
-  DEFAULT_CLUB = {id:'demo', nombre:'Club de ejemplo', tagline:'Modo demostración · datos inventados', colores:{acento:'#f65334', base:'#0e1736'}, estado:'activo', cupos:200};
+  DEFAULT_CLUB = {id:'demo', nombre:'Club de ejemplo', tagline:'Modo demostración · datos inventados', colores:{acento:'#f65334', base:'#0e1736'}, estado:'activo', cupos:200, entrenos:true, partidos:true};
   DEFAULT_CLUB_ID = 'demo';
   currentUser = {email:'demo@ejemplo.com', role:'admin', categoria:null, club:'demo'};
   if(!/^#\/[a-z]/.test(location.hash)) history.replaceState(null, '', location.search + '#/demo');
