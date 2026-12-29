@@ -2398,6 +2398,12 @@ span.attr-emo{cursor:default}
 .pt-eq img,.pt-escudo{width:44px;height:44px;border-radius:50%;object-fit:contain;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .pt-escudo{display:grid;place-items:center;font:600 20px var(--font-display);color:var(--ink-muted)}
 .pt-eq b{font-size:12.5px;font-weight:700;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pt-abierto{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:11px 14px;border-radius:14px;background:rgba(95,211,155,.1);border:1px solid rgba(95,211,155,.35);font-size:13.5px}
+.pt-abierto.otro{background:rgba(245,185,74,.1);border-color:rgba(245,185,74,.45)}
+.pt-abierto span{flex:1;min-width:180px}.pt-abierto button{border:0;border-radius:999px;padding:8px 14px;font:600 13px var(--font-body);background:var(--ink);color:var(--navy-950);cursor:pointer}
+.pt-gol input.num{width:64px;background:transparent;border:1px solid transparent;border-radius:10px;color:inherit;padding:0;-moz-appearance:textfield}
+.pt-gol input.num:focus{border-color:var(--border-strong);outline:none}.pt-gol input.num::-webkit-inner-spin-button,.pt-gol input.num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pt-sets{text-align:center;font-size:13px;opacity:.8;margin-top:6px}
 .pt-gol{display:flex;align-items:center;gap:8px}
 .pt-gol .num{font:600 46px/1 var(--font-display);font-variant-numeric:tabular-nums;min-width:30px;text-align:center}
 .pt-gol button{width:34px;height:34px;border-radius:50%;border:1px solid var(--border-strong);background:rgba(255,255,255,.04);color:var(--ink);font:600 18px/1 var(--font-body);cursor:pointer;transition:transform .35s var(--ease-spring)}
@@ -3634,23 +3640,24 @@ function renderEntrenamiento(){
     '<div class="view-head">' +
       '<div><span class="pill">' + (programado ? 'Día programado' : 'Día no programado') + '</span>' +
       '<h1 style="margin-top:8px;">Entrenamiento del día</h1>' +
-      '<p>Configura qué días entrena el equipo, elige la fecha y marca si hubo entrenamiento ese día — puede que un día programado no se dé, o que se agregue uno extra.</p></div>' +
+      '<p>Primero marca si hubo entrenamiento. Luego el plan con la pizarra y al final la asistencia.</p></div>' +
     '</div>' +
     '<div class="focus-box">' +
-      '<div class="focus-title">Días de entrenamiento programados</div>' +
-      '<div class="focus-chips" id="scheduleChips"></div>' +
-    '</div>' +
-    '<div class="focus-box">' +
-      '<div class="focus-title">Fecha a registrar</div>' +
+      '<div class="focus-title">¿Hubo entrenamiento?</div>' +
       '<input type="date" id="trainingDateInput" class="cat-select" value="' + trainingDate + '" style="margin-bottom:12px;" />' +
       '<div><div class="attend-toggle" style="display:inline-flex;">' +
         '<button class="on-yes' + (day.held===true?' sel':'') + '" id="heldYes">Hubo entrenamiento</button>' +
         '<button class="on-no' + (day.held===false?' sel':'') + '" id="heldNo">No hubo entrenamiento</button>' +
       '</div></div>' +
       (day.held===false ? '<textarea class="fb-textarea" id="reasonInput" style="margin-top:10px;" placeholder="¿Por qué no hubo entrenamiento? (opcional — aplazado, lluvia, festivo…)">' + (day.reason||'') + '</textarea>' : '') +
+    '</div>' +
+    '<div class="focus-box">' +
+      '<div class="focus-title">Días que entrena el equipo</div>' +
+      '<div class="focus-chips" id="scheduleChips"></div>' +
     '</div>';
 
-  if(entrenosActivos()) el.insertBefore(renderPlanDia(), el.children[1]);
+  // orden: si hubo entrenamiento → días → plan con la pizarra → qué se trabajó y asistencia
+  if(entrenosActivos() && day.held!==false) el.appendChild(renderPlanDia());
   var schedWrap = el.querySelector('#scheduleChips');
   WEEKDAYS.forEach(function(label, idx){
     var chip = document.createElement('button');
@@ -3728,6 +3735,7 @@ function renderEntrenamiento(){
       chip.onclick = function(){
         day.focus[a.key] = !day.focus[a.key];
         persist();
+        if(PL.plan && PL.plan.publicado && PL.plan.fecha===trainingDate && PL.plan.categoria===activeCategoria()) plGuardar(PL.plan);
         render();
       };
       chip.dataset.k = a.key;
@@ -4068,17 +4076,23 @@ function jugaronEn(dateStr){
   return out;
 }
 
+var matchDateTocada = false;
 function renderPartido(){
   var el = document.createElement('div');
+  var abiertoCat = ptAbierto(activeCategoria());
+  if(abiertoCat && !matchDateTocada) matchDate = abiertoCat; // al volver a la app sigue el partido que quedó abierto
   var loggedDates = allMatchDates();
   var L = getLineup(matchDate);
+  if(Object.keys(L.asign || {}).length){ ptAutoAbrir(activeCategoria(), matchDate); abiertoCat = ptAbierto(activeCategoria()); }
   var cat = activeCategoria();
   el.innerHTML =
     '<div class="view-head">' +
       '<div><h1>Partido del día</h1>' +
-      '<p>Arma la alineación en la cancha, marca qué suplentes entraron y califica solo a los que jugaron. Puede registrar más de un partido en la semana — cada uno con su propia fecha.</p></div>' +
+      '<p>Antes del partido: rival y alineación. Durante: el marcador. Después: calificación, resumen y jugadas. Todo se guarda solo.</p></div>' +
     '</div>' +
     '<div class="focus-box">' +
+      (abiertoCat===matchDate ? '<div class="pt-abierto"><span><b>Partido en curso.</b> Sigue aquí aunque cierres la app, hasta que lo cierres.</span><button type="button" id="ptCerrar">Cerrar partido</button></div>'
+        : abiertoCat ? '<div class="pt-abierto otro"><span>Tienes abierto el partido del <b>' + escHtml(fmtDate(abiertoCat)) + '</b>.</span><button type="button" id="ptIrAbierto">Ir a ese partido</button></div>' : '') +
       '<div class="focus-title">Fecha del partido</div>' +
       '<input type="date" id="matchDateInput" class="cat-select" value="' + matchDate + '" />' +
       (loggedDates.length ? '<div class="focus-title" style="margin-top:14px;">Partidos ya registrados</div><div class="focus-chips" id="loggedDates"></div>' : '') +
@@ -4110,14 +4124,18 @@ function renderPartido(){
     '</div>' +
     '<div id="matchRows"></div>';
 
-  el.querySelector('#matchDateInput').onchange = function(e){ matchDate = e.target.value; render(); };
+  el.querySelector('#matchDateInput').onchange = function(e){ matchDate = e.target.value; matchDateTocada = true; render(); };
+  var pc = el.querySelector('#ptCerrar'); if(pc) pc.onclick = function(){
+    if(pc.dataset.ok!=='1'){ pc.dataset.ok = '1'; pc.textContent = '¿Cerrar? Toca otra vez'; return; }
+    ptCerrarPartido(cat); matchDateTocada = true; pgAviso('Partido cerrado. Lo puedes volver a abrir desde "Partidos ya registrados".'); render(); };
+  var pia = el.querySelector('#ptIrAbierto'); if(pia) pia.onclick = function(){ matchDate = abiertoCat; matchDateTocada = false; render(); };
   if(loggedDates.length){
     var chipsWrap = el.querySelector('#loggedDates');
     loggedDates.forEach(function(d){
       var chip = document.createElement('button');
       chip.className = 'focus-chip' + (d===matchDate ? ' on' : '');
       chip.textContent = fmtDate(d);
-      chip.onclick = function(){ matchDate = d; render(); };
+      chip.onclick = function(){ matchDate = d; matchDateTocada = true; render(); };
       chipsWrap.appendChild(chip);
     });
   }
@@ -4352,7 +4370,7 @@ function renderPartido(){
   }
 
   fillForms(); pintar();
-  if(partidosActivos()) el.insertBefore(renderPartidoFicha(L), el.children[2]);
+  if(partidosActivos()){ var fi = renderPartidoFicha(L); el.insertBefore(fi, el.children[2]); if(fi._abajo) el.appendChild(fi._abajo); }
   return el;
 }
 
@@ -8909,7 +8927,36 @@ var PL_PARTES = [{k:'cal', n:'Calentamiento', c:'#5f7bd9', sub:'Activar el cuerp
 var PL_TEMAS = {futbol:['Pase','Control','Conducción','Regate','Definición','Defensa','Presión','Táctica','Balón parado','Resistencia','Velocidad','Coordinación'],
   voleibol:['Saque','Recepción','Armado','Ataque','Bloqueo','Defensa','Táctica','Resistencia','Velocidad','Coordinación']};
 var PL_VER = [{k:'temas', n:'Solo los temas', d:'Ej: "Se trabajó pase y definición". Sin dibujos.'}, {k:'ejercicios', n:'Temas y ejercicios con dibujo', d:'Ven el nombre y el dibujo de cada ejercicio.'}, {k:'todo', n:'Todo, con la jugada animada', d:'Pueden ver la jugada paso a paso desde su celular.'}];
-function entrenosActivos(){ var c = currentClub(); return !!(window.db && c && c.entrenos); }
+// En la demo no hay Firebase: el plan y el partido se guardan en este celular con la misma forma, para que se vea igual que la app real.
+var DEMO_DB = (function(){
+  var oyentes = {};
+  function leer(r){ try{ return JSON.parse(localStorage.getItem('demo_db_' + r) || 'null'); }catch(e){ return null; } }
+  function escribir(r, v){ try{ if(v===null) localStorage.removeItem('demo_db_' + r); else localStorage.setItem('demo_db_' + r, JSON.stringify(v)); }catch(e){} avisar(r); }
+  function snapDoc(r){ var v = leer(r); return {id:r.split('/').pop(), exists:v!==null, data:function(){ return v ? JSON.parse(JSON.stringify(v)) : undefined; }, metadata:{hasPendingWrites:false}}; }
+  function hijos(col){ var out = []; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(k.indexOf('demo_db_' + col + '/')===0 && k.slice(('demo_db_' + col + '/').length).indexOf('/')===-1) out.push(k.slice(8)); } }catch(e){} return out; }
+  function snapCol(col, filtro){ var docs = hijos(col).map(snapDoc).filter(function(d){ return !filtro || filtro(d.data()); }); return {docs:docs, empty:!docs.length, size:docs.length, forEach:function(f){ docs.forEach(f); }, metadata:{hasPendingWrites:false}}; }
+  function avisar(r){ Object.keys(oyentes).forEach(function(k){ if(r===k || r.indexOf(k + '/')===0) oyentes[k].forEach(function(f){ setTimeout(f, 0); }); }); }
+  function oir(k, f){ (oyentes[k] = oyentes[k] || []).push(f); setTimeout(f, 0); return function(){ oyentes[k] = (oyentes[k] || []).filter(function(x){ return x!==f; }); }; }
+  function docRef(r){ return {id:r.split('/').pop(), path:r,
+    get:function(){ return Promise.resolve(snapDoc(r)); },
+    set:function(v, o){ escribir(r, o && o.merge ? Object.assign(leer(r) || {}, v) : v); return Promise.resolve(); },
+    delete:function(){ escribir(r, null); return Promise.resolve(); },
+    onSnapshot:function(cb){ return oir(r, function(){ cb(snapDoc(r)); }); }}; }
+  function colRef(c, filtro){ return {
+    doc:function(id){ return docRef(c + '/' + (id || ('d' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)))); },
+    get:function(){ return Promise.resolve(snapCol(c, filtro)); },
+    where:function(campo, op, val){ return colRef(c, function(d){ var x = d && d[campo]; return op==='>=' ? x >= val : op==='==' ? x===val : true; }); },
+    onSnapshot:function(cb){ return oir(c, function(){ cb(snapCol(c, filtro)); }); }}; }
+  return {doc:docRef, collection:colRef, batch:function(){ var ops = []; return {set:function(ref, v, o){ ops.push(function(){ return ref.set(v, o); }); }, delete:function(ref){ ops.push(function(){ return ref.delete(); }); }, commit:function(){ ops.forEach(function(f){ f(); }); return Promise.resolve(); }}; }};
+})();
+function pdb(){ return window.db || DEMO_DB; }
+function entrenosActivos(){ var c = currentClub(); return !!((window.db || DEMO) && c && c.entrenos); }
+// Los temas que ven las familias salen de "¿Qué se trabajó este día?" (ya no se marcan dos veces)
+function plTemasDia(cat, fecha){
+  var d = (state.trainingDays || {})[cat + '::' + fecha];
+  var f = (d && d.focus) || {};
+  return attrsFor(cat).filter(function(a){ return f[a.key]; }).map(function(a){ return a.label; });
+}
 function plId(cat, fecha){ return (String(cat) + '__' + fecha).replace(/[\/\s.#$\[\]]/g, '_'); }
 function plVacio(cat, fecha){ return {categoria:cat, fecha:fecha, temas:[], partes:{cal:[], pri:[], vc:[]}, ver:'temas', publicado:false}; }
 function plSoltar(){ if(PL.unsub){ try{ PL.unsub(); }catch(e){} } PL.unsub = null; PL.clave = null; PL.plan = null; PL.cargado = false;
@@ -8918,7 +8965,7 @@ function plEscuchar(cat, fecha){
   if(PL.bClub!==sessionEnteredClub){
     if(PL.bUnsub){ try{ PL.bUnsub(); }catch(e){} }
     PL.bClub = sessionEnteredClub;
-    PL.bUnsub = db.collection(clubPath('ejercicios')).onSnapshot(function(s){
+    PL.bUnsub = pdb().collection(clubPath('ejercicios')).onSnapshot(function(s){
       PL.biblio = s.docs.map(function(d){ var v = d.data(); v.id = d.id; return v; }).sort(function(a, b){ return (b.actualizado||0) - (a.actualizado||0); });
       PZ.refrescarFilas(); if(currentView==='entrenamiento' && !isTyping() && plPizarraCerrada()) safeRender();
     }, function(e){ console.error('Entrenamiento: no se pudieron leer los ejercicios del club', e); });
@@ -8927,7 +8974,7 @@ function plEscuchar(cat, fecha){
   if(PL.clave===clave) return;
   if(PL.unsub){ try{ PL.unsub(); }catch(e){} }
   PL.clave = clave; PL.plan = null; PL.cargado = false;
-  PL.unsub = db.doc(clubPath('planes/' + plId(cat, fecha))).onSnapshot(function(d){
+  PL.unsub = pdb().doc(clubPath('planes/' + plId(cat, fecha))).onSnapshot(function(d){
     if(d.metadata.hasPendingWrites) return;
     PL.plan = d.exists ? d.data() : null; PL.cargado = true;
     if(currentView==='entrenamiento' && !isTyping() && plPizarraCerrada()) safeRender();
@@ -9483,10 +9530,11 @@ function plGuardar(plan, inmediato){
   function hacer(){
     var id = plId(plan.categoria, plan.fecha);
     plan.actualizado = Date.now(); plan.autor = (currentUser && currentUser.email) || '';
+    var tm = plTemasDia(plan.categoria, plan.fecha); if(tm.length || !(plan.temas || []).length) plan.temas = tm;
     var limpio = {categoria:plan.categoria, fecha:plan.fecha, temas:plan.temas, partes:plan.partes, ver:plan.ver, publicado:!!plan.publicado, autor:plan.autor, actualizado:plan.actualizado};
-    var b = db.batch();
-    b.set(db.doc(clubPath('planes/' + id)), JSON.parse(JSON.stringify(limpio)));
-    if(plan.publicado) b.set(db.doc(clubPath('planesPub/' + id)), JSON.parse(JSON.stringify(plPublico(plan))));
+    var b = pdb().batch();
+    b.set(pdb().doc(clubPath('planes/' + id)), JSON.parse(JSON.stringify(limpio)));
+    if(plan.publicado) b.set(pdb().doc(clubPath('planesPub/' + id)), JSON.parse(JSON.stringify(plPublico(plan))));
     return b.commit().then(function(){ PZ.estado('guardado'); }).catch(function(e){ PZ.estado('error'); console.error('Entrenamiento: no se pudo guardar el plan', e); });
   }
   if(inmediato) return hacer();
@@ -9504,13 +9552,13 @@ function plAbrirEj(plan, parte, i){
     deporte: function(){ return sportOf(plan.categoria); },
     cambio: function(Sx){ e.S = Sx; e.nombre = Sx.nombre || 'Ejercicio'; plGuardar(plan); },
     guardarBiblio: function(Sx){
-      var ref = Sx.mioId ? db.doc(clubPath('ejercicios/' + Sx.mioId)) : db.collection(clubPath('ejercicios')).doc();
+      var ref = Sx.mioId ? pdb().doc(clubPath('ejercicios/' + Sx.mioId)) : pdb().collection(clubPath('ejercicios')).doc();
       var d = {nombre:(Sx.nombre || 'Ejercicio').slice(0, 80), autor:(currentUser && currentUser.email) || '', formacion:!!Sx.esFormacion, categoria:Sx.esFormacion ? plan.categoria : '',
         S:pzParaBiblio(Sx), actualizado:Date.now()};
       if(!Sx.mioId) d.creado = Date.now();
       return ref.set(d, {merge:true}).then(function(){ return ref.id; });
     },
-    borrarBiblio: function(id){ db.doc(clubPath('ejercicios/' + id)).delete().catch(function(e){ console.error('No se pudo quitar el ejercicio', e); }); },
+    borrarBiblio: function(id){ pdb().doc(clubPath('ejercicios/' + id)).delete().catch(function(e){ console.error('No se pudo quitar el ejercicio', e); }); },
     alCerrar: function(){ plGuardar(plan, true); render(); }
   });
 }
@@ -9553,9 +9601,7 @@ function renderPlanDia(){
   if(!PL.plan) PL.plan = plVacio(cat, trainingDate);
   var plan = PL.plan; ['cal','pri','vc'].forEach(function(k){ if(!plan.partes[k]) plan.partes[k] = []; });
   var temas = PL_TEMAS[sportOf(cat)] || PL_TEMAS.futbol;
-  var h = '<div class="focus-title">Plan del entrenamiento</div><div class="pl">' +
-    '<div><div style="font-size:13px;color:var(--ink-muted);margin-bottom:8px">¿Qué se trabaja hoy? Es lo primero que ven las familias.</div><div class="pl-temas">' +
-    temas.map(function(t){ return '<button class="focus-chip' + (plan.temas.indexOf(t)!==-1 ? ' on' : '') + '" data-tema="' + escHtml(t) + '">' + escHtml(t) + '</button>'; }).join('') + '</div></div>';
+  var h = '<div class="focus-title">Plan del entrenamiento · pizarra</div><div class="pl">';
   PL_PARTES.forEach(function(P){
     var lista = plan.partes[P.k], min = lista.reduce(function(a, e){ return a + (parseInt(e.S && e.S.min, 10) || 0); }, 0);
     h += '<div class="pl-parte"><div class="ph"><i style="background:' + P.c + '"></i><b>' + P.n + '</b><small>' + (min ? min + ' min' : P.sub) + '</small></div>';
@@ -9582,10 +9628,11 @@ function renderPlanDia(){
   var fb = box.querySelector('[data-forma]'); if(fb) fb.onclick = function(){ var f = plFormacion(cat); if(f) plAgregar(plan, 'pri', f.S, f.nombre, false); };
   [].slice.call(box.querySelectorAll('[data-ver]')).forEach(function(b){ b.onclick = function(){ plan.ver = b.getAttribute('data-ver'); plGuardar(plan, true); render(); }; });
   var pb = box.querySelector('[data-publicar]'); if(pb) pb.onclick = function(){
-    if(!plan.temas.length && !plan.partes.cal.length && !plan.partes.pri.length && !plan.partes.vc.length){ pgAviso('Elige al menos un tema o agrega un ejercicio.'); return; }
+    plan.temas = plTemasDia(cat, trainingDate);
+    if(!plan.temas.length && !plan.partes.cal.length && !plan.partes.pri.length && !plan.partes.vc.length){ pgAviso('Agrega un ejercicio o marca abajo qué se trabajó.'); return; }
     plan.publicado = true; plGuardar(plan, true).then(function(){ pgAviso('Publicado: las familias de la ' + cat + ' ya lo ven.'); render(); }); };
   var db2 = box.querySelector('[data-despublicar]'); if(db2) db2.onclick = function(){
-    plan.publicado = false; plGuardar(plan, true); db.doc(clubPath('planesPub/' + plId(plan.categoria, plan.fecha))).delete().catch(function(){}); pgAviso('Las familias ya no lo ven.'); render(); };
+    plan.publicado = false; plGuardar(plan, true); pdb().doc(clubPath('planesPub/' + plId(plan.categoria, plan.fecha))).delete().catch(function(){}); pgAviso('Las familias ya no lo ven.'); render(); };
   return box;
 }
 
@@ -9596,7 +9643,7 @@ function famEntrenos(cat){
   if(FENT.clave!==clave){
     if(FENT.unsub){ try{ FENT.unsub(); }catch(e){} }
     FENT.clave = clave; FENT.lista = null;
-    FENT.unsub = db.collection(clubPath('planesPub')).where('fecha', '>=', desde).onSnapshot(function(s){
+    FENT.unsub = pdb().collection(clubPath('planesPub')).where('fecha', '>=', desde).onSnapshot(function(s){
       FENT.lista = s.docs.map(function(d){ return d.data(); }).filter(function(p){ return p.categoria===cat; }).sort(function(a, b){ return b.fecha.localeCompare(a.fecha); });
       if(currentView==='mio' && !isTyping()) safeRender();
     }, function(e){ console.error('No se pudieron leer los entrenamientos publicados', e); FENT.lista = []; });
@@ -9629,14 +9676,29 @@ function renderFamEntrenos(p){
 // partidos/{cat__fecha} (privado del cuerpo técnico) · partidosPub/{mismo id} (lo que ve la familia, solo si se publicó)
 var PT = {clave:null, doc:null, cargado:false, unsub:null, t:null};
 var PT_VER = [{k:'marcador', n:'Resultado y resumen', d:'El marcador, el rival y lo que escribió el profe.'}, {k:'jugadas', n:'Todo, con las jugadas', d:'Además ven las jugadas clave animadas y el video.'}];
-function partidosActivos(){ var c = currentClub(); return !!(window.db && c && c.partidos); }
-function ptVacio(cat, fecha){ return {categoria:cat, fecha:fecha, rival:'', local:true, nos:0, ellos:0, resumen:'', jugadas:[], ver:'marcador', publicado:false}; }
+function partidosActivos(){ var c = currentClub(); return !!((window.db || DEMO) && c && c.partidos); }
+function ptVacio(cat, fecha){ return {categoria:cat, fecha:fecha, rival:'', local:true, nos:0, ellos:0, sets:'', resumen:'', jugadas:[], ver:'marcador', publicado:false}; }
+function ptVoley(m){ return sportOf(m.categoria)==='voleibol'; }
+// "25-20, 18-25, 15-12" → sets ganados por cada lado
+function ptLeerSets(t){
+  var a = 0, b = 0, n = 0;
+  String(t || '').split(/[,;\s]+/).forEach(function(p){ var x = /^(\d{1,2})[-–:](\d{1,2})$/.exec(p); if(x){ n++; if(+x[1] > +x[2]) a++; else if(+x[2] > +x[1]) b++; } });
+  return n ? {nos:a, ellos:b} : null;
+}
+// Partido abierto: se queda en pantalla aunque se cierre la app, hasta que el profe lo cierre.
+function ptAbiertoKey(cat){ return 'arena_ptab_' + sessionEnteredClub + '_' + cat; }
+function ptAbierto(cat){ try{ return localStorage.getItem(ptAbiertoKey(cat)) || ''; }catch(e){ return ''; } }
+function ptCerrado(cat, fecha){ try{ return localStorage.getItem(ptAbiertoKey(cat) + '_c_' + fecha)==='1'; }catch(e){ return false; } }
+function ptAbrirPartido(cat, fecha){ try{ localStorage.setItem(ptAbiertoKey(cat), fecha); localStorage.removeItem(ptAbiertoKey(cat) + '_c_' + fecha); }catch(e){} }
+// se abre solo cuando el profe empieza un partido de hoy o de más adelante (y no lo había cerrado)
+function ptAutoAbrir(cat, fecha){ if(!ptAbierto(cat) && fecha >= todayStr() && !ptCerrado(cat, fecha)) ptAbrirPartido(cat, fecha); }
+function ptCerrarPartido(cat){ try{ var f = localStorage.getItem(ptAbiertoKey(cat)); if(f) localStorage.setItem(ptAbiertoKey(cat) + '_c_' + f, '1'); localStorage.removeItem(ptAbiertoKey(cat)); }catch(e){} }
 function ptSoltar(){ if(PT.unsub){ try{ PT.unsub(); }catch(e){} } PT.unsub = null; PT.clave = null; PT.doc = null; PT.cargado = false; }
 function ptEscuchar(cat, fecha){
   var clave = sessionEnteredClub + '|' + plId(cat, fecha);
   if(PT.clave===clave) return;
   ptSoltar(); PT.clave = clave;
-  PT.unsub = db.doc(clubPath('partidos/' + plId(cat, fecha))).onSnapshot(function(d){
+  PT.unsub = pdb().doc(clubPath('partidos/' + plId(cat, fecha))).onSnapshot(function(d){
     if(d.metadata.hasPendingWrites) return;
     PT.doc = d.exists ? d.data() : null; PT.cargado = true;
     if(currentView==='partido' && !isTyping() && plPizarraCerrada()) safeRender();
@@ -9645,7 +9707,7 @@ function ptEscuchar(cat, fecha){
 function ptVideo(u){ u = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u.slice(0, 400) : ''; }
 function ptResultado(m){ if(m.nos>m.ellos) return {t:'Ganamos', c:'gana'}; if(m.nos<m.ellos) return {t:'Perdimos', c:'pierde'}; return {t:'Empate', c:'empata'}; }
 function ptPublico(m){
-  return {categoria:m.categoria, fecha:m.fecha, rival:m.rival || '', local:!!m.local, nos:m.nos || 0, ellos:m.ellos || 0, resumen:m.resumen || '', ver:m.ver,
+  return {categoria:m.categoria, fecha:m.fecha, rival:m.rival || '', local:!!m.local, nos:m.nos || 0, ellos:m.ellos || 0, sets:String(m.sets || '').slice(0, 60), resumen:m.resumen || '', ver:m.ver,
     jugadas: m.ver==='jugadas' ? (m.jugadas || []).map(function(j){ return {nombre:j.nombre || 'Jugada', video:ptVideo(j.video), S:j.S ? plFam(j.S) : null}; }) : [],
     actualizado:Date.now()};
 }
@@ -9654,12 +9716,13 @@ function ptGuardar(m, inmediato){
   function hacer(){
     var id = plId(m.categoria, m.fecha);
     m.actualizado = Date.now(); m.autor = (currentUser && currentUser.email) || '';
-    var limpio = {categoria:m.categoria, fecha:m.fecha, rival:String(m.rival || '').slice(0, 60), local:!!m.local, nos:Math.max(0, Math.min(99, m.nos|0)), ellos:Math.max(0, Math.min(99, m.ellos|0)),
+    ptAutoAbrir(m.categoria, m.fecha);
+    var limpio = {categoria:m.categoria, fecha:m.fecha, rival:String(m.rival || '').slice(0, 60), local:!!m.local, nos:Math.max(0, Math.min(99, m.nos|0)), ellos:Math.max(0, Math.min(99, m.ellos|0)), sets:String(m.sets || '').slice(0, 60),
       resumen:String(m.resumen || '').slice(0, 1200), jugadas:(m.jugadas || []).slice(0, 8).map(function(j){ return {nombre:String(j.nombre || 'Jugada').slice(0, 80), video:ptVideo(j.video), S:j.S || null}; }),
       ver:m.ver==='jugadas' ? 'jugadas' : 'marcador', publicado:!!m.publicado, autor:m.autor, actualizado:m.actualizado};
-    var b = db.batch();
-    b.set(db.doc(clubPath('partidos/' + id)), JSON.parse(JSON.stringify(limpio)));
-    if(m.publicado) b.set(db.doc(clubPath('partidosPub/' + id)), JSON.parse(JSON.stringify(ptPublico(limpio))));
+    var b = pdb().batch();
+    b.set(pdb().doc(clubPath('partidos/' + id)), JSON.parse(JSON.stringify(limpio)));
+    if(m.publicado) b.set(pdb().doc(clubPath('partidosPub/' + id)), JSON.parse(JSON.stringify(ptPublico(limpio))));
     return b.commit().then(function(){ PZ.estado('guardado'); }).catch(function(e){ PZ.estado('error'); console.error('Partido: no se pudo guardar la ficha', e); pgAviso('No se pudo guardar. Revisa la conexión.'); });
   }
   if(inmediato) return hacer();
@@ -9687,25 +9750,27 @@ function ptAbrirJugada(m, i){
     deporte: function(){ return sportOf(m.categoria); },
     cambio: function(Sx){ j.S = Sx; j.nombre = Sx.nombre || 'Jugada'; ptGuardar(m); },
     guardarBiblio: function(Sx){
-      var ref = Sx.mioId ? db.doc(clubPath('ejercicios/' + Sx.mioId)) : db.collection(clubPath('ejercicios')).doc();
+      var ref = Sx.mioId ? pdb().doc(clubPath('ejercicios/' + Sx.mioId)) : pdb().collection(clubPath('ejercicios')).doc();
       var d = {nombre:(Sx.nombre || 'Jugada').slice(0, 80), autor:(currentUser && currentUser.email) || '', formacion:!!Sx.esFormacion, categoria:Sx.esFormacion ? m.categoria : '', S:pzParaBiblio(Sx), actualizado:Date.now()};
       if(!Sx.mioId) d.creado = Date.now();
       return ref.set(d, {merge:true}).then(function(){ return ref.id; });
     },
-    borrarBiblio: function(id){ db.doc(clubPath('ejercicios/' + id)).delete().catch(function(e){ console.error('No se pudo quitar el ejercicio', e); }); },
+    borrarBiblio: function(id){ pdb().doc(clubPath('ejercicios/' + id)).delete().catch(function(e){ console.error('No se pudo quitar el ejercicio', e); }); },
     alCerrar: function(){ ptGuardar(m, true); render(); }
   });
 }
 function ptMarcadorHtml(m, editable){
-  var club = currentClub(), nos = (club && club.nombre) || 'Nosotros', r = ptResultado(m);
+  var club = currentClub(), nos = (club && club.nombre) || 'Nosotros', r = ptResultado(m), voley = ptVoley(m);
+  var uno = voley ? 'un set' : 'un gol', unidad = voley ? 'sets ganados' : 'goles';
   function lado(nombre, img, n, k){
     return '<div class="pt-eq">' + (img ? '<img src="' + escHtml(img) + '" alt="" />' : '<span class="pt-escudo">' + escHtml((nombre || '?').charAt(0).toUpperCase()) + '</span>') +
       '<b>' + escHtml(nombre) + '</b>' +
-      '<div class="pt-gol">' + (editable ? '<button data-menos="' + k + '" aria-label="Quitar un gol">−</button>' : '') + '<span class="num">' + n + '</span>' + (editable ? '<button data-mas="' + k + '" aria-label="Sumar un gol">+</button>' : '') + '</div></div>';
+      '<div class="pt-gol">' + (editable ? '<button data-menos="' + k + '" aria-label="Quitar ' + uno + '">−</button><input class="num" type="number" inputmode="numeric" min="0" max="99" data-num="' + k + '" value="' + n + '" aria-label="' + escHtml(nombre) + ': ' + unidad + '" />' : '<span class="num">' + n + '</span>') + (editable ? '<button data-mas="' + k + '" aria-label="Sumar ' + uno + '">+</button>' : '') + '</div></div>';
   }
   var a = lado(nos, clubLogo(club), m.nos, 'nos'), b = lado(m.rival || 'Rival', '', m.ellos, 'ellos');
   return '<div class="pg-shell pt-tab"><div class="pg-core"><div class="pt-fila">' + (m.local ? a + '<i class="pt-vs">–</i>' + b : b + '<i class="pt-vs">–</i>' + a) + '</div>' +
-    '<div class="pt-pie">' + (m.rival || m.nos || m.ellos ? '<span class="pt-res ' + r.c + '">' + r.t + '</span>' : '') + '<span>' + (m.local ? 'De local' : 'De visitante') + ' · ' + fmtDate(m.fecha) + '</span></div></div></div>';
+    (voley && m.sets && !editable ? '<div class="pt-sets">Sets: ' + escHtml(m.sets) + '</div>' : '') +
+    '<div class="pt-pie">' + (m.rival || m.nos || m.ellos ? '<span class="pt-res ' + r.c + '">' + r.t + '</span>' : '') + '<span>' + (voley ? 'En sets · ' : '') + (m.local ? 'De local' : 'De visitante') + ' · ' + fmtDate(m.fecha) + '</span></div></div></div>';
 }
 function renderPartidoFicha(L){
   var cat = activeCategoria(), box = document.createElement('div');
@@ -9716,11 +9781,13 @@ function renderPartidoFicha(L){
   if(!PT.doc || PT.doc.fecha!==matchDate || PT.doc.categoria!==cat) PT.doc = Object.assign(ptVacio(cat, matchDate), PT.doc && PT.doc.fecha===matchDate && PT.doc.categoria===cat ? PT.doc : {});
   var m = PT.doc; m.jugadas = m.jugadas || [];
   var golesJug = jugaronEn(matchDate).reduce(function(a, o){ var h = o.p.historial.find(function(x){ return x.type==='partido' && x.date===matchDate; }); return a + (h && h.goles || 0); }, 0);
-  var h = '<div class="focus-title">Ficha del partido</div><div class="pl">' +
+  var voley = ptVoley(m);
+  var h = '<div class="focus-title">Marcador</div><div class="pl">' +
     '<div class="pt-datos"><label>Rival<input class="cat-select" id="ptRival" maxlength="60" placeholder="Ej: Club Atlético Bucaramanga" value="' + escHtml(m.rival || '') + '" /></label>' +
     '<div class="pt-lv"><button class="focus-chip' + (m.local ? ' on' : '') + '" data-local="1">De local</button><button class="focus-chip' + (!m.local ? ' on' : '') + '" data-local="0">De visitante</button></div></div>' +
     ptMarcadorHtml(m, true) +
-    (golesJug && golesJug!==m.nos ? '<div class="pl-forma"><span>Los jugadores tienen <b>' + golesJug + ' gol' + (golesJug===1 ? '' : 'es') + '</b> anotados en la calificación.</span><button data-usargoles="' + golesJug + '">Usar ' + golesJug + '</button></div>' : '') +
+    (voley ? '<label class="pt-lbl">Puntos de cada set (opcional)<input class="cat-select" id="ptSets" maxlength="60" placeholder="Ej: 25-20, 18-25, 15-12" value="' + escHtml(m.sets || '') + '" /></label>' : '') +
+    (!voley && golesJug && golesJug!==m.nos ? '<div class="pl-forma"><span>Los jugadores tienen <b>' + golesJug + ' gol' + (golesJug===1 ? '' : 'es') + '</b> anotados en la calificación.</span><button data-usargoles="' + golesJug + '">Usar ' + golesJug + '</button></div>' : '') +
     '<label class="pt-lbl">Resumen para las familias (opcional)<textarea class="fb-textarea" id="ptResumen" maxlength="1200" placeholder="Ej: Gran primer tiempo, presionamos alto y llegaron los goles. Hay que mejorar las salidas desde el arco.">' + escHtml(m.resumen || '') + '</textarea></label>' +
     '<div class="pl-parte"><div class="ph"><i style="background:#f65334"></i><b>Jugadas clave</b><small>' + (m.jugadas.length ? m.jugadas.length + ' de 8' : 'El gol, el error, la jugada ensayada') + '</small></div>';
   m.jugadas.forEach(function(j, i){
@@ -9743,6 +9810,15 @@ function renderPartidoFicha(L){
   function enlazarMarcador(){
     q('[data-mas]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-mas'); m[k] = Math.min(99, (m[k]|0) + 1); ptGuardar(m); render(); }; });
     q('[data-menos]').forEach(function(b){ b.onclick = function(){ var k = b.getAttribute('data-menos'); m[k] = Math.max(0, (m[k]|0) - 1); ptGuardar(m); render(); }; });
+    q('[data-num]').forEach(function(inp){
+      inp.onfocus = function(){ inp.select(); };
+      inp.oninput = function(){ var k = inp.getAttribute('data-num'), v = parseInt(inp.value, 10); if(!isNaN(v)){ m[k] = Math.max(0, Math.min(99, v)); ptGuardar(m); } };
+      inp.onchange = function(){ render(); };
+    });
+  }
+  var ps = box.querySelector('#ptSets'); if(ps){
+    ps.oninput = function(){ m.sets = ps.value; var r = ptLeerSets(ps.value); if(r){ m.nos = r.nos; m.ellos = r.ellos; q('[data-num="nos"]').forEach(function(x){ x.value = r.nos; }); q('[data-num="ellos"]').forEach(function(x){ x.value = r.ellos; }); } ptGuardar(m); };
+    ps.onchange = function(){ render(); };
   }
   enlazarMarcador();
   var ug = box.querySelector('[data-usargoles]'); if(ug) ug.onclick = function(){ m.nos = +ug.getAttribute('data-usargoles'); ptGuardar(m, true); render(); };
@@ -9759,7 +9835,13 @@ function renderPartidoFicha(L){
     if(!String(m.rival || '').trim()){ pgAviso('Escribe contra quién se jugó.'); box.querySelector('#ptRival').focus(); return; }
     m.publicado = true; ptGuardar(m, true).then(function(){ pgAviso('Publicado: las familias de la ' + cat + ' ya lo ven.'); render(); }); };
   var dp = box.querySelector('[data-despublicar]'); if(dp) dp.onclick = function(){
-    m.publicado = false; ptGuardar(m, true); db.doc(clubPath('partidosPub/' + plId(m.categoria, m.fecha))).delete().catch(function(){}); pgAviso('Las familias ya no lo ven.'); render(); };
+    m.publicado = false; ptGuardar(m, true); pdb().doc(clubPath('partidosPub/' + plId(m.categoria, m.fecha))).delete().catch(function(){}); pgAviso('Las familias ya no lo ven.'); render(); };
+  // lo de después del partido va en su propio bloque, al final de la pantalla
+  var abajo = document.createElement('div'); abajo.className = 'focus-box';
+  abajo.innerHTML = '<div class="focus-title">Después del partido</div><div class="pl"></div>';
+  var destino = abajo.querySelector('.pl'), pl1 = box.querySelector('.pl');
+  [].slice.call(pl1.children).forEach(function(n){ if(!n.classList.contains('pt-datos') && !n.classList.contains('pg-shell') && !n.classList.contains('pl-forma') && !(n.querySelector && n.querySelector('#ptSets'))) destino.appendChild(n); });
+  box._abajo = abajo;
   return box;
 }
 
@@ -9770,7 +9852,7 @@ function famPartidos(cat){
   if(FPT.clave!==clave){
     if(FPT.unsub){ try{ FPT.unsub(); }catch(e){} }
     FPT.clave = clave; FPT.lista = null;
-    FPT.unsub = db.collection(clubPath('partidosPub')).where('fecha', '>=', desde).onSnapshot(function(s){
+    FPT.unsub = pdb().collection(clubPath('partidosPub')).where('fecha', '>=', desde).onSnapshot(function(s){
       FPT.lista = s.docs.map(function(d){ return d.data(); }).filter(function(m){ return m.categoria===cat; }).sort(function(a, b){ return b.fecha.localeCompare(a.fecha); });
       if(currentView==='mio' && !isTyping()) safeRender();
     }, function(e){ console.error('No se pudieron leer los partidos publicados', e); FPT.lista = []; });

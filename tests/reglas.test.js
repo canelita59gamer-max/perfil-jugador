@@ -246,6 +246,8 @@ async function es(esperado, promesa, que) {
   await es(403, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', fpub, familia.token), 'la familia NO publica partidos');
   await es(403, E.listar('clubes/jogo/partidosPub'), 'sin sesión no se ven los partidos');
   await es(403, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', Object.assign({}, fpub, { raro: 1 }), profe.token), 'partido publicado con campos de más');
+  await es(200, E.poner('clubes/jogo/partidos/Sub-11__2026-12-08', Object.assign(fp('Sub-11'), { sets: '25-20, 18-25, 15-12' }), profe.token), 'vóley: el partido guarda los puntos de cada set');
+  await es(200, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-08', Object.assign({}, fpub, { sets: '25-20, 18-25, 15-12' }), profe.token), 'vóley: el partido publicado muestra los sets');
 
   // ---------- 11. Datos que llena la familia (campos marcados con 👪 por el admin) ----------
   const campos = { campos: [{ k: 'eps', l: 'EPS', t: 'texto', fam: true }, { k: 'doc_num', l: 'Documento', t: 'texto', fam: true }, { k: 'salud', l: 'Salud', t: 'largo' }], familiaK: ['eps', 'doc_num'] };
