@@ -104,7 +104,7 @@ async function enviar(doc, p, clave, titulo, cuerpo, url) {
 }
 
 // ---------- Familias ----------
-// Un aviso cuando el profesor califica al niño (entreno o partido) y cuando su carta sube.
+// Un aviso cuando el profesor califica al niño (entreno o partido), cuando su carta sube y cuando le da un hito.
 // La primera vez que se ve un celular solo se anota cómo está todo, para no avisar de cosas viejas.
 async function mandarFamilia(doc, token, titulo, cuerpo, url) {
   try {
@@ -161,53 +161,148 @@ async function avisarMensajes() {
   return n;
 }
 
+// Nombres de los hitos que el profe da a mano (los mismos predeterminados de la app)
+const HITOS_BASE = {
+  'c-companero': 'Buen compañero', 'h-esfuerzo': 'Esfuerzo total', 'h-capitan': 'Capitán del día',
+  'h-juegolimpio': 'Juego limpio', 'h-primergol': 'Su primer gol', 'h-mejoro': 'Mejoró un montón', 'h-lider': 'Líder del grupo'
+};
+async function nombresDeHitos(club, categoria, cache) {
+  const k = club + '|' + categoria;
+  if (cache[k]) return cache[k];
+  const out = Object.assign({}, HITOS_BASE);
+  const leer = async (ruta) => {
+    const d = await db.doc(ruta).get().catch(() => null);
+    ((d && d.exists && d.data().insignias) || []).forEach((b) => { if (b && b.id && b.n) out[b.id] = b.n; });
+  };
+  await leer(`clubes/${club}/datos/general`);
+  await leer(`clubes/${club}/categorias/${categoria}`);
+  return (cache[k] = out);
+}
+
+// Revisa un celular de familia contra su jugador y manda lo que haya de nuevo. Devuelve true si mandó un aviso.
+async function revisarFamilia(club, f, p, hitosCache) {
+  const v = f.data() || {};
+  let enviado = false;
+    const conNota = (p.historial || []).filter((h) => typeof h.rating === 'number' && h.asistio !== false);
+    const ult = conNota.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    const claveUlt = ult ? `${ult.type}|${ult.date}` : '';
+    const val = typeof p.valoracion === 'number' ? p.valoracion : null;
+
+    const dadas = Object.keys(p.dadas || {}).sort();
+
+    if (!v.visto) { // primera vez: solo anotar
+      await f.ref.set({ visto: Date.now(), ultimo: claveUlt, val, dadas, metas: Object.fromEntries(Object.keys(p.metas || {}).map((id) => [id, (p.metas[id] || {}).va || 0])) }, { merge: true });
+      return false;
+    }
+    // Hitos que el profe le dio a mano. Si el celular aún no tenía la lista, solo se anota.
+    if (!Array.isArray(v.dadas)) {
+      await f.ref.set({ dadas }, { merge: true }).catch(() => {});
+    } else {
+      const nuevos = dadas.filter((id) => !v.dadas.includes(id));
+      if (nuevos.length) {
+        const nombres = await nombresDeHitos(club.id, v.categoria, hitosCache);
+        const nombre = String(p.name || 'Tu hijo').split(' ')[0];
+        const hito = nombres[nuevos[nuevos.length - 1]] || 'un hito nuevo';
+        const titulo = nuevos.length > 1 ? `🏅 ${nombre} ganó ${nuevos.length} hitos` : `🏅 ${nombre} ganó: ${hito}`;
+        const cuerpo = 'Se lo dio su profe. Toca para verlo y compartir su carta.';
+        if (!(await mandarFamilia(f, v.token, titulo, cuerpo, `${SITIO}/#/${club.id}`))) return false;
+      }
+      if (nuevos.length || dadas.length !== v.dadas.length) {
+        await f.ref.set({ dadas }, { merge: true }).catch(() => {});
+      }
+    }
+    // Metas que el profe le puso: aviso al ponerla y en cada avance (la que se completa avisa como hito)
+    const metas = {};
+    Object.keys(p.metas || {}).forEach((id) => { metas[id] = (p.metas[id] || {}).va || 0; });
+    if (!v.metas || typeof v.metas !== 'object') {
+      await f.ref.set({ metas }, { merge: true }).catch(() => {});
+    } else {
+      const nueva = Object.keys(metas).find((id) => !(id in v.metas));
+      const sube = Object.keys(metas).find((id) => (id in v.metas) && metas[id] > v.metas[id]);
+      if (nueva || sube) {
+        const id = nueva || sube, m = p.metas[id] || {};
+        const nombres = await nombresDeHitos(club.id, v.categoria, hitosCache);
+        const nombre = String(p.name || 'Tu hijo').split(' ')[0];
+        const hito = nombres[id] || 'su meta';
+        const titulo = nueva ? `🎯 Nueva meta para ${nombre}: ${hito}` : `💪 ${nombre} avanzó en su meta`;
+        const cuerpo = nueva ? `Se la puso su profe. Lleva ${m.va || 0} de ${m.pasos || 1}.` : `${hito}: ${m.va} de ${m.pasos}. ¡Vamos!`;
+        if (!(await mandarFamilia(f, v.token, titulo, cuerpo, `${SITIO}/#/${club.id}`))) return false;
+        enviado = true;
+      }
+      if (JSON.stringify(metas) !== JSON.stringify(v.metas)) await f.ref.set({ metas }, { merge: true }).catch(() => {});
+    }
+    const nuevaNota = ult && claveUlt !== v.ultimo;
+    const subio = val !== null && typeof v.val === 'number' && val > v.val;
+    if (nuevaNota || subio) {
+      const nombre = String(p.name || 'Tu hijo').split(' ')[0];
+      const url = `${SITIO}/#/${club.id}`;
+      let titulo, cuerpo;
+      if (nuevaNota) {
+        const donde = ult.type === 'partido' ? 'el partido' : 'el entrenamiento';
+        titulo = `${nombre} fue calificado: ${ult.rating}/10`;
+        cuerpo = `Su profesor lo calificó en ${donde}.` + (subio ? ` Y su carta subió de ${v.val} a ${val}.` : ' Toca para ver el comentario.');
+      } else {
+        titulo = `${nombre} subió a ${val}`;
+        cuerpo = `Su carta pasó de ${v.val} a ${val}. Toca para verla.`;
+      }
+      enviado = await mandarFamilia(f, v.token, titulo, cuerpo, url);
+      if (!enviado) return false; // si falló, se reintenta en la próxima vuelta
+    }
+    if (claveUlt !== v.ultimo || val !== v.val) {
+      await f.ref.set({ ultimo: claveUlt, val }, { merge: true }).catch(() => {});
+    }
+  return enviado;
+}
+
+// Para no leer todo el club cada 5 minutos, solo se miran los jugadores que cambiaron desde la vuelta
+// anterior (la app les pone "cambio" cada vez que guarda) y los celulares que se acaban de registrar.
+// La primera vez en cada club se hace una revisión completa. MARGEN cubre relojes de celular un poco corridos.
+const MARGEN = 30 * 60 * 1000;
 async function avisarFamilias() {
   let n = 0, vistos = 0;
   const clubes = await db.collection('clubes').get();
+  const hitosCache = {};
+  const inicio = Date.now();
   for (const club of clubes.docs) {
-    const fams = await db.collection(`clubes/${club.id}/familias`).get();
-    if (fams.empty) continue;
-    const jugadoresDe = {};
-    for (const f of fams.docs) {
-      const v = f.data() || {};
-      if (!v.token || !v.jugador || !v.categoria) continue;
-      vistos++;
-      if (!(v.categoria in jugadoresDe)) {
-        jugadoresDe[v.categoria] = await jugadoresDeCategoria(club.id, v.categoria).catch(() => []);
+    const estadoRef = db.doc(`clubes/${club.id}/datos/avisosFamilias`);
+    const estado = await estadoRef.get().catch(() => null);
+    const desde = estado && estado.exists ? (estado.data().ultimo || 0) - MARGEN : null;
+    const porId = {};
+    let fams = [];
+    if (desde === null) { // primera vez: todo, como antes
+      const snap = await db.collection(`clubes/${club.id}/familias`).get();
+      fams = snap.docs;
+      const cats = [...new Set(fams.map((f) => (f.data() || {}).categoria).filter(Boolean))];
+      for (const c of cats) (await jugadoresDeCategoria(club.id, c).catch(() => [])).forEach((x) => { porId[x.id] = x; });
+    } else {
+      const cambiados = await db.collection(`clubes/${club.id}/jugadores`).where('cambio', '>', desde).get();
+      cambiados.docs.forEach((d) => { porId[d.id] = Object.assign({ id: d.id }, d.data()); });
+      const ids = Object.keys(porId);
+      const ya = new Set();
+      for (let i = 0; i < ids.length; i += 30) {
+        const s = await db.collection(`clubes/${club.id}/familias`).where('jugador', 'in', ids.slice(i, i + 30)).get();
+        s.docs.forEach((d) => { if (!ya.has(d.id)) { ya.add(d.id); fams.push(d); } });
       }
-      const p = jugadoresDe[v.categoria].find((x) => x.id === v.jugador);
-      if (!p) continue;
-
-      const conNota = (p.historial || []).filter((h) => typeof h.rating === 'number' && h.asistio !== false);
-      const ult = conNota.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
-      const claveUlt = ult ? `${ult.type}|${ult.date}` : '';
-      const val = typeof p.valoracion === 'number' ? p.valoracion : null;
-
-      if (!v.visto) { // primera vez: solo anotar
-        await f.ref.set({ visto: Date.now(), ultimo: claveUlt, val }, { merge: true });
-        continue;
-      }
-      const nuevaNota = ult && claveUlt !== v.ultimo;
-      const subio = val !== null && typeof v.val === 'number' && val > v.val;
-      if (nuevaNota || subio) {
-        const nombre = String(p.name || 'Tu hijo').split(' ')[0];
-        const url = `${SITIO}/#/${club.id}`;
-        let titulo, cuerpo;
-        if (nuevaNota) {
-          const donde = ult.type === 'partido' ? 'el partido' : 'el entrenamiento';
-          titulo = `${nombre} fue calificado: ${ult.rating}/10`;
-          cuerpo = `Su profesor lo calificó en ${donde}.` + (subio ? ` Y su carta subió de ${v.val} a ${val}.` : ' Toca para ver el comentario.');
-        } else {
-          titulo = `${nombre} subió a ${val}`;
-          cuerpo = `Su carta pasó de ${v.val} a ${val}. Toca para verla.`;
+      const nuevas = await db.collection(`clubes/${club.id}/familias`).where('creado', '>', desde).get();
+      for (const d of nuevas.docs) {
+        if (ya.has(d.id)) continue;
+        ya.add(d.id); fams.push(d);
+        const j = (d.data() || {}).jugador;
+        if (j && !porId[j]) {
+          const jd = await db.doc(`clubes/${club.id}/jugadores/${j}`).get().catch(() => null);
+          if (jd && jd.exists) porId[j] = Object.assign({ id: j }, jd.data());
         }
-        if (await mandarFamilia(f, v.token, titulo, cuerpo, url)) n++;
-        else continue; // si falló, se reintenta en la próxima vuelta
-      }
-      if (claveUlt !== v.ultimo || val !== v.val) {
-        await f.ref.set({ ultimo: claveUlt, val }, { merge: true }).catch(() => {});
       }
     }
+    for (const f of fams) {
+      const v = f.data() || {};
+      if (!v.token || !v.jugador || !v.categoria) continue;
+      const p = porId[v.jugador];
+      if (!p) continue;
+      vistos++;
+      if (await revisarFamilia(club, f, p, hitosCache)) n++;
+    }
+    await estadoRef.set({ ultimo: inicio }, { merge: true }).catch(() => {});
   }
   console.log(`Revisadas ${vistos} familias, ${n} avisos enviados.`);
   return n;

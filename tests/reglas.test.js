@@ -45,6 +45,42 @@ async function es(esperado, promesa, que) {
   const curioso = await E.entrar('nadie@gmail.com'); // cuenta real pero sin registro de staff
   const familia = await E.entrar();                 // sesión anónima
 
+  // ---------- 0. Lista del staff: el admin ve, cambia y quita solo a la gente de su club ----------
+  await es(200, E.consultar('', 'staff', 'club', 'jogo', admin.token), 'admin: lista el staff de su club');
+  await es(403, E.consultar('', 'staff', 'club', 'otro', admin.token), 'admin: no lista el staff de otro club');
+  await es(403, E.listar('staff', admin.token), 'admin: no lista todo el staff');
+  await es(403, E.consultar('', 'staff', 'club', 'jogo', profe.token), 'profesor: no lista el staff');
+  await es(200, E.poner('staff/profe11@jogo.co', { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'password' }, admin.token), 'admin: cambia la categoría de un profe');
+  await es(200, E.poner('staff/profe11@jogo.co', { role: 'admin', club: 'jogo', modo: 'password' }, admin.token), 'admin: pasa un profe a administrador');
+  await es(403, E.poner('staff/profe11@jogo.co', { role: 'creador', club: 'jogo', modo: 'password' }, admin.token), 'admin: no puede volver a nadie creador');
+  await es(403, E.poner('staff/admin@otro.co', { role: 'profesor', club: 'otro', categoria: 'Sub-11', modo: 'password' }, admin.token), 'admin: no toca el staff de otro club');
+  await es(403, E.borrar('staff/admin@otro.co', admin.token), 'admin: no quita a gente de otro club');
+  await E.poner('staff/salio@jogo.co', { role: 'profesor', club: 'jogo', categoria: 'Sub-11', modo: 'password' }, M);
+  await es(200, E.borrar('staff/salio@jogo.co', admin.token), 'admin: le quita el acceso a un profe que se fue');
+  await E.poner('staff/profe11@jogo.co', { role: 'profesor', club: 'jogo', categoria: 'Sub-11', modo: 'password' }, M); // se deja como estaba
+
+  // ---------- 0b. Códigos de primer uso para profes: el admin los crea y la cuenta de Google los reclama una vez ----------
+  await es(200, E.poner('clubes/jogo/invitaciones/INV1', { rol: 'profesor', categoria: 'Sub-13', nombre: 'Profe Nuevo', creado: 1 }, admin.token), 'admin: crea código de profe');
+  await es(403, E.poner('clubes/jogo/invitaciones/INV9', { rol: 'creador', nombre: 'X', creado: 1 }, admin.token), 'admin: no crea códigos de creador');
+  await es(403, E.poner('clubes/otro/invitaciones/INV9', { rol: 'profesor', categoria: 'Sub-11', nombre: 'X', creado: 1 }, admin.token), 'admin: no crea códigos en otro club');
+  await es(403, E.poner('clubes/jogo/invitaciones/INV9', { rol: 'profesor', categoria: 'Sub-11', nombre: 'X', creado: 1 }, profe.token), 'profesor: no crea códigos');
+  await es(200, E.leer('clubes/jogo/invitaciones/INV1'), 'quien tiene el código lo puede abrir');
+  await es(403, E.listar('clubes/jogo/invitaciones', profe.token), 'profesor: no lista códigos');
+  await es(200, E.listar('clubes/jogo/invitaciones', admin.token), 'admin: lista los códigos de su club');
+  const nuevo = await E.entrarGoogle('nuevo@gmail.com');
+  const S = 'staff/nuevo@gmail.com', I = 'clubes/jogo/invitaciones/INV1';
+  await es(403, E.lote([{ poner: S, datos: { role: 'admin', club: 'jogo', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: no puede subirse de rol');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-11', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: no puede cambiar de categoría');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }], nuevo.token), 'reclamo: el código tiene que gastarse');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'NOEXISTE' } }], nuevo.token), 'reclamo: código inventado');
+  await es(403, E.lote([{ poner: 'staff/otro@gmail.com', datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: solo a su propio correo');
+  await es(403, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], curioso.token), 'reclamo: no con cuenta de clave');
+  await es(200, E.lote([{ poner: S, datos: { role: 'profesor', club: 'jogo', categoria: 'Sub-13', modo: 'google.com', inv: 'INV1' } }, { borrar: I }], nuevo.token), 'reclamo: el profe entra con Google y el código');
+  await es(404, E.leer(I, M), 'el código ya no existe después de usarse');
+  await es(200, E.consultar('clubes/jogo', 'jugadores', 'categoria', 'Sub-13', nuevo.token), 'el profe nuevo ve su categoría');
+  await es(403, E.consultar('clubes/jogo', 'jugadores', 'categoria', 'Sub-11', nuevo.token), 'el profe nuevo no ve otra categoría');
+  await E.borrar(S, M);
+
   // ---------- 1. Sin sesión: solo la lista de clubes y abrir un código que ya se conoce ----------
   await es(200, E.listar('clubes'), 'sin sesión: lista de clubes');
   await es(200, E.leer('clubes/jogo/accesos/COD11'), 'sin sesión: abrir un código conocido');
@@ -210,6 +246,34 @@ async function es(esperado, promesa, que) {
   await es(403, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', fpub, familia.token), 'la familia NO publica partidos');
   await es(403, E.listar('clubes/jogo/partidosPub'), 'sin sesión no se ven los partidos');
   await es(403, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', Object.assign({}, fpub, { raro: 1 }), profe.token), 'partido publicado con campos de más');
+
+  // ---------- 11. Datos que llena la familia (campos marcados con 👪 por el admin) ----------
+  const campos = { campos: [{ k: 'eps', l: 'EPS', t: 'texto', fam: true }, { k: 'doc_num', l: 'Documento', t: 'texto', fam: true }, { k: 'salud', l: 'Salud', t: 'largo' }], familiaK: ['eps', 'doc_num'] };
+  await es(200, E.poner('clubes/jogo/fichas/_campos', campos, admin.token), 'admin guarda qué campos llena la familia');
+  await es(403, E.poner('clubes/jogo/fichas/_campos', Object.assign({}, campos, { raro: 1 }), admin.token), '_campos con llaves de más');
+  await es(403, E.poner('clubes/jogo/fichas/_campos', campos, profe.token), 'profe NO cambia los campos');
+  await es(200, E.leer('clubes/jogo/fichas/_campos', familia.token), 'la familia lee qué campos pide el club');
+  await es(403, E.leer('clubes/jogo/fichas/_campos', curioso.token), 'alguien sin acceso NO lee los campos');
+  await es(403, E.leer('clubes/jogo/fichas/p1', familia.token), 'la familia NO lee la ficha del admin');
+  await es(403, E.listar('clubes/jogo/fichas', familia.token), 'la familia NO lista fichas');
+  const fd = (v, por) => ({ valores: v, actualizado: 5, por: por || 'familia' });
+  await es(200, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura', doc_num: '123' }), familia.token), 'la familia llena los datos de SU jugador');
+  await es(200, E.leer('clubes/jogo/fichas/p1/familia/datos', familia.token), 'la familia relee lo que llenó');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura', salud: 'asma' }), familia.token), 'la familia NO llena campos que no le tocan');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura' }, 'admin'), familia.token), 'la familia NO se hace pasar por el admin');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', Object.assign(fd({ eps: 'Sura' }), { raro: 1 }), familia.token), 'datos con llaves de más');
+  await es(403, E.poner('clubes/jogo/fichas/p2/familia/datos', fd({ eps: 'Sura' }), familia.token), 'la familia NO llena los datos de otro jugador');
+  await es(403, E.leer('clubes/jogo/fichas/p2/familia/datos', familia.token), 'la familia NO lee los datos de otro jugador');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/otro', fd({ eps: 'Sura' }), familia.token), 'solo existe el documento datos');
+  await es(403, E.poner('clubes/jogo/fichas/_campos/familia/datos', fd({ eps: 'Sura' }), familia.token), 'nada cuelga de _campos');
+  await es(403, E.borrar('clubes/jogo/fichas/p1/familia/datos', familia.token), 'la familia NO borra');
+  await es(403, E.leer('clubes/jogo/fichas/p1/familia/datos', profe.token), 'profe NO lee lo que llenó la familia');
+  await es(403, E.leer('clubes/jogo/fichas/p1/familia/datos', curioso.token), 'alguien sin acceso NO lo lee');
+  await es(403, E.leer('clubes/jogo/fichas/p1/familia/datos', adminOtro.token), 'admin de otro club NO lo lee');
+  await es(403, E.poner('clubes/otro/fichas/p1/familia/datos', fd({ eps: 'Sura' }), familia.token), 'la familia NO escribe en otro club');
+  await es(200, E.leer('clubes/jogo/fichas/p1/familia/datos', admin.token), 'el admin lee lo que llenó la familia');
+  await es(200, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura', salud: 'nada' }, 'admin'), admin.token), 'el admin prellena los datos');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura' }, 'otro'), admin.token), 'por solo puede ser admin o familia');
 
   console.log(`reglas: ${n} comprobaciones OK`);
 })().catch((e) => { console.error('FALLÓ:', e.message); process.exit(1); });

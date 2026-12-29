@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/__/auth/:path*", "destination": "https://perfil-jugadores.firebaseapp.com/__/auth/:path*" }
+    { "source": "/__/auth/:path*", "destination": "https://perfil-jugadores.firebaseapp.com/__/auth/:path*" },
+    { "source": "/:club([a-z0-9][a-z0-9-]{1,39})", "destination": "/index.html" }
   ],
   "headers": [
     {

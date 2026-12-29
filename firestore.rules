@@ -41,6 +41,18 @@ service cloud.firestore {
     // Pagos: solo funcionan en los clubes donde el Creador los activó (clubes/{club}.pagos == true).
     function pagosOn(club) { return clubActivo(club) && get(clubDoc(club)).data.get('pagos', false) == true; }
     function staffKeysOk() { return request.resource.data.keys().hasOnly(['role', 'club', 'categoria', 'modo']); }
+    // Código de primer uso para un profe o administrador: con él, su cuenta de Google crea su propio acceso
+    // con el rol y la categoría que el administrador puso, y el código se borra en la misma operación.
+    function invPath(club, cod) { return /databases/$(database)/documents/clubes/$(club)/invitaciones/$(cod); }
+    function reclamaInvitacion(email) {
+      let d = request.resource.data;
+      return signedIn() && email == myEmail() && provider() == 'google.com' && request.auth.token.email_verified == true
+        && d.keys().hasOnly(['role', 'club', 'categoria', 'modo', 'inv'])
+        && d.modo == 'google.com' && d.club is string && d.inv is string
+        && clubActivo(d.club) && exists(invPath(d.club, d.inv)) && !existsAfter(invPath(d.club, d.inv))
+        && get(invPath(d.club, d.inv)).data.rol == d.role
+        && (d.role == 'admin' ? !('categoria' in d) : d.get('categoria', '') == get(invPath(d.club, d.inv)).data.get('categoria', ''));
+    }
 
     // ---------- clubes ----------
     match /clubes/{club} {
@@ -173,10 +185,28 @@ service cloud.firestore {
       // Ni los profesores ni las familias la pueden leer. "_campos" guarda qué campos usa el club.
       match /fichas/{f} {
         allow read, delete: if isAdminOf(club);
+        // qué campos pide el club (solo nombres, ningún dato): las familias lo leen para saber qué llenar
+        allow get: if f == '_campos' && puedeVer(club);
         allow write: if isAdminOf(club) && (
-          (f == '_campos' && request.resource.data.keys().hasOnly(['campos']) && request.resource.data.campos is list && request.resource.data.campos.size() <= 80)
+          (f == '_campos' && request.resource.data.keys().hasOnly(['campos', 'familiaK']) && request.resource.data.campos is list && request.resource.data.campos.size() <= 80
+            && request.resource.data.get('familiaK', []) is list && request.resource.data.get('familiaK', []).size() <= 80)
           || (f != '_campos' && request.resource.data.keys().hasOnly(['jugador', 'categoria', 'valores', 'actualizado'])
               && request.resource.data.valores is map && request.resource.data.valores.size() <= 80));
+        // Lo que llena la familia (solo los campos que el admin marcó con 👪), aparte de la ficha del admin:
+        // la familia solo ve y escribe este documento de SU jugador; el admin lo lee todo y puede prellenarlo.
+        match /familia/{d} {
+          allow get: if isAdminOf(club) || (d == 'datos' && f != '_campos' && esFamilia(club) && jugadorFamilia(club) == f);
+          allow list, delete: if isAdminOf(club);
+          allow create, update: if d == 'datos' && f != '_campos'
+            && request.resource.data.keys().hasOnly(['valores', 'actualizado', 'por'])
+            && request.resource.data.valores is map && request.resource.data.valores.size() <= 40
+            && request.resource.data.actualizado is int
+            && (
+              (isAdminOf(club) && request.resource.data.por in ['admin', 'familia'])
+              || (esFamilia(club) && clubActivo(club) && jugadorFamilia(club) == f && request.resource.data.por == 'familia'
+                  && request.resource.data.valores.keys().hasOnly(get(/databases/$(database)/documents/clubes/$(club)/fichas/_campos).data.get('familiaK', [])))
+            );
+        }
         // fotos y documentos adjuntos de la ficha (base64, cada uno menos de ~1 MB): también solo el administrador
         match /adjuntos/{a} {
           allow read, delete: if isAdminOf(club);
@@ -196,6 +226,15 @@ service cloud.firestore {
       // Puerta de las familias: el código del jugador ES la dirección del documento.
       // Se puede ABRIR si se conoce (get), pero la lista NUNCA se entrega (list), así que
       // nadie puede pedir todos los códigos. El código en claro vive en /categorias, que es privado.
+      match /invitaciones/{cod} {
+        allow get: if clubActivo(club);
+        allow list: if isAdminOf(club);
+        allow create: if isAdminOf(club) && request.resource.data.keys().hasOnly(['rol', 'categoria', 'nombre', 'creado'])
+          && request.resource.data.rol in ['admin', 'profesor'] && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 60;
+        allow update: if false;
+        allow delete: if isAdminOf(club)
+          || (signedIn() && getAfter(/databases/$(database)/documents/staff/$(myEmail())).data.get('inv', '') == cod);
+      }
       match /accesos/{codigo} {
         allow get: if clubActivo(club);
         allow list: if false;
@@ -242,11 +281,12 @@ service cloud.firestore {
       allow read: if isCreador()
         || (signedIn() && email == myEmail())
         || (isStaff() && staff().role == 'admin' && resource.data.get('club', '') == miClub());
-      allow create: if staffKeysOk() && (
+      allow create: if (staffKeysOk() && (
           (isCreador() && request.resource.data.role in ['creador', 'admin', 'profesor'])
           || (isStaff() && staff().role == 'admin' && clubActivo(miClub())
               && request.resource.data.role in ['admin', 'profesor']
-              && request.resource.data.get('club', '') == miClub()));
+              && request.resource.data.get('club', '') == miClub())))
+        || reclamaInvitacion(email);
       allow update: if (staffKeysOk() && isCreador() && request.resource.data.role in ['creador', 'admin', 'profesor'])
         || (staffKeysOk() && isStaff() && staff().role == 'admin' && clubActivo(miClub())
             && resource.data.get('club', '') == miClub()
