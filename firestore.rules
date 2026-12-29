@@ -185,10 +185,28 @@ service cloud.firestore {
       // Ni los profesores ni las familias la pueden leer. "_campos" guarda qué campos usa el club.
       match /fichas/{f} {
         allow read, delete: if isAdminOf(club);
+        // qué campos pide el club (solo nombres, ningún dato): las familias lo leen para saber qué llenar
+        allow get: if f == '_campos' && puedeVer(club);
         allow write: if isAdminOf(club) && (
-          (f == '_campos' && request.resource.data.keys().hasOnly(['campos']) && request.resource.data.campos is list && request.resource.data.campos.size() <= 80)
+          (f == '_campos' && request.resource.data.keys().hasOnly(['campos', 'familiaK']) && request.resource.data.campos is list && request.resource.data.campos.size() <= 80
+            && request.resource.data.get('familiaK', []) is list && request.resource.data.get('familiaK', []).size() <= 80)
           || (f != '_campos' && request.resource.data.keys().hasOnly(['jugador', 'categoria', 'valores', 'actualizado'])
               && request.resource.data.valores is map && request.resource.data.valores.size() <= 80));
+        // Lo que llena la familia (solo los campos que el admin marcó con 👪), aparte de la ficha del admin:
+        // la familia solo ve y escribe este documento de SU jugador; el admin lo lee todo y puede prellenarlo.
+        match /familia/{d} {
+          allow get: if isAdminOf(club) || (d == 'datos' && f != '_campos' && esFamilia(club) && jugadorFamilia(club) == f);
+          allow list, delete: if isAdminOf(club);
+          allow create, update: if d == 'datos' && f != '_campos'
+            && request.resource.data.keys().hasOnly(['valores', 'actualizado', 'por'])
+            && request.resource.data.valores is map && request.resource.data.valores.size() <= 40
+            && request.resource.data.actualizado is int
+            && (
+              (isAdminOf(club) && request.resource.data.por in ['admin', 'familia'])
+              || (esFamilia(club) && clubActivo(club) && jugadorFamilia(club) == f && request.resource.data.por == 'familia'
+                  && request.resource.data.valores.keys().hasOnly(get(/databases/$(database)/documents/clubes/$(club)/fichas/_campos).data.get('familiaK', [])))
+            );
+        }
         // fotos y documentos adjuntos de la ficha (base64, cada uno menos de ~1 MB): también solo el administrador
         match /adjuntos/{a} {
           allow read, delete: if isAdminOf(club);

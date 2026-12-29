@@ -247,5 +247,33 @@ async function es(esperado, promesa, que) {
   await es(403, E.listar('clubes/jogo/partidosPub'), 'sin sesión no se ven los partidos');
   await es(403, E.poner('clubes/jogo/partidosPub/Sub-11__2026-12-06', Object.assign({}, fpub, { raro: 1 }), profe.token), 'partido publicado con campos de más');
 
+  // ---------- 11. Datos que llena la familia (campos marcados con 👪 por el admin) ----------
+  const campos = { campos: [{ k: 'eps', l: 'EPS', t: 'texto', fam: true }, { k: 'doc_num', l: 'Documento', t: 'texto', fam: true }, { k: 'salud', l: 'Salud', t: 'largo' }], familiaK: ['eps', 'doc_num'] };
+  await es(200, E.poner('clubes/jogo/fichas/_campos', campos, admin.token), 'admin guarda qué campos llena la familia');
+  await es(403, E.poner('clubes/jogo/fichas/_campos', Object.assign({}, campos, { raro: 1 }), admin.token), '_campos con llaves de más');
+  await es(403, E.poner('clubes/jogo/fichas/_campos', campos, profe.token), 'profe NO cambia los campos');
+  await es(200, E.leer('clubes/jogo/fichas/_campos', familia.token), 'la familia lee qué campos pide el club');
+  await es(403, E.leer('clubes/jogo/fichas/_campos', curioso.token), 'alguien sin acceso NO lee los campos');
+  await es(403, E.leer('clubes/jogo/fichas/p1', familia.token), 'la familia NO lee la ficha del admin');
+  await es(403, E.listar('clubes/jogo/fichas', familia.token), 'la familia NO lista fichas');
+  const fd = (v, por) => ({ valores: v, actualizado: 5, por: por || 'familia' });
+  await es(200, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura', doc_num: '123' }), familia.token), 'la familia llena los datos de SU jugador');
+  await es(200, E.leer('clubes/jogo/fichas/p1/familia/datos', familia.token), 'la familia relee lo que llenó');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura', salud: 'asma' }), familia.token), 'la familia NO llena campos que no le tocan');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura' }, 'admin'), familia.token), 'la familia NO se hace pasar por el admin');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', Object.assign(fd({ eps: 'Sura' }), { raro: 1 }), familia.token), 'datos con llaves de más');
+  await es(403, E.poner('clubes/jogo/fichas/p2/familia/datos', fd({ eps: 'Sura' }), familia.token), 'la familia NO llena los datos de otro jugador');
+  await es(403, E.leer('clubes/jogo/fichas/p2/familia/datos', familia.token), 'la familia NO lee los datos de otro jugador');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/otro', fd({ eps: 'Sura' }), familia.token), 'solo existe el documento datos');
+  await es(403, E.poner('clubes/jogo/fichas/_campos/familia/datos', fd({ eps: 'Sura' }), familia.token), 'nada cuelga de _campos');
+  await es(403, E.borrar('clubes/jogo/fichas/p1/familia/datos', familia.token), 'la familia NO borra');
+  await es(403, E.leer('clubes/jogo/fichas/p1/familia/datos', profe.token), 'profe NO lee lo que llenó la familia');
+  await es(403, E.leer('clubes/jogo/fichas/p1/familia/datos', curioso.token), 'alguien sin acceso NO lo lee');
+  await es(403, E.leer('clubes/jogo/fichas/p1/familia/datos', adminOtro.token), 'admin de otro club NO lo lee');
+  await es(403, E.poner('clubes/otro/fichas/p1/familia/datos', fd({ eps: 'Sura' }), familia.token), 'la familia NO escribe en otro club');
+  await es(200, E.leer('clubes/jogo/fichas/p1/familia/datos', admin.token), 'el admin lee lo que llenó la familia');
+  await es(200, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura', salud: 'nada' }, 'admin'), admin.token), 'el admin prellena los datos');
+  await es(403, E.poner('clubes/jogo/fichas/p1/familia/datos', fd({ eps: 'Sura' }, 'otro'), admin.token), 'por solo puede ser admin o familia');
+
   console.log(`reglas: ${n} comprobaciones OK`);
 })().catch((e) => { console.error('FALLÓ:', e.message); process.exit(1); });

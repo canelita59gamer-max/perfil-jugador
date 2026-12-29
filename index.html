@@ -2067,6 +2067,12 @@ span.attr-emo{cursor:default}
 .bs-c .rating-scale button:hover,.bs-c .quick-attr-scale button:hover{transform:skewX(-12deg) translateY(-2px)}
 .bs-c .rating-scale button.sel,.bs-c .quick-attr-scale button.sel{background:linear-gradient(180deg,#fff1b3,#e2b44a 55%,#8a5d12);border-color:#fff1b3;color:#2b1c03;transform:skewX(-12deg) translateY(-2px)}
 .bs-c .attend-toggle{border-radius:4px;transform:skewX(-10deg)}.bs-c .attend-toggle button{border-radius:3px}
+.ff h2{margin:0 0 4px}.ff .fi-grid{margin:12px 0}
+.ff-card{display:block;width:100%;text-align:left;margin:0 0 14px;padding:13px 16px;border-radius:16px;border:1px solid rgba(95,211,155,.35);background:rgba(95,211,155,.08);color:inherit;font:inherit;cursor:pointer}
+.ff-card.pend{border-color:rgba(245,185,74,.5);background:rgba(245,185,74,.1)}
+.ff-card b{display:block;font-size:15px;margin-bottom:3px}.ff-card span{font-size:13px;opacity:.8}
+.rm.fam{color:#9fd8ff}.rm.fam.on{color:#5fd39b;font-weight:700}
+.fi-fam-ok{margin:0 0 10px;font-size:13px;color:#5fd39b}.fi-fam-pend{margin:0 0 10px;font-size:13px;color:#f5b94a}
 /* crear ejercicio desde texto */
 .gen h2{margin:0 0 4px}
 .gen textarea{width:100%;min-height:96px;margin:12px 0 8px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;resize:vertical}
@@ -3322,6 +3328,7 @@ function attachClub(){
       safeRender(); return;
     }
     escucharClub();
+    if(!clubRole() && !isCreador() && miJugadorId(club)) famFichaCargar(miJugadorId(club), true);
   });
 }
 function escucharClub(){
@@ -5305,7 +5312,7 @@ function demoBarra(){
   if(typeof DEMO==='undefined' || !DEMO || document.getElementById('demoBar')) return;
   var bar = document.createElement('div');
   bar.id = 'demoBar';
-  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button><button type="button" data-d="pizarra">Pizarra</button><button type="button" data-d="gen">✨ Ejercicio desde texto</button><button type="button" data-d="botones">Botones: actual</button>';
+  bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button><button type="button" data-d="pizarra">Pizarra</button><button type="button" data-d="gen">✨ Ejercicio desde texto</button><button type="button" data-d="ficha">📋 Datos que llena la familia</button><button type="button" data-d="botones">Botones: actual</button>';
   document.body.appendChild(bar);
   var ESTILOS = [['', 'actual'], ['a', 'A · tarjetas'], ['b', 'B · redondos'], ['c', 'C · FIFA']], estiloI = 0;
   try{ var guardado = localStorage.getItem('arenaBtnEstilo') || ''; ESTILOS.forEach(function(e, i){ if(e[0]===guardado) estiloI = i; }); }catch(e){}
@@ -5320,6 +5327,22 @@ function demoBarra(){
       return;
     }
     if(b.dataset.d==='gen'){ genAbrir(activeCategoria()); return; }
+    if(b.dataset.d==='ficha'){
+      var pj = jugador(); if(!pj) return;
+      cargarCamposFicha().then(function(){
+        if(!fichaFamCampos().length){ // en la demo se marcan unos de ejemplo para que se vea
+          ['eps','doc_tipo','doc_num','direccion','tel_acudiente'].forEach(function(k){ var c = fichaCampos.find(function(x){ return x.k===k; }); if(c) c.fam = true; });
+          return guardarCamposFicha();
+        }
+      }).then(function(){
+        try{ localStorage.setItem('arena_jug_' + DEFAULT_CLUB_ID, pj.id); }catch(e){}
+        FAMFICHA.mostrado = false;
+        return famFichaCargar(pj.id, false);
+      }).then(function(){
+        ntAviso('<div><b>Así lo ve la familia al entrar</b><br>En la ficha del jugador, el admin marca con 👪 qué campos llena la familia.</div>', 'Ver formulario', function(){ famFichaAbrir(); });
+      });
+      return;
+    }
     if(b.dataset.d==='pizarra'){
       var cat = activeCategoria();
       PZ.abrir(PZ.desdePlantilla('vacia'), {kick:'Demo · ' + cat, jugadores:function(){ return pzJugadores(cat); }, deporte:function(){ return sportOf(cat); },
@@ -5859,6 +5882,63 @@ function famToggle(p, av){
       : 'No se pudo activar. Revisa tu conexi\u00f3n e intenta otra vez.';
   });
 }
+
+/* ---------- la familia completa los datos que pide el club ---------- */
+// Al entrar con el código, si el club marcó campos con 👪 y faltan, se le piden una vez por sesión.
+// Lo que escribe va a fichas/{jugador}/familia/datos: solo eso puede leer y escribir la familia.
+var FAMFICHA = {jug:null, campos:[], valores:{}, faltan:0, listo:false, mostrado:false};
+function famFichaCargar(jugadorId, abrirSiFalta){
+  if(!jugadorId) return Promise.resolve();
+  FAMFICHA.jug = jugadorId;
+  return Promise.all([fiGet('fichas/_campos'), fiGet('fichas/' + jugadorId + '/familia/datos')]).then(function(r){
+    var campos = r[0] && Array.isArray(r[0].campos) ? r[0].campos : [];
+    FAMFICHA.campos = campos.filter(function(c){ return c.fam; });
+    FAMFICHA.valores = (r[1] && r[1].valores) || {};
+    FAMFICHA.por = r[1] && r[1].por;
+    FAMFICHA.faltan = FAMFICHA.campos.filter(function(c){ var v = FAMFICHA.valores[c.k]; return v===undefined || v==='' || v===false; }).length;
+    FAMFICHA.listo = true;
+    if(currentView==='mio' && !isTyping()) safeRender();
+    if(abrirSiFalta && FAMFICHA.faltan && !FAMFICHA.mostrado){ FAMFICHA.mostrado = true; famFichaAbrir(); }
+  }).catch(function(err){ console.error('No se pudieron leer los datos que pide el club', err); });
+}
+function famFichaAbrir(){
+  var p = miJugador(), nom = p ? escHtml(f2Nombre1 ? f2Nombre1(p) : p.name) : 'tu jugador';
+  if(!FAMFICHA.campos.length) return;
+  function ctl(c){
+    var v = FAMFICHA.valores[c.k], k = escHtml(c.k);
+    if(c.t==='si') return '<label class="si wide"><input type="checkbox" data-k="' + k + '"' + (v ? ' checked' : '') + '> ' + escHtml(c.l) + '</label>';
+    var x;
+    if(c.t==='largo') x = '<textarea rows="2" data-k="' + k + '">' + escHtml(v || '') + '</textarea>';
+    else if(c.t==='opcion') x = '<select data-k="' + k + '"><option value="">—</option>' + (c.o || []).map(function(o){ return '<option' + (o===v ? ' selected' : '') + '>' + escHtml(o) + '</option>'; }).join('') + '</select>';
+    else x = '<input data-k="' + k + '" type="' + ({numero:'number', fecha:'date', tel:'tel'}[c.t] || 'text') + '" value="' + escHtml(v || '') + '">';
+    return '<label' + (c.t==='largo' ? ' class="wide"' : '') + '>' + escHtml(c.l) + x + '</label>';
+  }
+  var m = f2Modal('<div class="ff"><h2>📋 Datos de ' + nom + ' para el club</h2>' +
+    '<p class="f2-mute">El club te pide estos datos una sola vez. Los ve solo el administrador del club; los profes y las otras familias no los ven.' + (FAMFICHA.por==='admin' ? ' Lo que ya tenía el club aparece escrito: revísalo y completa lo que falta.' : '') + '</p>' +
+    '<div class="fi-grid">' + FAMFICHA.campos.map(ctl).join('') + '</div>' +
+    '<div class="f2-act"><button type="button" class="f2-btn" id="ffOk">Guardar datos</button><button type="button" class="f2-btn gh" id="ffLuego">Más tarde</button></div><p class="pl-count" id="ffMsg"></p></div>');
+  var b = m.body;
+  b.querySelector('#ffLuego').onclick = m.cerrar;
+  b.querySelector('#ffOk').onclick = function(){
+    var vals = {}, btn = this, msg = b.querySelector('#ffMsg');
+    b.querySelectorAll('[data-k]').forEach(function(x){
+      var v = x.type==='checkbox' ? x.checked : String(x.value || '').trim().slice(0, 500);
+      if(v!=='' && v!==false) vals[x.getAttribute('data-k')] = v;
+    });
+    btn.disabled = true; msg.textContent = 'Guardando…';
+    fiSet('fichas/' + FAMFICHA.jug + '/familia/datos', {valores:vals, actualizado:Date.now(), por:'familia'}).then(function(){
+      FAMFICHA.valores = vals; FAMFICHA.por = 'familia';
+      FAMFICHA.faltan = FAMFICHA.campos.filter(function(c){ return vals[c.k]===undefined; }).length;
+      m.cerrar(); showToast(FAMFICHA.faltan ? 'Guardado. Quedan ' + FAMFICHA.faltan + ' datos por completar.' : '¡Listo! El club ya tiene los datos.');
+      if(currentView==='mio') safeRender();
+    }).catch(function(err){ console.error(err); btn.disabled = false; msg.textContent = 'No se pudo guardar. Revisa la conexión e inténtalo de nuevo.'; });
+  };
+}
+function famFichaTarjeta(){
+  if(!FAMFICHA.listo || !FAMFICHA.campos.length) return '';
+  return '<button type="button" class="ff-card' + (FAMFICHA.faltan ? ' pend' : '') + '" id="ffCard"><b>📋 Datos para el club</b><span>' +
+    (FAMFICHA.faltan ? 'Faltan ' + FAMFICHA.faltan + ' de ' + FAMFICHA.campos.length + '. Tócalo para completarlos.' : 'Completos. Tócalo si quieres corregir algo.') + '</span></button>';
+}
 function renderMiJugador(){
   var el = document.createElement('div');
   var p = miJugador();
@@ -5876,7 +5956,7 @@ function renderMiJugador(){
 
   el.innerHTML =
     '<div class="view-head"><div><h1>Mi jugador</h1>' +
-      '<p>Todo lo que su profesor ha registrado este trimestre.</p></div></div>' +
+      '<p>Todo lo que su profesor ha registrado este trimestre.</p></div></div>' + famFichaTarjeta() +
     '<div class="mj-top">' +
       '<div class="mj-carta"><div class="card-player t-' + t.id + '">' +
         '<div class="fut-photo' + (photoMap[p.id] ? '' : ' no-photo') + '">' + avatarInner(p) +
@@ -5946,6 +6026,7 @@ function renderMiJugador(){
   };
   if(entrenosActivos()) el.insertBefore(renderFamEntrenos(p), el.children[1]);
   if(partidosActivos()) el.insertBefore(renderFamPartidos(p), el.children[1]);
+  var ffc = el.querySelector("#ffCard"); if(ffc) ffc.onclick = famFichaAbrir;
   return el;
 }
 function renderCartas(){
@@ -10105,6 +10186,18 @@ var FICHA_BASE = [
   {k:'autorizacion', l:'Autorización de tratamiento de datos firmada', t:'si'}
 ];
 var fichaCampos = null; // se carga una vez por club
+// Los campos marcados con "fam" los completa la familia. Lo que escribe la familia vive aparte, en
+// fichas/{jugador}/familia/datos, para que nunca pueda leer lo que solo es del administrador.
+function fiGet(ruta){
+  if(window.db) return db.doc(clubPath(ruta)).get().then(function(d){ return d.exists ? d.data() : null; });
+  try{ return Promise.resolve(JSON.parse(localStorage.getItem('demo_fi_' + ruta) || 'null')); }catch(e){ return Promise.resolve(null); }
+}
+function fiSet(ruta, dato){
+  if(window.db) return db.doc(clubPath(ruta)).set(dato);
+  try{ localStorage.setItem('demo_fi_' + ruta, JSON.stringify(dato)); }catch(e){}
+  return Promise.resolve();
+}
+function fichaFamCampos(){ return (fichaCampos || []).filter(function(c){ return c.fam; }); }
 function deleteFicha(playerId){
   if(!window.db || clubRole()!=='admin') return;
   var ref = db.collection(clubPath('fichas')).doc(playerId);
@@ -10150,13 +10243,13 @@ function verAdjunto(a){
 }
 function cargarCamposFicha(){
   if(fichaCampos) return Promise.resolve(fichaCampos);
-  return db.doc(clubPath('fichas/_campos')).get().then(function(d){
-    var c = d.exists && Array.isArray(d.data().campos) ? d.data().campos : null;
+  return fiGet('fichas/_campos').then(function(d){
+    var c = d && Array.isArray(d.campos) ? d.campos : null;
     fichaCampos = c && c.length ? c : cleanJson(FICHA_BASE);
     return fichaCampos;
   });
 }
-function guardarCamposFicha(){ return db.doc(clubPath('fichas/_campos')).set({campos:cleanJson(fichaCampos)}); }
+function guardarCamposFicha(){ return fiSet('fichas/_campos', {campos:cleanJson(fichaCampos), familiaK:fichaFamCampos().map(function(c){ return c.k; })}); }
 function openFicha(p){
   var overlay = document.getElementById('modalOverlay');
   var body = document.getElementById('modalBody');
@@ -10169,11 +10262,15 @@ function openFicha(p){
   body.querySelector('#closeModal').onclick = cerrar;
   overlay.onclick = function(e){ if(e.target===overlay) cerrar(); };
   var box = body.querySelector('#fiBox');
-  if(!window.db || clubRole()!=='admin'){ box.innerHTML = '<p class="fi-note">La ficha personal solo la puede ver el administrador del club con su cuenta.</p>'; return; }
-  var valores = {}, adjuntos = [];
-  var adjCol = db.collection(clubPath('fichas/' + p.id + '/adjuntos'));
-  Promise.all([cargarCamposFicha(), db.doc(clubPath('fichas/' + p.id)).get(), adjCol.get()]).then(function(r){
-    if(r[1].exists) valores = r[1].data().valores || {};
+  var demoFi = typeof DEMO!=='undefined' && DEMO;
+  if((!window.db && !demoFi) || clubRole()!=='admin'){ box.innerHTML = '<p class="fi-note">La ficha personal solo la puede ver el administrador del club con su cuenta.</p>'; return; }
+  var valores = {}, adjuntos = [], fam = null, adminAct = 0;
+  var adjCol = window.db ? db.collection(clubPath('fichas/' + p.id + '/adjuntos')) : null;
+  Promise.all([cargarCamposFicha(), fiGet('fichas/' + p.id), adjCol ? adjCol.get() : Promise.resolve({forEach:function(){}}), fiGet('fichas/' + p.id + '/familia/datos')]).then(function(r){
+    if(r[1]){ valores = r[1].valores || {}; adminAct = r[1].actualizado || 0; }
+    fam = r[3];
+    // lo que llenó la familia después de la última vez que el admin guardó, se muestra primero
+    if(fam && fam.valores && (fam.actualizado || 0) >= adminAct) Object.keys(fam.valores).forEach(function(k){ if(fam.valores[k]!=='' && fam.valores[k]!=null) valores[k] = fam.valores[k]; });
     r[2].forEach(function(d){ adjuntos.push(Object.assign({id:d.id}, d.data())); });
     adjuntos.sort(function(a, b){ return (a.creado||0) - (b.creado||0); });
     pintar();
@@ -10183,7 +10280,8 @@ function openFicha(p){
   });
   function campoHtml(c){
     var v = valores[c.k], id = 'fi_' + c.k;
-    var rm = '<button class="rm" data-rm="' + escHtml(c.k) + '" title="Quitar este campo de las fichas">quitar campo</button>';
+    var rm = '<button class="rm" data-rm="' + escHtml(c.k) + '" title="Quitar este campo de las fichas">quitar campo</button>' +
+      '<button class="rm fam' + (c.fam ? ' on' : '') + '" data-fam="' + escHtml(c.k) + '" title="La familia lo llena al entrar">' + (c.fam ? '👪 lo llena la familia' : '👪 que lo llene la familia') + '</button>';
     if(c.t==='si') return '<label class="si wide"><input type="checkbox" data-k="' + escHtml(c.k) + '"' + (v ? ' checked' : '') + ' />' + escHtml(c.l) + ' ' + rm + '</label>';
     var ctl;
     if(c.t==='largo') ctl = '<textarea rows="2" data-k="' + escHtml(c.k) + '">' + escHtml(v || '') + '</textarea>';
@@ -10198,7 +10296,9 @@ function openFicha(p){
     });
   }
   function pintar(){
-    box.innerHTML = '<p class="fi-note">Solo la ve el administrador del club. No aparece en la carta, ni la ven los profesores ni las familias. Llena solo lo que el acudiente autorizó.</p>' +
+    var nFam = fichaFamCampos().length;
+    box.innerHTML = '<p class="fi-note">Solo la ve el administrador del club. No aparece en la carta ni la ven los profesores. Los campos marcados con 👪 los completa la familia la primera vez que entra: ella solo ve y llena esos campos de su propio jugador.</p>' +
+      (fam && fam.por==='familia' ? '<p class="fi-fam-ok">✓ La familia completó sus datos el ' + escHtml(fmtDate(new Date(fam.actualizado).toISOString().slice(0,10))) + '.</p>' : (nFam ? '<p class="fi-fam-pend">La familia todavía no ha completado los ' + nFam + ' campos marcados con 👪.</p>' : '')) +
       '<div class="fi-grid">' + fichaCampos.map(campoHtml).join('') + '</div>' +
       '<div class="pl-inline"><button class="pl-btn" id="fiSave">Guardar ficha</button><span class="pl-count" id="fiMsg"></span></div>' +
       '<div class="fi-docs"><h4>Documentos y fotos</h4><div id="fiDocs"></div>' +
@@ -10212,7 +10312,8 @@ function openFicha(p){
     var tSel = box.querySelector('#fiNewT'), oIn = box.querySelector('#fiNewO');
     tSel.onchange = function(){ oIn.style.display = tSel.value==='opcion' ? '' : 'none'; };
     pintarDocs();
-    box.querySelector('#fiDocFile').onchange = function(e){
+    if(!adjCol){ var up = box.querySelector('.fi-up'); if(up) up.innerHTML = '<span class="pl-count">En la demo no se suben archivos.</span>'; }
+    box.querySelector('#fiDocFile') && (box.querySelector('#fiDocFile').onchange = function(e){
       var files = [].slice.call(e.target.files || []), msg = box.querySelector('#fiDocMsg');
       var nomIn = box.querySelector('#fiDocNom'), nom = cleanLabel(nomIn.value);
       e.target.value = '';
@@ -10235,14 +10336,18 @@ function openFicha(p){
         pintarDocs();
         msg.textContent = errores.length ? errores.join(' ') : 'Listo, archivo' + (files.length>1?'s':'') + ' guardado' + (files.length>1?'s':'') + '.';
       });
-    };
+    });
     box.querySelector('#fiSave').onclick = function(){
       leer();
       var msg = box.querySelector('#fiMsg'), btn = this;
       btn.disabled = true; msg.textContent = 'Guardando…';
       var limpio = {}; // solo se guardan los campos que siguen existiendo
       fichaCampos.forEach(function(c){ if(valores[c.k]!==undefined && valores[c.k]!=='' && valores[c.k]!==false) limpio[c.k] = valores[c.k]; });
-      db.doc(clubPath('fichas/' + p.id)).set({jugador:p.id, categoria:p.categoria, valores:limpio, actualizado:Date.now()})
+      var ahora = Date.now(), paraFam = {};
+      fichaFamCampos().forEach(function(c){ if(limpio[c.k]!==undefined) paraFam[c.k] = limpio[c.k]; });
+      // lo que el admin ya sabe de los campos de la familia le aparece escrito a ella (no tiene que volver a llenarlo)
+      fiSet('fichas/' + p.id, {jugador:p.id, categoria:p.categoria, valores:limpio, actualizado:ahora})
+        .then(function(){ return fichaFamCampos().length ? fiSet('fichas/' + p.id + '/familia/datos', {valores:paraFam, actualizado:ahora, por:(fam && fam.por) || 'admin'}) : null; })
         .then(function(){ msg.textContent = 'Ficha guardada.'; })
         .catch(function(err){ console.error(err); msg.textContent = 'No se pudo guardar (sin permiso o sin conexión).'; })
         .then(function(){ btn.disabled = false; });
@@ -10261,6 +10366,15 @@ function openFicha(p){
       guardarCamposFicha().catch(function(){ showToast('No se pudo guardar el nuevo campo.'); });
       pintar();
     };
+    box.querySelectorAll('[data-fam]').forEach(function(b){
+      b.onclick = function(e){
+        e.preventDefault();
+        var c = fichaCampos.find(function(x){ return x.k===b.getAttribute('data-fam'); }); if(!c) return;
+        leer(); c.fam = !c.fam; if(!c.fam) delete c.fam;
+        guardarCamposFicha().catch(function(){ showToast('No se pudo guardar el cambio.'); });
+        pintar();
+      };
+    });
     box.querySelectorAll('[data-rm]').forEach(function(b){
       b.onclick = function(e){
         e.preventDefault();
