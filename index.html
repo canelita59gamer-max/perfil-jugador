@@ -6813,7 +6813,7 @@ function renderClubCerrado(club){
     inp.value = codigoPendiente.cod; codigoPendiente = null; intentar();
   }
 }
-function clubLogo(c){ return (c && c.escudo) || (c && c.id===DEFAULT_CLUB_ID ? defaultClubLogo() : ARENA_LOGO_SRC); }
+function clubLogo(c){ return (c && c.escudo) || (c && c.id===DEFAULT_CLUB_ID && !DEMO ? defaultClubLogo() : ARENA_LOGO_SRC); }
 function applyClubTheme(club){
   var st = document.documentElement.style;
   if(club && club.colores){
