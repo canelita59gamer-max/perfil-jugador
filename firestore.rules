@@ -90,9 +90,9 @@ service cloud.firestore {
         allow read: if isAdminOf(club) || (resource == null && esDelClub(club) && clubActivo(club)) || isProfeDe(club, resource.data.get('categoria', ''));
         allow delete: if isAdminOf(club) || isProfeDe(club, resource.data.get('categoria', ''));
         allow create: if (isAdminOf(club) || isProfeDe(club, request.resource.data.get('categoria', '')))
-          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'rival', 'local', 'nos', 'ellos', 'resumen', 'jugadas', 'ver', 'publicado', 'autor', 'actualizado']);
+          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'rival', 'local', 'nos', 'ellos', 'sets', 'resumen', 'jugadas', 'ver', 'publicado', 'autor', 'actualizado']);
         allow update: if (isAdminOf(club) || (isProfeDe(club, resource.data.get('categoria', '')) && request.resource.data.get('categoria', '') == resource.data.get('categoria', '')))
-          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'rival', 'local', 'nos', 'ellos', 'resumen', 'jugadas', 'ver', 'publicado', 'autor', 'actualizado']);
+          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'rival', 'local', 'nos', 'ellos', 'sets', 'resumen', 'jugadas', 'ver', 'publicado', 'autor', 'actualizado']);
       }
       // Lo que ven las familias del partido (solo si el profe lo publicó)
       match /partidosPub/{p} {
@@ -100,7 +100,7 @@ service cloud.firestore {
         allow delete: if isAdminOf(club) || isProfeDe(club, resource.data.get('categoria', ''));
         allow create, update: if (isAdminOf(club) || isProfeDe(club, request.resource.data.get('categoria', '')))
           && (resource == null || isAdminOf(club) || resource.data.get('categoria', '') == request.resource.data.get('categoria', ''))
-          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'rival', 'local', 'nos', 'ellos', 'resumen', 'jugadas', 'ver', 'actualizado']);
+          && request.resource.data.keys().hasOnly(['categoria', 'fecha', 'rival', 'local', 'nos', 'ellos', 'sets', 'resumen', 'jugadas', 'ver', 'actualizado']);
       }
       // Ejercicios y formaciones que guardan los profes: compartidos por todo el cuerpo técnico del club.
       match /ejercicios/{e} {
