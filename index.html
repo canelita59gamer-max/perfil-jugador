@@ -2418,7 +2418,7 @@ span.attr-emo{cursor:default}
 .adm-pill.ok{background:rgba(95,224,163,.14);color:#5fe0a3}.adm-pill.atr{background:rgba(255,138,138,.14);color:#ff8a8a}.adm-pill.pen{background:rgba(255,198,92,.14);color:#ffc65c}.adm-pill.rev{background:rgba(143,168,255,.15);color:#8fa8ff}
 .adm-mesbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px;border:1px solid var(--border);border-radius:14px}.adm-mesbar b{text-transform:capitalize;font-size:15px}
 .adm-mesbar button{width:38px;height:38px;border-radius:10px;border:0;background:rgba(255,255,255,.05);color:var(--ink);font-size:20px;cursor:pointer}
-.adm-filtros{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}.adm-filtros input,.adm-filtros select{height:42px;min-width:0}
+.adm-filtros{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px}.adm-filtros input,.adm-filtros select,.adm-add input,.adm-add select{height:42px;min-width:0;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--ink);padding:0 12px;font:500 14px var(--font-body);-webkit-appearance:none;appearance:none}.adm-filtros select,.adm-add select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 18px,calc(100% - 11px) 18px;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}.adm-filtros select option,.adm-add select option{color:#111}.adm-filtros input:focus,.adm-filtros select:focus,.adm-add input:focus{outline:none;border-color:#c1f807}
 .adm-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.adm-chips::-webkit-scrollbar{display:none}
 .adm-chips button{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--ink-muted);font:600 12.5px var(--font-body);cursor:pointer}
 .adm-chips button.on{border-color:#c1f807;color:#c1f807;background:rgba(193,248,7,.08)}.adm-chips i{font-style:normal;opacity:.7;margin-left:2px}
@@ -9997,6 +9997,7 @@ function pgEscuchar(){
 // SportsEngine (resumen por categoría) y las apps de escuelas de Colombia (mensualidad, comprobante, WhatsApp).
 var ADM = {tab:'resumen', abrirCampos:false, fam:null, famCargando:false, q:'', est:'cobrar', cat:'', jq:'', jf:'todos', demoMes:null, demo:null};
 var ADM_TABS = [['resumen','Resumen'],['cobros','Cobros'],['jugadores','Jugadores'],['inscripcion','Inscripción'],['accesos','Accesos']];
+function admIni(n){ var w = String(n||'?').split(' ').filter(Boolean); if(w.length > 1 && /^\d+$/.test(w[w.length-1])) return w[w.length-1].slice(-2); return pgIni(n); }
 function admHash(s){ var h = 0; s = String(s); for(var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
 function admMes(){ return window.db ? (PG.mes || pgMesHoy()) : (ADM.demoMes || pgMesHoy()); }
 // En la demo los cobros son inventados (siempre los mismos para el mismo mes)
@@ -10093,7 +10094,7 @@ function admDetalle(c){
   var overlay = document.getElementById('modalOverlay'), body = document.getElementById('modalBody');
   var e = admEstado(c), p = state.players.find(function(x){ return x.id===c.jugador; }) || {}, tarde = admDiasTarde(c);
   body.innerHTML = '<button class="modal-close" id="closeModal">✕</button><div class="adm-det">' +
-    '<div class="d-cab"><span class="adm-av">' + escHtml(pgIni(p.name || '?')) + '</span><div><b>' + escHtml(p.name || pgNombre(c.jugador)) + '</b><span>' + escHtml(c.categoria || '') + '</span></div></div>' +
+    '<div class="d-cab"><span class="adm-av">' + escHtml(admIni(p.name || '?')) + '</span><div><b>' + escHtml(p.name || pgNombre(c.jugador)) + '</b><span>' + escHtml(c.categoria || '') + '</span></div></div>' +
     '<div class="d-monto"><b class="num">' + pgPeso(c.valor) + '</b><span class="adm-pill ' + e + '">' + (c.estado==='rechazado' ? 'Rechazado' : PG_ET[e]) + '</span></div>' +
     '<dl>' + [['Concepto', c.concepto], ['Vence', c.vence ? pgFecha(c.vence) : '—'], e==='ok' ? ['Pagó', (c.pagadoEn ? pgFecha(c.pagadoEn) : '') + (c.medio ? ' · ' + c.medio : '')] : null,
       e==='rev' ? ['Comprobante', 'Enviado' + (c.enviado ? ' el ' + pgFecha(new Date(c.enviado).toISOString().slice(0,10)) : '')] : null, tarde ? ['Atraso', tarde + ' día' + (tarde===1 ? '' : 's')] : null]
@@ -10139,7 +10140,7 @@ function admTabResumen(d){
     (d.porCat.length ? '' : '<p class="adm-nota">Cuando crees los cobros del mes, aquí ves cuánto lleva cada categoría.</p>') + '</div></section>';
   var ult = d.lista.filter(function(c){ return admEstado(c)==='ok'; }).sort(function(a, b){ return String(b.pagadoEn||'').localeCompare(String(a.pagadoEn||'')); }).slice(0, 5);
   if(ult.length) h += '<section class="adm-card"><div class="adm-t"><h3>Últimos pagos</h3><button class="adm-link" data-ir="cobros:ok">Ver todos</button></div><ul class="adm-mov">' +
-    ult.map(function(c){ return '<li data-cob="' + c.id + '"><span class="adm-av">' + escHtml(pgIni(pgNombre(c.jugador))) + '</span><div><b>' + escHtml(pgNombre(c.jugador)) + '</b><span>' + escHtml((c.medio || '') + (c.pagadoEn ? ' · ' + pgFecha(c.pagadoEn) : '')) + '</span></div><b class="num ok">+' + pgPeso(c.valor) + '</b></li>'; }).join('') + '</ul></section>';
+    ult.map(function(c){ return '<li data-cob="' + c.id + '"><span class="adm-av">' + escHtml(admIni(pgNombre(c.jugador))) + '</span><div><b>' + escHtml(pgNombre(c.jugador)) + '</b><span>' + escHtml((c.medio || '') + (c.pagadoEn ? ' · ' + pgFecha(c.pagadoEn) : '')) + '</span></div><b class="num ok">+' + pgPeso(c.valor) + '</b></li>'; }).join('') + '</ul></section>';
   return h;
 }
 function admTabCobros(d){
@@ -10159,7 +10160,7 @@ function admTabCobros(d){
   h += '<div class="adm-sum"><span>' + lista.length + ' cobro' + (lista.length===1 ? '' : 's') + '</span><b class="num">' + pgPeso(total) + '</b></div>';
   h += '<section class="adm-card adm-tabla">' + (lista.length ? lista.map(function(c){
     var e = admEstado(c), tarde = admDiasTarde(c), n = pgNombre(c.jugador);
-    return '<button class="adm-row" data-cob="' + c.id + '"><span class="adm-av ' + e + '">' + escHtml(pgIni(n)) + '</span><span class="r-t"><b>' + escHtml(n) + '</b><span>' + escHtml(c.categoria || '') + ' · ' + escHtml(c.concepto || '') + '</span></span>' +
+    return '<button class="adm-row" data-cob="' + c.id + '"><span class="adm-av ' + e + '">' + escHtml(admIni(n)) + '</span><span class="r-t"><b>' + escHtml(n) + '</b><span>' + escHtml(c.categoria || '') + ' · ' + escHtml(c.concepto || '') + '</span></span>' +
       '<span class="r-v"><b class="num">' + pgPeso(c.valor) + '</b><span class="adm-pill ' + e + '">' + (tarde ? tarde + ' d tarde' : (c.estado==='rechazado' ? 'Rechazado' : PG_ET[e])) + '</span></span></button>';
   }).join('') : '<p class="adm-nota">Nadie en este grupo.</p>') + '</section>';
   h += '<div class="adm-acc">' + (d.cuenta.atr ? '<button class="pl-btn small" id="admRecGrupo">Copiar recordatorio general</button>' : '') +
@@ -10185,7 +10186,7 @@ function admTabJugadores(d){
   h += '<div class="adm-sum"><span>' + js.length + ' jugador' + (js.length===1 ? '' : 'es') + '</span><button class="adm-link" id="admCsvJ">Descargar en Excel</button></div>';
   h += '<section class="adm-card adm-tabla">' + (js.length ? js.map(function(p){
     var e = porJ[p.id], a = admAsistencia(p), f = fam ? fam[p.id] : null;
-    return '<button class="adm-row" data-jug="' + p.id + '"><span class="adm-av">' + escHtml(pgIni(p.name)) + '</span><span class="r-t"><b>' + escHtml(p.name) + '</b><span>' + escHtml(p.categoria || 'Sin categoría') + (p.position ? ' · ' + escHtml(p.position) : '') + '</span></span>' +
+    return '<button class="adm-row" data-jug="' + p.id + '"><span class="adm-av">' + escHtml(admIni(p.name)) + '</span><span class="r-t"><b>' + escHtml(p.name) + '</b><span>' + escHtml(p.categoria || 'Sin categoría') + (p.position ? ' · ' + escHtml(p.position) : '') + '</span></span>' +
       '<span class="r-chips">' + (e ? '<span class="adm-pill ' + e + '">' + PG_ET[e] + '</span>' : '<span class="adm-pill">Sin cobro</span>') +
       '<span class="adm-mini' + (f===false ? ' mal' : f ? ' bien' : '') + '" title="Inscripción">📋 ' + (f==null ? '—' : f ? '✓' : 'falta') + '</span>' +
       '<span class="adm-mini' + (a!=null && a < 60 ? ' mal' : '') + '" title="Asistencia 30 días">' + (a==null ? '—' : a + '%') + '</span></span></button>';
