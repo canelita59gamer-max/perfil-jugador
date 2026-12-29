@@ -2712,10 +2712,10 @@ function iconosHtml(sel){ return '<div class="ae-ics">' + ATTR_ICONOS.map(functi
 function aplicarEstiloBotones(k){
   document.body.classList.remove('bs-a','bs-b','bs-c');
   if(k) document.body.classList.add('bs-' + k);
-  try{ localStorage.setItem('arenaBtnEstilo', k || ''); }catch(e){}
+  try{ localStorage.setItem('arenaBtnEstilo2', k || ''); }catch(e){}
 }
-// el estilo A (tarjetas con ícono) es el escogido: queda por defecto
-(function(){ var k = 'c'; try{ var g = localStorage.getItem('arenaBtnEstilo'); if(g!==null) k = g; }catch(e){} if(document.body) aplicarEstiloBotones(k); })();
+// el estilo C (FIFA) queda por defecto; llave nueva para que no pese lo guardado con el estilo anterior
+(function(){ var k = 'c'; try{ var g = localStorage.getItem('arenaBtnEstilo2'); if(g!==null) k = g; }catch(e){} if(document.body) aplicarEstiloBotones(k); })();
 var QUICK_THRESHOLD = 5;
 
 var KEYWORDS = {
@@ -5333,7 +5333,7 @@ function demoBarra(){
   bar.innerHTML = '<span>Demo · datos inventados</span><button type="button" data-d="sobre">Abrir sobre</button><button type="button" data-d="hito">Meta a la familia</button><button type="button" data-d="pizarra">Pizarra</button><button type="button" data-d="gen">✨ Ejercicio desde texto</button><button type="button" data-d="ficha">📋 Datos que llena la familia</button><button type="button" data-d="botones">Botones: actual</button>';
   document.body.appendChild(bar);
   var ESTILOS = [['', 'actual'], ['a', 'A · tarjetas'], ['b', 'B · redondos'], ['c', 'C · FIFA']], estiloI = 0;
-  try{ var guardado = localStorage.getItem('arenaBtnEstilo') || ''; ESTILOS.forEach(function(e, i){ if(e[0]===guardado) estiloI = i; }); }catch(e){}
+  try{ var guardado = localStorage.getItem('arenaBtnEstilo2') || 'c'; ESTILOS.forEach(function(e, i){ if(e[0]===guardado) estiloI = i; }); }catch(e){}
   function pintarEstilo(){ aplicarEstiloBotones(ESTILOS[estiloI][0]); bar.querySelector('[data-d="botones"]').textContent = 'Botones: ' + ESTILOS[estiloI][1]; }
   pintarEstilo();
   function jugador(){ var l = categoryPlayers(); return l.length ? l[Math.min(2, l.length-1)] : null; }
