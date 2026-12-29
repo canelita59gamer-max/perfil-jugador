@@ -2441,6 +2441,16 @@ span.attr-emo{cursor:default}
 .adm-det,.adm-recibo{display:grid;gap:14px}.d-cab,.r-cab{display:flex;align-items:center;gap:12px}.d-cab>div,.r-cab>div{display:grid;flex:1}.d-cab b,.r-cab b{font-size:17px}.d-cab span,.r-cab span{font-size:12.5px;color:var(--ink-muted)}
 .d-monto,.r-monto{display:flex;align-items:center;gap:12px}.d-monto b{font:600 32px/1 var(--font-display)}
 .adm-det dl,.adm-recibo dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:14px}.adm-det dt,.adm-recibo dt{color:var(--ink-muted)}.adm-det dd,.adm-recibo dd{margin:0;text-align:right}
+.adm-i{width:20px;height:20px;border-radius:50%;border:1px solid var(--border-strong,rgba(255,255,255,.25));background:transparent;color:var(--ink-muted);font:700 11px/1 var(--font-body);cursor:pointer;display:inline-grid;place-items:center;padding:0;vertical-align:middle;flex:0 0 auto}
+.adm-hero,.adm-kpis div{position:relative}.adm-hero>.adm-i,.adm-kpis div>.adm-i{position:absolute;top:10px;right:10px}
+.adm-ay{display:grid;gap:10px}.adm-ay h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}.adm-ay h4{margin:6px 0 0;font-size:13px;color:var(--ink-muted);text-transform:uppercase;letter-spacing:.05em}.adm-ay p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-muted)}
+.adm-leyenda{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adm-prog{display:grid;gap:6px;font-size:12.5px;color:var(--ink-muted)}
+.adm-cola{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:52vh;overflow:auto}.adm-cola li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--border)}.adm-cola li:first-child{border-top:0}
+.adm-cola li>div{flex:1;min-width:0;display:grid}.adm-cola b{font-size:14px}.adm-cola li>div span{font-size:12px;color:var(--ink-muted)}
+.adm-pl{display:grid;gap:6px;font-size:13px}.adm-pl textarea{border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--ink);padding:10px;font:14px/1.4 var(--font-body);resize:vertical}
+.adm-cierre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.adm-cierre div{border:1px solid var(--border);border-radius:14px;padding:10px;display:grid}.adm-cierre small{font-size:11.5px;color:var(--ink-muted)}.adm-cierre b{font:600 20px/1.2 var(--font-display)}.adm-cierre .ok{color:#5fe0a3}.adm-cierre .atr{color:#ff8a8a}
+.adm-dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:14px}.adm-dl dt{color:var(--ink-muted)}.adm-dl dd{margin:0}
 .adm-recibo{padding:18px;margin-top:36px;border-radius:18px;background:#fff;color:#111}.r-cab img{width:44px;height:44px;object-fit:contain}.r-cab span{color:#666}.r-num{font:600 12px ui-monospace,monospace;color:#444;flex:0 0 auto!important}
 .r-monto{flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:14px;background:#f3f6ee}.r-monto small{font-size:12px;color:#666}.r-monto b{font:700 32px/1 var(--font-display)}
 .adm-recibo dt{color:#666}.adm-recibo dl{border-top:1px dashed #ccc;padding-top:12px}.r-pie{margin:0;font-size:11px;color:#888;text-align:center}
@@ -10050,9 +10060,10 @@ function admCsv(nombre, filas){
 }
 function admMensaje(c){
   var club = (currentClub() || {}).nombre || 'el club', p = state.players.find(function(x){ return x.id===c.jugador; });
-  var nom = p ? p.name.split(' ')[0] : '';
-  return 'Hola, le saludamos de ' + club + '. Le recordamos que la ' + String(c.concepto || 'mensualidad').toLowerCase() + (nom ? ' de ' + nom : '') + ' por ' + pgPeso(c.valor) +
-    (admEstado(c)==='atr' ? ' venció el ' + pgFecha(c.vence) : (c.vence ? ' vence el ' + pgFecha(c.vence) : '')) + '. Puede pagarla y subir el comprobante desde la app. ¡Gracias!';
+  var d = admDiasTarde(c), pl = admPlantillas(), t = d >= 30 ? pl.ultimo : d >= 7 ? pl.segundo : pl.amable;
+  var cuando = admEstado(c)==='atr' ? 'venció el ' + pgFecha(c.vence) : (c.vence ? 'vence el ' + pgFecha(c.vence) : 'está pendiente');
+  var rep = {club:club, jugador:p ? p.name.split(' ')[0] : 'su hijo', valor:pgPeso(c.valor), concepto:String(c.concepto || 'mensualidad').toLowerCase(), cuando:cuando};
+  return t.replace(/\{(club|jugador|valor|concepto|cuando)\}/g, function(m, k){ return rep[k]; });
 }
 function admTelefono(jugadorId){
   if(!window.db) return Promise.resolve('');
@@ -10113,29 +10124,130 @@ function admDetalle(c){
   if(q('#dCaja')) q('#dCaja').onclick = function(){ cerrar(); if(window.db){ currentView = 'pagos'; render(); setTimeout(function(){ if(e!=='rev') pgDetalle(c); }, 200); } else showToast('En la demo no hay comprobantes reales.'); };
   q('#dFicha').onclick = function(){ cerrar(); if(p.id) openFicha(p); };
 }
+// ---- Ayudas: qué significa cada número, color e ícono (se abren al tocar el "?") ----
+var ADM_AYUDA = {
+  recaudo:['Recaudo del mes','La plata ya confirmada este mes frente a la que el club debería recibir si todas las familias pagan. El % es lo recogido de lo esperado: 100% quiere decir que ya pagaron todos.'],
+  jugadores:['Jugadores activos','Todos los jugadores registrados en el club, sumando todas las categorías.'],
+  aldia:['Familias al día','De las familias que tienen cobro este mes, cuántas ya pagaron y tú lo aprobaste. 100% = todas pagaron.'],
+  asis:['Asistencia 30 días','De los entrenamientos de los últimos 30 días, en cuántos estuvieron los jugadores, en promedio. 100% = nadie faltó. Sale de la asistencia que marcan los profes.'],
+  insc:['Inscripción completa','Familias que ya llenaron los datos que pide el club (documento, EPS, acudiente, etc.). Esos datos se cambian en Inscripción.'],
+  hoy:['Para hoy','Lo que necesita tu atención ahora, de lo más urgente a lo menos. Cada botón te lleva directo a resolverlo.'],
+  cats:['Recaudo por categoría','Cuánto lleva recogido cada categoría frente a lo que debería recoger este mes. La barra llena = la categoría ya pagó completa.'],
+  estados:['Colores de los cobros','🟢 Pagado: ya lo aprobaste.\n🔵 Por revisar: la familia subió el comprobante y espera tu visto bueno.\n🟡 Pendiente: todavía no vence.\n🔴 Atrasado: ya pasó la fecha. "19 d tarde" son los días desde que venció.\n🔔 Recordado: le mandaste recordatorio (se ve en este celular).'],
+  jug:['Qué ves en cada jugador','El color es el pago del mes (verde pagado, azul por revisar, amarillo pendiente, rojo atrasado).\n📋 ✓ ya llenó la inscripción · 📋 falta, todavía no.\nEl % es su asistencia de los últimos 30 días; en rojo si es menos de 60%.'],
+  campos:['Íconos de los datos','👪 Lo llena la familia la primera vez que entra (si está apagado, lo llenas tú en la ficha).\n↑ Sube el dato en la lista.\n✕ Quita el dato para todos los jugadores.'],
+  cola:['Recordar uno por uno','Toca Enviar y se abre WhatsApp con el mensaje ya escrito para esa familia; solo le das enviar. Si la ficha tiene el teléfono del acudiente, abre ese chat directo. El mensaje cambia según el atraso: amable al principio, más firme después de 7 y de 30 días.'],
+  cierre:['Cierre de mes','Un resumen del mes para la junta o el contador: cuánto entró, cuánto falta, por categoría y por medio de pago. Lo puedes copiar a WhatsApp o descargar en Excel.']
+};
+function admI(k){ return '<button class="adm-i" data-ayuda="' + k + '" aria-label="¿Qué significa?">?</button>'; }
+function admAyuda(k){
+  var a = ADM_AYUDA[k]; if(!a) return;
+  var overlay = document.getElementById('modalOverlay'), body = document.getElementById('modalBody');
+  body.innerHTML = '<button class="modal-close" id="closeModal">✕</button><div class="adm-ay"><h3>' + escHtml(a[0]) + '</h3>' +
+    a[1].split('\n').map(function(l){ return '<p>' + escHtml(l) + '</p>'; }).join('') + '<button class="pl-btn small" id="admAyOk">Entendido</button></div>';
+  overlay.classList.add('show');
+  var c = function(){ overlay.classList.remove('show'); };
+  body.querySelector('#closeModal').onclick = c; body.querySelector('#admAyOk').onclick = c;
+}
+// ---- Mensajes listos (se guardan en este celular) ----
+var ADM_PLANT_BASE = {
+  amable:'Hola, le saludamos de {club}. Le recordamos que la {concepto} de {jugador} por {valor} {cuando}. Puede pagar y subir el comprobante desde la app. ¡Gracias!',
+  segundo:'Hola, de nuevo de {club}. La {concepto} de {jugador} por {valor} {cuando} y aún no la vemos. Si ya pagó, por favor suba el comprobante en la app para aprobarlo. ¡Muchas gracias!',
+  ultimo:'Hola, de {club}. La {concepto} de {jugador} por {valor} {cuando} y sigue pendiente. Por favor póngase al día esta semana o escríbanos si necesita un acuerdo de pago.'
+};
+var ADM_PLANT_NOM = {amable:'Amable (antes de 7 días)', segundo:'Segundo aviso (7 a 29 días)', ultimo:'Último aviso (30 días o más)'};
+function admClaveLocal(k){ return 'arena_adm_' + k + '_' + (sessionEnteredClub || 'demo'); }
+function admPlantillas(){ try{ return Object.assign({}, ADM_PLANT_BASE, JSON.parse(localStorage.getItem(admClaveLocal('plant')) || '{}')); }catch(e){ return Object.assign({}, ADM_PLANT_BASE); } }
+function admRecordados(){ try{ return JSON.parse(localStorage.getItem(admClaveLocal('rec')) || '{}'); }catch(e){ return {}; } }
+function admMarcarRecordado(id){ var r = admRecordados(); r[id] = Date.now(); try{ localStorage.setItem(admClaveLocal('rec'), JSON.stringify(r)); }catch(e){} }
+function admHaceCuanto(ts){ var d = Math.floor((Date.now() - ts) / 864e5); return d <= 0 ? 'hoy' : d===1 ? 'ayer' : 'hace ' + d + ' días'; }
+function admEditarPlantillas(){
+  var overlay = document.getElementById('modalOverlay'), body = document.getElementById('modalBody'), p = admPlantillas();
+  body.innerHTML = '<button class="modal-close" id="closeModal">✕</button><div class="adm-ay"><h3>Mensajes de cobro</h3>' +
+    '<p>Se usan solos según el atraso. Puedes poner {jugador}, {valor}, {concepto}, {cuando} y {club}, y la app los llena.</p>' +
+    Object.keys(ADM_PLANT_BASE).map(function(k){ return '<label class="adm-pl"><b>' + ADM_PLANT_NOM[k] + '</b><textarea data-pl="' + k + '" rows="4">' + escHtml(p[k]) + '</textarea></label>'; }).join('') +
+    '<div class="adm-acc"><button class="pl-btn small" id="plGuardar">Guardar</button><button class="pl-btn ghost small" id="plReset">Volver a los de fábrica</button></div></div>';
+  overlay.classList.add('show');
+  var c = function(){ overlay.classList.remove('show'); };
+  body.querySelector('#closeModal').onclick = c;
+  body.querySelector('#plGuardar').onclick = function(){ var o = {}; body.querySelectorAll('[data-pl]').forEach(function(t){ o[t.getAttribute('data-pl')] = t.value.slice(0, 600); });
+    try{ localStorage.setItem(admClaveLocal('plant'), JSON.stringify(o)); }catch(e){} c(); showToast('Mensajes guardados en este celular.'); };
+  body.querySelector('#plReset').onclick = function(){ try{ localStorage.removeItem(admClaveLocal('plant')); }catch(e){} c(); showToast('Listo, volvieron los mensajes de fábrica.'); };
+}
+// ---- Recordar uno por uno ----
+function admCola(lista){
+  var overlay = document.getElementById('modalOverlay'), body = document.getElementById('modalBody');
+  function pinta(){
+    var rec = admRecordados(), hechos = lista.filter(function(c){ return rec[c.id] && Date.now() - rec[c.id] < 864e5; }).length;
+    body.innerHTML = '<button class="modal-close" id="closeModal">✕</button><div class="adm-ay"><h3>Recordar uno por uno ' + admI('cola') + '</h3>' +
+      '<div class="adm-prog"><span>' + hechos + ' de ' + lista.length + ' recordados hoy</span>' + admBarra(hechos, lista.length) + '</div>' +
+      '<ul class="adm-cola">' + lista.map(function(c){ var t = rec[c.id], d = admDiasTarde(c);
+        return '<li><span class="adm-av atr">' + escHtml(admIni(pgNombre(c.jugador))) + '</span><div><b>' + escHtml(pgNombre(c.jugador)) + '</b><span>' + pgPeso(c.valor) + (d ? ' · ' + d + ' d tarde' : '') + (t ? ' · 🔔 ' + admHaceCuanto(t) : '') + '</span></div>' +
+          '<button class="pl-btn small' + (t && Date.now() - t < 864e5 ? ' ghost' : '') + '" data-env="' + c.id + '">' + (t && Date.now() - t < 864e5 ? 'Otra vez' : 'Enviar') + '</button></li>'; }).join('') + '</ul>' +
+      '<button class="adm-link" id="colaPl">Editar los mensajes</button></div>';
+    body.querySelector('#closeModal').onclick = function(){ overlay.classList.remove('show'); if(currentView==='admin') render(); };
+    body.querySelector('#colaPl').onclick = admEditarPlantillas;
+    body.querySelectorAll('[data-ayuda]').forEach(function(b){ b.onclick = function(){ admAyuda(b.getAttribute('data-ayuda')); }; });
+    body.querySelectorAll('[data-env]').forEach(function(b){ b.onclick = function(){ var c = lista.find(function(x){ return x.id===b.getAttribute('data-env'); }); admRecordar(c); admMarcarRecordado(c.id); setTimeout(pinta, 300); }; });
+  }
+  overlay.classList.add('show'); pinta();
+}
+// ---- Cierre de mes ----
+function admCierre(d){
+  var club = currentClub() || {}, medios = {}, overlay = document.getElementById('modalOverlay'), body = document.getElementById('modalBody');
+  d.lista.forEach(function(c){ if(admEstado(c)==='ok'){ var m = c.medio || 'Sin dato'; medios[m] = (medios[m] || 0) + (+c.valor || 0); } });
+  var pct = d.esperado ? Math.round(d.recaudo/d.esperado*100) : 0;
+  var texto = 'Cierre de ' + pgMesNombre(d.mes) + ' · ' + (club.nombre || 'Club') + '\n' +
+    'Esperado: ' + pgPeso(d.esperado) + '\nRecogido: ' + pgPeso(d.recaudo) + ' (' + pct + '%)\nPor cobrar: ' + pgPeso(d.porCobrar) + ' (' + d.nDeben + ' familias)\n' +
+    (d.cuenta.rev ? 'Comprobantes por revisar: ' + d.cuenta.rev + '\n' : '') + '\nPor categoría:\n' +
+    d.porCat.map(function(c){ return '- ' + c.cat + ': ' + pgPeso(c.rec) + ' de ' + pgPeso(c.esp); }).join('\n') +
+    (Object.keys(medios).length ? '\n\nPor medio de pago:\n' + Object.keys(medios).map(function(m){ return '- ' + m + ': ' + pgPeso(medios[m]); }).join('\n') : '');
+  body.innerHTML = '<button class="modal-close" id="closeModal">✕</button><div class="adm-ay"><h3>Cierre de ' + escHtml(pgMesNombre(d.mes)) + ' ' + admI('cierre') + '</h3>' +
+    '<div class="adm-cierre"><div><small>Esperado</small><b class="num">' + pgPeso(d.esperado) + '</b></div><div><small>Recogido</small><b class="num ok">' + pgPeso(d.recaudo) + '</b></div>' +
+    '<div><small>Por cobrar</small><b class="num atr">' + pgPeso(d.porCobrar) + '</b></div><div><small>Avance</small><b class="num">' + pct + '%</b></div></div>' +
+    '<h4>Por categoría</h4>' + d.porCat.map(function(c){ return '<div class="c-fila"><div class="c-t"><b>' + escHtml(c.cat) + '</b><span class="num">' + pgPeso(c.rec) + ' / ' + pgPeso(c.esp) + '</span></div>' + admBarra(c.rec, c.esp) + '</div>'; }).join('') +
+    (Object.keys(medios).length ? '<h4>Por medio de pago</h4><dl class="adm-dl">' + Object.keys(medios).sort(function(a, b){ return medios[b] - medios[a]; }).map(function(m){ return '<dt>' + escHtml(m) + '</dt><dd class="num">' + pgPeso(medios[m]) + '</dd>'; }).join('') + '</dl>' : '') +
+    '<div class="adm-acc"><button class="pl-btn small" id="ciCopiar">Copiar resumen</button><button class="pl-btn ghost small" id="ciCsv">Descargar en Excel</button></div></div>';
+  overlay.classList.add('show');
+  body.querySelector('#closeModal').onclick = function(){ overlay.classList.remove('show'); };
+  body.querySelectorAll('[data-ayuda]').forEach(function(b){ b.onclick = function(){ admAyuda(b.getAttribute('data-ayuda')); }; });
+  body.querySelector('#ciCopiar').onclick = function(){ try{ navigator.clipboard.writeText(texto); showToast('Resumen copiado. Pégalo en WhatsApp o en un correo.'); }catch(e){ window.prompt('Copia el resumen:', texto); } };
+  body.querySelector('#ciCsv').onclick = function(){
+    admCsv('cierre-' + d.mes, [['Cierre de ' + pgMesNombre(d.mes)], ['Esperado', d.esperado], ['Recogido', d.recaudo], ['Por cobrar', d.porCobrar], [], ['Categoría','Recogido','Esperado']]
+      .concat(d.porCat.map(function(c){ return [c.cat, c.rec, c.esp]; })).concat([[], ['Jugador','Categoría','Concepto','Valor','Estado','Pagó','Medio']])
+      .concat(d.lista.map(function(c){ return [pgNombre(c.jugador), c.categoria, c.concepto, c.valor, PG_ET[admEstado(c)], c.pagadoEn || '', c.medio || '']; }))); };
+}
+// Jugadores que faltaron a los últimos 3 entrenamientos marcados
+function admDejaron(){
+  return state.players.filter(function(p){
+    var e = historialConFaltas(p).filter(function(h){ return h.type==='entrenamiento'; }).sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); }).slice(0, 3);
+    return e.length===3 && e.every(function(h){ return h.asistio===false; });
+  });
+}
 function admBarra(v, t){ var pct = t ? Math.min(100, Math.round(v/t*100)) : 0; return '<span class="adm-bar"><i style="width:' + pct + '%"></i></span>'; }
 function admTabResumen(d){
   var C = 2*Math.PI*46, pct = d.esperado ? Math.round(d.recaudo/d.esperado*100) : 0;
-  var h = '<section class="adm-hero"><div class="adm-anillo"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>' +
+  var h = '<section class="adm-hero">' + admI('recaudo') + '<div class="adm-anillo"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>' +
     '<circle cx="55" cy="55" r="46" fill="none" stroke="var(--accent-lime,#c1f807)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C*(1-pct/100)) + '" transform="rotate(-90 55 55)"/></svg>' +
     '<div><b class="num">' + pct + '%</b><span>recogido</span></div></div>' +
     '<div class="h-txt"><small>Recaudo de ' + escHtml(pgMesNombre(d.mes)) + '</small><b class="num">' + pgPeso(d.recaudo) + '</b><span>de ' + pgPeso(d.esperado) + ' esperado</span>' +
     (d.porCobrar ? '<span class="h-falta">Faltan ' + pgPeso(d.porCobrar) + ' de ' + d.nDeben + ' familia' + (d.nDeben===1 ? '' : 's') + '</span>' : (d.esperado ? '<span class="h-ok">Todo recogido 🎉</span>' : '')) + '</div></section>';
   h += '<div class="adm-kpis">' +
-    '<div><small>Jugadores activos</small><b class="num">' + d.jugadores + '</b><span>' + d.cats + ' categoría' + (d.cats===1 ? '' : 's') + '</span></div>' +
-    '<div><small>Familias al día</small><b class="num">' + (d.cobros ? Math.round(d.cuenta.ok/d.cobros*100) + '%' : '—') + '</b><span>' + d.cuenta.ok + ' de ' + d.cobros + '</span></div>' +
-    '<div><small>Asistencia 30 días</small><b class="num">' + (d.asis==null ? '—' : d.asis + '%') + '</b><span>promedio del club</span></div>' +
-    '<div><small>Inscripción completa</small><b class="num">' + (d.famOk==null ? '—' : Math.round(d.famOk/d.jugadores*100) + '%') + '</b><span>' + (d.famOk==null ? 'toca revisar' : d.famOk + ' de ' + d.jugadores + ' familias') + '</span></div></div>';
+    '<div>' + admI('jugadores') + '<small>Jugadores activos</small><b class="num">' + d.jugadores + '</b><span>' + d.cats + ' categoría' + (d.cats===1 ? '' : 's') + '</span></div>' +
+    '<div>' + admI('aldia') + '<small>Familias al día</small><b class="num">' + (d.cobros ? Math.round(d.cuenta.ok/d.cobros*100) + '%' : '—') + '</b><span>' + d.cuenta.ok + ' de ' + d.cobros + '</span></div>' +
+    '<div>' + admI('asis') + '<small>Asistencia 30 días</small><b class="num">' + (d.asis==null ? '—' : d.asis + '%') + '</b><span>promedio del club</span></div>' +
+    '<div>' + admI('insc') + '<small>Inscripción completa</small><b class="num">' + (d.famOk==null ? '—' : Math.round(d.famOk/d.jugadores*100) + '%') + '</b><span>' + (d.famOk==null ? 'toca revisar' : d.famOk + ' de ' + d.jugadores + ' familias') + '</span></div></div>';
   var tareas = [];
   if(d.cuenta.rev) tareas.push(['rev', d.cuenta.rev + ' comprobante' + (d.cuenta.rev===1 ? '' : 's') + ' por revisar', 'Las familias ya pagaron y esperan tu visto bueno.', 'Revisar', 'cobros:rev']);
-  if(d.cuenta.atr) tareas.push(['atr', d.cuenta.atr + ' cobro' + (d.cuenta.atr===1 ? '' : 's') + ' atrasado' + (d.cuenta.atr===1 ? '' : 's'), 'Mándales un recordatorio por WhatsApp.', 'Recordar', 'cobros:atr']);
+  if(d.cuenta.atr) tareas.push(['atr', d.cuenta.atr + ' cobro' + (d.cuenta.atr===1 ? '' : 's') + ' atrasado' + (d.cuenta.atr===1 ? '' : 's'), 'Te dejo el mensaje listo para cada familia.', 'Recordar', 'cola']);
   if(d.cuenta.pen) tareas.push(['pen', d.cuenta.pen + ' por vencer', 'Todavía están a tiempo.', 'Ver', 'cobros:pen']);
   if(d.famOk!=null && d.famOk < d.jugadores) tareas.push(['ins', (d.jugadores - d.famOk) + ' familias sin llenar sus datos', 'Documento, EPS y contacto del acudiente.', 'Ver', 'jugadores:ins']);
+  var dej = admDejaron(); if(dej.length) tareas.push(['atr', dej.length + ' jugador' + (dej.length===1 ? '' : 'es') + ' dejaron de venir', 'Faltaron a los últimos 3 entrenamientos. Vale la pena llamar a la familia.', 'Ver', 'jugadores:asis']);
   if(d.sinCobro) tareas.push(['pen', d.sinCobro + ' jugadores sin mensualidad este mes', 'Créalas para todos de una vez.', 'Crear', 'caja']);
-  h += '<section class="adm-card"><div class="adm-t"><h3>Para hoy</h3><span>' + (tareas.length ? tareas.length + ' pendiente' + (tareas.length===1 ? '' : 's') : 'Todo al día') + '</span></div>' +
+  h += '<section class="adm-card"><div class="adm-t"><h3>Para hoy ' + admI('hoy') + '</h3><span>' + (tareas.length ? tareas.length + ' pendiente' + (tareas.length===1 ? '' : 's') : 'Todo al día') + '</span></div>' +
     (tareas.length ? '<ul class="adm-tareas">' + tareas.map(function(t){ return '<li><i class="dot ' + t[0] + '"></i><div><b>' + t[1] + '</b><span>' + t[2] + '</span></div><button class="pl-btn ghost small" data-ir="' + t[4] + '">' + t[3] + '</button></li>'; }).join('') + '</ul>'
       : '<p class="adm-nota">No hay nada pendiente. 👌</p>') + '</section>';
-  h += '<section class="adm-card"><div class="adm-t"><h3>Recaudo por categoría</h3><span>' + escHtml(pgMesNombre(d.mes)) + '</span></div><div class="adm-cats">' +
+  h += '<section class="adm-card"><div class="adm-t"><h3>Recaudo por categoría ' + admI('cats') + '</h3><button class="adm-link" id="admCierre">Cierre de mes</button></div><div class="adm-cats">' +
     d.porCat.map(function(c){ return '<div class="c-fila"><div class="c-t"><b>' + escHtml(c.cat) + '</b><span class="num">' + pgPeso(c.rec) + ' / ' + pgPeso(c.esp) + '</span></div>' + admBarra(c.rec, c.esp) + '</div>'; }).join('') +
     (d.porCat.length ? '' : '<p class="adm-nota">Cuando crees los cobros del mes, aquí ves cuánto lleva cada categoría.</p>') + '</div></section>';
   var ult = d.lista.filter(function(c){ return admEstado(c)==='ok'; }).sort(function(a, b){ return String(b.pagadoEn||'').localeCompare(String(a.pagadoEn||'')); }).slice(0, 5);
@@ -10152,20 +10264,21 @@ function admTabCobros(d){
   var h = '<div class="adm-mesbar"><button data-mes="-1" aria-label="Mes anterior">‹</button><b>' + escHtml(pgMesNombre(d.mes)) + '</b><button data-mes="1" aria-label="Mes siguiente">›</button></div>' +
     '<div class="adm-filtros"><input type="search" id="admQ" placeholder="Buscar jugador" value="' + escHtml(ADM.q) + '" />' +
     '<select id="admCat"><option value="">Todas las categorías</option>' + cats.map(function(c){ return '<option' + (ADM.cat===c ? ' selected' : '') + '>' + escHtml(c) + '</option>'; }).join('') + '</select></div>' +
-    '<div class="adm-chips">' + [['cobrar','Por cobrar', d.cuenta.atr + d.cuenta.pen + d.cuenta.rev], ['atr','Atrasados', d.cuenta.atr], ['rev','Por revisar', d.cuenta.rev], ['pen','Pendientes', d.cuenta.pen], ['ok','Pagados', d.cuenta.ok], ['todos','Todos', d.cobros]]
+    '<div class="adm-leyenda"><button class="adm-link" data-ayuda="estados">¿Qué significa cada color?</button><button class="adm-link" id="admPl">Mensajes de cobro</button></div><div class="adm-chips">' + [['cobrar','Por cobrar', d.cuenta.atr + d.cuenta.pen + d.cuenta.rev], ['atr','Atrasados', d.cuenta.atr], ['rev','Por revisar', d.cuenta.rev], ['pen','Pendientes', d.cuenta.pen], ['ok','Pagados', d.cuenta.ok], ['todos','Todos', d.cobros]]
       .map(function(f){ return '<button data-est="' + f[0] + '" class="' + (ADM.est===f[0] ? 'on' : '') + '">' + f[1] + ' <i>' + f[2] + '</i></button>'; }).join('') + '</div>';
   if(!d.lista.length) return h + '<section class="adm-card"><p class="adm-nota">' + (window.db && !pagosActivos() ? 'Los pagos están apagados en este club. Préndelos en Accesos.' : 'Este mes todavía no tiene cobros.') + '</p>' +
     (window.db && pagosActivos() ? '<button class="pl-btn small" data-ir="caja">Crear mensualidades</button>' : '') + '</section>';
   var total = lista.reduce(function(a, c){ return a + (+c.valor || 0); }, 0);
   h += '<div class="adm-sum"><span>' + lista.length + ' cobro' + (lista.length===1 ? '' : 's') + '</span><b class="num">' + pgPeso(total) + '</b></div>';
+  var recs = admRecordados();
   h += '<section class="adm-card adm-tabla">' + (lista.length ? lista.map(function(c){
-    var e = admEstado(c), tarde = admDiasTarde(c), n = pgNombre(c.jugador);
-    return '<button class="adm-row" data-cob="' + c.id + '"><span class="adm-av ' + e + '">' + escHtml(admIni(n)) + '</span><span class="r-t"><b>' + escHtml(n) + '</b><span>' + escHtml(c.categoria || '') + ' · ' + escHtml(c.concepto || '') + '</span></span>' +
+    var e = admEstado(c), tarde = admDiasTarde(c), n = pgNombre(c.jugador), rc = recs[c.id];
+    return '<button class="adm-row" data-cob="' + c.id + '"><span class="adm-av ' + e + '">' + escHtml(admIni(n)) + '</span><span class="r-t"><b>' + escHtml(n) + '</b><span>' + escHtml(c.categoria || '') + ' · ' + escHtml(c.concepto || '') + (rc && e!=='ok' ? ' · 🔔 ' + admHaceCuanto(rc) : '') + '</span></span>' +
       '<span class="r-v"><b class="num">' + pgPeso(c.valor) + '</b><span class="adm-pill ' + e + '">' + (tarde ? tarde + ' d tarde' : (c.estado==='rechazado' ? 'Rechazado' : PG_ET[e])) + '</span></span></button>';
   }).join('') : '<p class="adm-nota">Nadie en este grupo.</p>') + '</section>';
-  h += '<div class="adm-acc">' + (d.cuenta.atr ? '<button class="pl-btn small" id="admRecGrupo">Copiar recordatorio general</button>' : '') +
+  h += '<div class="adm-acc">' + (d.cuenta.atr + d.cuenta.pen ? '<button class="pl-btn small" data-ir="cola">Recordar uno por uno (' + (d.cuenta.atr + d.cuenta.pen) + ')</button>' : '') + (d.cuenta.atr ? '<button class="pl-btn ghost small" id="admRecGrupo">Recordatorio para el grupo</button>' : '') + '<button class="pl-btn ghost small" id="admCierre">Cierre de mes</button>' +
     '<button class="pl-btn ghost small" id="admCsvC">Descargar en Excel</button>' + (window.db && pagosActivos() ? '<button class="pl-btn ghost small" data-ir="caja">Abrir la caja</button>' : '') + '</div>' +
-    '<p class="adm-nota">Sugerencia: recuerda a quien se atrasa al día 1, 7, 14 y 30 del atraso. El recordatorio general no nombra a nadie.</p>';
+    '<p class="adm-nota">Consejo: recuerda al día 1, 7, 14 y 30 del atraso; el mensaje se pone más firme solo. El recordatorio para el grupo no nombra a nadie.</p>';
   return h;
 }
 function admTabJugadores(d){
@@ -10181,7 +10294,7 @@ function admTabJugadores(d){
   }).sort(function(a, b){ return String(a.categoria).localeCompare(String(b.categoria)) || a.name.localeCompare(b.name); });
   var h = '<div class="adm-filtros"><input type="search" id="admJQ" placeholder="Buscar jugador" value="' + escHtml(ADM.jq) + '" />' +
     '<select id="admCat"><option value="">Todas las categorías</option>' + cats.map(function(c){ return '<option' + (ADM.cat===c ? ' selected' : '') + '>' + escHtml(c) + '</option>'; }).join('') + '</select></div>' +
-    '<div class="adm-chips">' + [['todos','Todos'], ['debe','Deben'], ['ins','Sin inscripción'], ['asis','Asisten poco']].map(function(f){ return '<button data-jf="' + f[0] + '" class="' + (ADM.jf===f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>';
+    '<div class="adm-leyenda"><button class="adm-link" data-ayuda="jug">¿Qué significa cada cosa?</button></div><div class="adm-chips">' + [['todos','Todos'], ['debe','Deben'], ['ins','Sin inscripción'], ['asis','Asisten poco']].map(function(f){ return '<button data-jf="' + f[0] + '" class="' + (ADM.jf===f[0] ? 'on' : '') + '">' + f[1] + '</button>'; }).join('') + '</div>';
   if(!fam) h += '<div class="adm-aviso"><span>Para ver quién llenó la inscripción, revisamos cada ficha (tarda unos segundos).</span><button class="pl-btn ghost small" id="admFamR">' + (ADM.famCargando ? 'Revisando…' : 'Revisar ahora') + '</button></div>';
   h += '<div class="adm-sum"><span>' + js.length + ' jugador' + (js.length===1 ? '' : 'es') + '</span><button class="adm-link" id="admCsvJ">Descargar en Excel</button></div>';
   h += '<section class="adm-card adm-tabla">' + (js.length ? js.map(function(p){
@@ -10199,7 +10312,7 @@ function admTabInscripcion(){
   var h = '<section class="adm-card"><div class="adm-t"><h3>Avance de la inscripción</h3><span>' + (ok==null ? 'sin revisar' : ok + ' de ' + n + ' familias') + '</span></div>' +
     (ok==null ? '<button class="pl-btn ghost small" id="admFamR">' + (ADM.famCargando ? 'Revisando…' : 'Revisar quién ya llenó') + '</button>' : admBarra(ok, n) + (ok < n ? '<button class="adm-link" data-ir="jugadores:ins">Ver las ' + (n - ok) + ' que faltan</button>' : '')) + '</section>';
   h += '<section class="adm-card"><div class="adm-t"><h3>Datos que pide el club</h3><span>Iguales para todos los jugadores</span></div>' +
-    '<p class="adm-nota">Marca con 👪 lo que llena la familia la primera vez que entra. Lo demás lo llenas tú en la ficha de cada jugador.</p>' +
+    '<p class="adm-nota">Marca con 👪 lo que llena la familia la primera vez que entra. Lo demás lo llenas tú en la ficha de cada jugador. <button class="adm-link" data-ayuda="campos">¿Qué es cada ícono?</button></p>' +
     '<div id="admCampos"><p class="pl-estado">Cargando…</p></div>' +
     '<div class="adm-add"><input id="admNewL" placeholder="Nuevo dato, ej. Talla de uniforme" maxlength="40" />' +
       '<select id="admNewT">' + Object.keys(FICHA_TIPOS).map(function(t){ return '<option value="' + t + '">' + FICHA_TIPOS[t] + '</option>'; }).join('') + '</select>' +
@@ -10251,12 +10364,16 @@ function renderAdmin(){
   var q = function(s){ return el.querySelector(s); }, qa = function(s){ return [].slice.call(el.querySelectorAll(s)); };
   function ir(dest){
     var p = String(dest).split(':');
+    if(p[0]==='cola'){ var cl = d.lista.filter(function(c){ var e = admEstado(c); return e==='atr' || e==='pen'; }).sort(function(a, b){ return admDiasTarde(b) - admDiasTarde(a); }); if(cl.length) admCola(cl); else showToast('No hay a quién recordar. 🎉'); return; }
     if(p[0]==='caja'){ if(window.db && pagosActivos()){ currentView = 'pagos'; render(); } else showToast('En la demo la caja no tiene cobros reales.'); return; }
     ADM.tab = p[0];
     if(p[0]==='cobros' && p[1]) ADM.est = p[1];
     if(p[0]==='jugadores' && p[1]){ ADM.jf = p[1]; if(p[1]==='ins' && !admFam()) admRevisarFam(); }
     render(); window.scrollTo(0, 0);
   }
+  qa('[data-ayuda]').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); admAyuda(b.getAttribute('data-ayuda')); }; });
+  qa('#admCierre').forEach(function(b){ b.onclick = function(){ admCierre(d); }; });
+  if(q('#admPl')) q('#admPl').onclick = admEditarPlantillas;
   qa('[data-tab]').forEach(function(b){ b.onclick = function(){ ADM.tab = b.getAttribute('data-tab'); render(); }; });
   qa('[data-ir]').forEach(function(b){ b.onclick = function(){ ir(b.getAttribute('data-ir')); }; });
   qa('[data-cob]').forEach(function(b){ b.onclick = function(){ var c = d.lista.find(function(x){ return x.id===b.getAttribute('data-cob'); }); if(c) admDetalle(c); }; });
