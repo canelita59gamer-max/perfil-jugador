@@ -2715,7 +2715,7 @@ function aplicarEstiloBotones(k){
   try{ localStorage.setItem('arenaBtnEstilo', k || ''); }catch(e){}
 }
 // el estilo A (tarjetas con ícono) es el escogido: queda por defecto
-(function(){ var k = 'a'; try{ var g = localStorage.getItem('arenaBtnEstilo'); if(g!==null) k = g; }catch(e){} if(document.body) aplicarEstiloBotones(k); })();
+(function(){ var k = 'c'; try{ var g = localStorage.getItem('arenaBtnEstilo'); if(g!==null) k = g; }catch(e){} if(document.body) aplicarEstiloBotones(k); })();
 var QUICK_THRESHOLD = 5;
 
 var KEYWORDS = {
@@ -3640,7 +3640,11 @@ function renderEntrenamiento(){
     '<div class="view-head">' +
       '<div><span class="pill">' + (programado ? 'Día programado' : 'Día no programado') + '</span>' +
       '<h1 style="margin-top:8px;">Entrenamiento del día</h1>' +
-      '<p>Primero marca si hubo entrenamiento. Luego el plan con la pizarra y al final la asistencia.</p></div>' +
+      '<p>Los días que entrena el equipo, si hubo entrenamiento, el plan con la pizarra y al final la asistencia.</p></div>' +
+    '</div>' +
+    '<div class="focus-box">' +
+      '<div class="focus-title">Días que entrena el equipo</div>' +
+      '<div class="focus-chips" id="scheduleChips"></div>' +
     '</div>' +
     '<div class="focus-box">' +
       '<div class="focus-title">¿Hubo entrenamiento?</div>' +
@@ -3650,13 +3654,9 @@ function renderEntrenamiento(){
         '<button class="on-no' + (day.held===false?' sel':'') + '" id="heldNo">No hubo entrenamiento</button>' +
       '</div></div>' +
       (day.held===false ? '<textarea class="fb-textarea" id="reasonInput" style="margin-top:10px;" placeholder="¿Por qué no hubo entrenamiento? (opcional — aplazado, lluvia, festivo…)">' + (day.reason||'') + '</textarea>' : '') +
-    '</div>' +
-    '<div class="focus-box">' +
-      '<div class="focus-title">Días que entrena el equipo</div>' +
-      '<div class="focus-chips" id="scheduleChips"></div>' +
     '</div>';
 
-  // orden: si hubo entrenamiento → días → plan con la pizarra → qué se trabajó y asistencia
+  // orden: días que entrena → si hubo entrenamiento → plan con la pizarra → qué se trabajó y asistencia
   if(entrenosActivos() && day.held!==false) el.appendChild(renderPlanDia());
   var schedWrap = el.querySelector('#scheduleChips');
   WEEKDAYS.forEach(function(label, idx){
